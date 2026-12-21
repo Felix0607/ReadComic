@@ -381,6 +381,8 @@ button.si[data-go]::after{content:"";width:8px;height:8px;border:solid var(--mut
 .vp span{position:absolute;color:#666;font-size:13px}
 .vp.ok span{display:none}
 #epv{position:absolute;top:calc(12px + env(safe-area-inset-top));bottom:calc(12px + env(safe-area-inset-bottom));left:12px;right:12px}
+#ptxt{position:absolute;left:20px;right:20px;top:calc(50% + 34px);text-align:center;color:#888;font-size:12px;pointer-events:none}
+.vp span{padding:0 20px;text-align:center}
 .spin{position:absolute;left:50%;top:50%;width:36px;height:36px;margin:-18px;border:3px solid #444;border-top-color:var(--acc);border-radius:50%;animation:sp .8s linear infinite;pointer-events:none}
 @keyframes sp{to{transform:rotate(360deg)}}
 .rbar{position:absolute;left:0;right:0;display:flex;align-items:center;gap:8px;padding:8px 10px;background:rgba(12,12,12,.92);transition:transform .2s,opacity .2s;flex-wrap:wrap}
@@ -572,7 +574,7 @@ function guessGroup(names){
 }
 
 /* ---------- 小工具 ---------- */
-const BUILD='20261221180808';
+const BUILD='20261221181717';
 const iOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 let tT;
 function toast(m,label,fn){
@@ -1987,7 +1989,7 @@ async function pdfDirect(blob){
   const res=async v=>v&&typeof v==='object'&&'r' in v&&!Array.isArray(v)?get(v.r):v;
   // ---- xref ----
   const tail=await rd(Math.max(0,blob.size-4096),4096);
-  const sx=/startxref\s+(\d+)/.exec(tail.slice(tail.lastIndexOf('startxref')));if(!sx)return null;
+  const sx=/startxref\s+(\d+)/.exec(tail.slice(tail.lastIndexOf('startxref')));if(!sx)throw new Error('找不到 startxref');
   let trailer=null;const seen=new Set();
   async function readXref(off){
     if(seen.has(off))return null;seen.add(off);
@@ -2016,7 +2018,7 @@ async function pdfDirect(blob){
     return d;
   }
   for(let off=+sx[1];off;){const tr=await readXref(off);if(!tr)break;trailer=trailer||tr;off=tr.Prev||0}
-  if(!trailer||trailer.Encrypt)return null;
+  if(!trailer)throw new Error('讀不到目錄表（xref）');if(trailer.Encrypt)throw new Error('PDF 有加密');
   // ---- 頁面 ----
   const pages=[];
   async function walk(node,inh,depth){
@@ -2026,40 +2028,56 @@ async function pdfDirect(blob){
     else pages.push({r,mb,rot,c:node.Contents});
   }
   const root=await res(trailer.Root);await walk(await res(root?.Pages),{},0);
-  if(!pages.length)return null;
+  if(!pages.length)throw new Error('讀不到頁面');
+  const F=w=>({why:w});
   async function img(i){
-    const pg=pages[i];if(!pg||(await res(pg.rot))%360)return null;
-    const xo=await res((await res(pg.r))?.XObject);if(!xo)return null;
-    const names=Object.keys(xo);if(!names.length||names.length>60)return null;
+    const pg=pages[i];if(!pg)return F('找不到這頁');if((await res(pg.rot))%360)return F('頁面有旋轉');
+    const xo=await res((await res(pg.r))?.XObject);if(!xo)return F('這頁沒有圖片（文字或向量）');
+    const names=Object.keys(xo);if(!names.length||names.length>60)return F('圖片數量 '+names.length);
     const ims=[];
     for(const nm of names){
-      const ref=xo[nm];if(!ref||ref.r==null)return null;
-      const e=xr.get(ref.r);if(!e||e.o==null)return null;
+      const ref=xo[nm];if(!ref||ref.r==null)return F('圖片參照異常');
+      const e=xr.get(ref.r);if(!e||e.o==null)return F('圖片位置異常');
       const o=await objAt(e.o),d=o.v;
-      if(d.Subtype!=='/Image'||o.start<0)return null;
-      const f=[].concat(d.Filter||[]);if(f.length!==1||f[0]!=='/DCTDecode')return null;
-      if(d.SMask||d.Mask||d.Decode||d.ImageMask)return null;
+      if(d.Subtype!=='/Image'||o.start<0)return F('內容是 '+(d.Subtype||'?')+'，不是單純圖片');
+      const f=[].concat(d.Filter||[]);if(f.length!==1||f[0]!=='/DCTDecode')return F('圖片格式 '+(f.join('+')||'未壓縮')+' '+d.Width+'×'+d.Height);
+      if(d.SMask||d.Mask||d.Decode||d.ImageMask)return F('圖片有透明遮罩');
       let cs=await res(d.ColorSpace);
-      if(Array.isArray(cs)&&cs[0]==='/ICCBased'){const ic=xr.get(cs[1]?.r);const n=ic?.o!=null?(await objAt(ic.o)).v.N:3;if(n===4)return null}
-      else if(cs==='/DeviceCMYK'||(Array.isArray(cs)&&cs[0]!=='/ICCBased'))return null;
+      if(Array.isArray(cs)&&cs[0]==='/ICCBased'){const ic=xr.get(cs[1]?.r);const n=ic?.o!=null?(await objAt(ic.o)).v.N:3;if(n===4)return F('CMYK 圖片')}
+      else if(cs==='/DeviceCMYK'||(Array.isArray(cs)&&cs[0]!=='/ICCBased'))return F('色彩格式 '+(Array.isArray(cs)?cs[0]:cs));
       ims.push({nm,start:o.start,len:await res(d.Length),w:await res(d.Width),h:await res(d.Height)});
     }
     if(ims.length>1){
       // 多張圖：照內容裡畫出來的順序，由上往下接
-      let cs='';for(const c of [].concat(pg.c||[])){const cr=await res(c);const e=c.r!=null?xr.get(c.r):null;if(!e||e.o==null)return null;cs+=td.decode(await streamData(await objAt(e.o)))+'\n'}
+      let cs='';for(const c of [].concat(pg.c||[])){const e=c.r!=null?xr.get(c.r):null;if(!e||e.o==null)return F('頁面內容異常');cs+=td.decode(await streamData(await objAt(e.o)))+'\n'}
       const ord=[];const re=/\/([^\s\/\[\]<>(){}%]+)\s+Do\b/g;let m;while((m=re.exec(cs)))ord.push(m[1]);
       ims.sort((a,b)=>ord.indexOf(a.nm.slice?a.nm:a.nm)-ord.indexOf(b.nm));
-      if(ims.some(x=>!ord.includes(x.nm))||ims.some(x=>x.w!==ims[0].w))return null;
+      if(ims.some(x=>!ord.includes(x.nm))||ims.some(x=>x.w!==ims[0].w))return F('多張圖片排列不規則');
     }
     const mb=(await res(pg.mb))||[0,0,612,792],pw=Math.abs(mb[2]-mb[0]),ph=Math.abs(mb[3]-mb[1]);
     const H=ims.reduce((a,x)=>a+x.h,0);
-    if(!pw||!ph||Math.abs((ims[0].w/H)/(pw/ph)-1)>.03)return null;
+    if(!pw||!ph||Math.abs((ims[0].w/H)/(pw/ph)-1)>.03)return F('圖片沒有填滿整頁');
     return ims;
   }
   return{n:pages.length,img};
 }
 // 把直接取出的 JPEG 變成可以顯示的圖片：太大張的（iPhone 會縮小顯示而變糊）用手機內建解碼切成幾段
 const BIGPX=16e6;
+// 載入狀態：寫在頁面的佔位文字上（條漫）或轉圈圈下面（單頁），方便知道卡在哪一步
+const pst=new Map();let pstT=0;
+function pstat(n,m,t0){
+  if(!m){pst.delete(n)}else pst.set(n,{m,t0:t0||pst.get(n)?.t0||Date.now()});
+  pdraw();if(pst.size&&!pstT)pstT=setInterval(()=>{if(!pst.size){clearInterval(pstT);pstT=0}pdraw()},1000);
+}
+function pdraw(){
+  if(typeof R==='undefined')return;
+  for(const[n,{m,t0}]of pst){
+    const txt=n+'：'+m+'（'+Math.round((Date.now()-t0)/1000)+' 秒）';
+    const d=R.els?.[n-1];if(d&&!d.classList.contains('ok'))d.querySelector('span').textContent=txt;
+    if(R.mode==='page'&&R.i===n-1){const p=$('ptxt');if(p)p.textContent=txt}
+  }
+  const p=$('ptxt');if(p&&R.mode==='page'&&!pst.has(R.i+1))p.textContent='';
+}
 function jpegOf(blob,x){const b=blob.slice(x.start,x.start+x.len,'image/jpeg');b.w=x.w;b.h=x.h;return b}
 async function directPage(blob,ims){
   if(ims.every(x=>x.w*x.h<=BIGPX)){const bs=ims.map(x=>jpegOf(blob,x));return bs.length===1?bs[0]:bs}
@@ -2114,12 +2132,24 @@ async function pdfOpen(blob,s,quiet){
   try{doc=await task.promise}catch(e){if(cancelled)return null;throw e}
   if(used&&remember){LS.set('pw:'+s.key,used);const all=LS.get('pws',[]);if(!all.includes(used)){all.unshift(used);LS.set('pws',all.slice(0,20))}}
   const pages=[];
-  let dir=null;
-  if(typeof DecompressionStream!=='undefined'&&!used)try{dir=await pdfDirect(blob);if(dir&&dir.n!==doc.numPages)dir=null}catch{dir=null}
-  const dget=async i=>{if(!dir)return null;try{return await dir.img(i-1)}catch{return null}};
+  let dir=null,dwhy='';
+  if(typeof DecompressionStream==='undefined')dwhy='這個 iOS 版本不支援直接取圖';
+  else if(used)dwhy='PDF 有密碼';
+  else try{dir=await pdfDirect(blob);if(dir&&dir.n!==doc.numPages){dwhy='頁數對不上（'+dir.n+'/'+doc.numPages+'）';dir=null}}catch(e){dwhy=e?.message||'結構讀取失敗';dir=null}
+  const dget=async i=>{if(!dir)return{why:dwhy};try{return await dir.img(i-1)}catch(e){return{why:'讀取失敗：'+(e?.message||e)}}};
+  const sz=ims=>ims.map(x=>x.w+'×'+x.h).join('+');
   for(let i=1;i<=doc.numPages;i++)pages.push({name:'p'+i,
-    get:async()=>{const ims=await dget(i);if(ims)try{return await pdfQueue(i,()=>directPage(blob,ims))}catch{}return pdfRender(doc,i)},
-    thumb:async()=>{const ims=await dget(i);if(ims)try{return await pdfQueue(i,()=>directThumb(blob,ims))}catch{}return pdfThumb(doc,i)}});
+    get:async()=>{
+      const t0=Date.now();pstat(i,'讀取頁面結構…');
+      const r=await dget(i);
+      if(!r.why){
+        pstat(i,'JPEG '+sz(r)+'，'+(r.some(x=>x.w*x.h>BIGPX)?'圖太大，切段中…':'直接顯示中…'));
+        try{const b=await pdfQueue(i,()=>directPage(blob,r));pstat(i,'');return b}
+        catch(e){pstat(i,'JPEG '+sz(r)+' 直接顯示失敗（'+(e?.message||e)+'），改用 PDF 元件畫（較慢）…',t0)}
+      }else pstat(i,'無法直接顯示：'+r.why+'。改用 PDF 元件畫（較慢）…',t0);
+      return pdfRender(doc,i);
+    },
+    thumb:async()=>{const r=await dget(i);if(!r.why)try{return await pdfQueue(i,()=>directThumb(blob,r))}catch{}return pdfThumb(doc,i)}});
   return{pages,cleanup:()=>doc.destroy()};
 }
 // 依螢幕實際解析度畫 PDF；超長的條漫頁切成好幾段，不必為了塞進上限而縮小（縮小就會糊）
@@ -2150,16 +2180,17 @@ async function pdfDraw(doc,n){
   let s=tw/v1.width;
   const MAX=40e6;if(v1.width*v1.height*s*s>MAX)s=Math.sqrt(MAX/(v1.width*v1.height));
   const W=Math.ceil(v1.width*s),H=Math.ceil(v1.height*s);
-  const SH=Math.max(256,Math.floor(4e6/W)),out=[];
+  const SH=Math.max(256,Math.floor(4e6/W)),out=[],N=Math.ceil(H/SH),base=(pst.get(n)?.m||'PDF 元件畫').replace(/…$/,'');
   try{
     for(let y=0;y<H;y+=SH){
+      pstat(n,base+'：第 '+(out.length+1)+'/'+N+' 段…');
       const h=Math.min(SH,H-y),c=document.createElement('canvas');c.width=W;c.height=h;
       const ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,W,h);
       await p.render({canvasContext:ctx,viewport:p.getViewport({scale:s,offsetY:-y})}).promise;
       const b=await new Promise(r=>c.toBlob(r,'image/jpeg',.9));c.width=c.height=0;
       b.w=W;b.h=h;out.push(b);
     }
-  }finally{p.cleanup()}
+  }finally{p.cleanup();pstat(n,'')}
   return out.length===1?out[0]:out;
 }
 const one=x=>Array.isArray(x)?x[0]:x;
@@ -2497,7 +2528,7 @@ function startReader(b,sibs,si){
 }
 function teardown(){
   R.gen++;R.io?.disconnect();R.io=null;R.els=null;
-  stopPlay();closeToc();$('endNext').hidden=true;
+  stopPlay();closeToc();$('endNext').hidden=true;pst.clear();
   for(const u of R.thumbs.values())URL.revokeObjectURL(u);R.thumbs.clear();
   R.heavy=false;for(const u of R.urls.values())revoke(u);R.urls.clear();R.loading.clear();
   try{R.rend?.destroy();R.book?.destroy()}catch{}
@@ -2521,7 +2552,7 @@ function build(){
   R.io?.disconnect();R.io=null;R.els=null;
   if(R.epub)return buildEpub();
   R.i2=null;
-  if(R.mode==='page'){stage.className='paged fit-'+R.fit;stage.innerHTML='<div id="pwrap"><img id="pimg" alt="" draggable="false"><img id="pimg2" alt="" draggable="false" hidden><div id="pstack"></div></div><div id="spin" class="spin" hidden></div>';show(R.i)}
+  if(R.mode==='page'){stage.className='paged fit-'+R.fit;stage.innerHTML='<div id="pwrap"><img id="pimg" alt="" draggable="false"><img id="pimg2" alt="" draggable="false" hidden><div id="pstack"></div></div><div id="spin" class="spin" hidden></div><div id="ptxt"></div>';show(R.i)}
   else buildScroll();
   setUi(R.ui);
 }
