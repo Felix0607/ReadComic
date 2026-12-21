@@ -4,7 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-title" content="書櫃">
-<meta name="theme-color" content="#111111">
+<meta name="theme-color" content="#f4f4f4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0d0d0d" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <title>書櫃</title>
@@ -16,6 +17,8 @@
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--wall);color:var(--ink);font:15px/1.55 -apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang TC","Heiti TC","Microsoft JhengHei",system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 body.reading,body.sheeted{overflow:hidden}
+/* 狀態列底下鋪實心底，內容不會捲到時間、電池下面被系統模糊 */
+body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top);background:var(--wall);z-index:12;pointer-events:none}
 button,input,select{font:inherit;color:inherit}
 a{color:var(--acc)}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-weight:700;text-decoration:none;color:var(--ink);white-space:nowrap}
@@ -499,7 +502,7 @@ function guessGroup(names){
 }
 
 /* ---------- 小工具 ---------- */
-const BUILD='20261221165825';
+const BUILD='20261221165901';
 const iOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 let tT;
 function toast(m,label,fn){
@@ -1991,7 +1994,14 @@ function renderRS(){
 
 /* 外觀 */
 const LOOKS=[['auto','跟隨系統'],['light','淺色'],['dark','深色']];
-function applyLook(){const v=LS.get('look','auto');document.documentElement.style.colorScheme=v==='auto'?'light dark':v}
+function applyLook(){
+  const v=LS.get('look','auto');document.documentElement.style.colorScheme=v==='auto'?'light dark':v;
+  // 手動選了淺色或深色：狀態列的顏色也跟著
+  for(const m of document.querySelectorAll('meta[name=theme-color]')){
+    if(!m.dataset.m)m.dataset.m=m.media;
+    m.media=v==='auto'?m.dataset.m:(m.dataset.m.includes(v)?'all':'not all');
+  }
+}
 function renderLook(){
   const box=$('lookBox');box.textContent='';box.className='sg noic';
   for(const[v,l]of LOOKS){
