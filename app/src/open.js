@@ -1,0 +1,110 @@
+import {authed,dl,inDir,login} from './auth.js';
+import {idb} from './db.js';
+import {epubOpen} from './epub.js';
+import {pdfOpen} from './pdf.js';
+import {bgVal,closeReader,outAnim,reader,set_outAnim,startReader,teardown} from './reader.js';
+import {bare} from './shelf.js';
+import {folderBooks,now} from './store.js';
+import {cacheKey,isCached} from './upload.js';
+import {$,IMG,LS,kindOf,loadLib,loadingHide,loadingProg,loadingShow,nsort,toast} from './util.js';
+
+/* ---------- 開書 ---------- */
+// 手機裡的那份讀不出來就改從雲端讀
+export async function localCopy(k){try{const b=await idb.get('files',cacheKey(k));if(!b)return null;await b.slice(0,16).arrayBuffer();return b}catch{return null}}
+export function srcOf(e){
+  if(e.src==='local'){
+    if(e.kind==='imgs')return{...e,loadFiles:()=>idb.get('files',e.key)};
+    return{...e,load:async()=>idb.get('files',e.key)};
+  }
+  if(e.kind==='folder')return{...e,load:onp=>dl(e.id,onp,e.size)};
+  return{...e,load:async onp=>{
+    if(isCached(e.key)){const b=await localCopy(e.key);if(b)return b}
+    if(lru()[e.key]){const b=await localCopy(e.key);if(b){lruTouch(e.key,b.size);return b}lruDrop(e.key)}
+    let b=await dl(e.id,onp,e.size);
+    // 先存進手機再打開：之後就算閱讀時當掉也已經存好；改讀手機裡那份，下載的那份就能從記憶體放掉
+    if(cacheCap()&&b.size>8e6)loadingShow('存到手機…',cancelBtn);
+    if(await lruAdd(e.key,b)){const d=await localCopy(e.key);if(d)b=d}
+    return b;
+  }};
+}
+/* 雲端書的本地緩存：看過的書存一份在手機，下次直接開；超過上限先清最久沒看的 */
+export const lru=()=>LS.get('lru',{});
+export const cacheCap=()=>LS.get('cacheCap',1024)*1024*1024;
+export function lruTouch(k,size){const m=lru();m[k]={t:now(),s:size||m[k]?.s||0};LS.set('lru',m)}
+export function lruDrop(k){const m=lru();if(!(k in m))return;delete m[k];LS.set('lru',m);if(!isCached(k))idb.del('files',k).catch(()=>{})}
+export async function lruAdd(k,b){
+  if(!cacheCap()||isCached(k)||b.size>cacheCap())return false;
+  lruTouch(k,b.size);lruTrim(k);
+  try{await idb.put('files',k,b)}catch(e){lruDrop(k);toast('沒辦法存到手機：'+(e?.name||e?.message||'空間不足'));return false}
+  return true;
+}
+export function lruTrim(keepKey){
+  const m=lru();let tot=Object.values(m).reduce((a,x)=>a+(x.s||0),0);
+  for(const[key,v]of Object.entries(m).sort((a,b)=>a[1].t-b[1].t)){
+    if(tot<=cacheCap())break;if(key===keepKey)continue;
+    tot-=v.s||0;lruDrop(key);
+  }
+}
+export function cacheInfo(){const v=Object.values(lru());return{n:v.length,size:v.reduce((a,x)=>a+(x.s||0),0)}}
+export async function clearCache(){for(const k of Object.keys(lru()))lruDrop(k);LS.set('lru',{})}
+export function openEntry(e){
+  if(e.src==='drive'&&!authed()&&!isCached(e.key)&&!lru()[e.key]){toast('這本在雲端硬碟，請先連接','連接',()=>login(()=>openEntry(e)));return}
+  const bs=folderBooks(e.folder),srcs=bs.map(srcOf);
+  openSource(srcOf(e),srcs,bs.findIndex(x=>x.key===e.key));
+}
+// 開書中途按返回或取消：不再打開，也收掉進度條
+// iPhone 滑回上一頁時會顯示換頁那一刻的截圖：所以一按書就先換頁（那時書櫃上還沒有進度條）
+export let openTok=0;
+export const cancelOpen=()=>{openTok++;loadingHide()};
+export const cancelBtn=()=>{cancelOpen();openBack()};
+export function openPush(){}
+// 開書失敗或取消：如果閱讀畫面還沒有書，就滑回書櫃
+export function openBack(){if(!reader.hidden&&reader.classList.contains('ld')){if(history.state?.r){set_outAnim(true);history.back()}else closeReader(true)}}
+export function readerEnter(name){
+  const was=!reader.hidden;
+  teardown();reader.classList.add('ld');reader.classList.remove('out','fresh');
+  $('rTitle').textContent=bare(name);reader.style.background=bgVal();
+  if(!history.state?.r)history.pushState({r:1},'');
+  if(!was){reader.hidden=false;document.body.classList.add('reading');reader.classList.remove('in');void reader.offsetWidth;reader.classList.add('in')}
+}
+export async function readDriveFolder(s,sibs,si){
+  let imgs;const tok=++openTok;readerEnter(s.name);
+  loadingShow('「'+bare(s.name)+'」開啟中…',cancelBtn);document.body.classList.add('opening');
+  try{imgs=(await inDir(s.id,s.drive)).filter(f=>kindOf(f)==='img').sort(nsort)}
+  catch(e){if(tok===openTok){toast(e.message);openBack()}return}finally{if(tok===openTok)loadingHide()}
+  if(tok!==openTok)return;
+  if(!imgs.length){toast('「'+s.name+'」裡沒有圖片');openBack();return}
+  startReader({...s,pages:imgs.map(g=>({name:g.name,get:()=>dl(g.id)}))},sibs,si);
+}
+export async function openSource(s,sibs=null,si=-1){
+  if(s.kind==='folder')return readDriveFolder(s,sibs,si);
+  const tok=++openTok;readerEnter(s.name);
+  loadingShow('「'+bare(s.name)+'」開啟中…',cancelBtn);document.body.classList.add('opening');
+  try{
+    let r;
+    if(s.kind==='imgs'){
+      const fs=s.files||await s.loadFiles();
+      if(!fs)throw new Error('手機裡的檔案已不在書櫃中，請重新加入');
+      r={pages:fs.map(f=>({name:f.name,get:async()=>f}))};
+    }else{
+      const blob=await s.load((g,t)=>loadingProg(g,t));
+      if(!blob)throw new Error('找不到檔案，請重新從手機加入');
+      if(tok!==openTok)return;
+      r=await parseBook(s,blob,false);
+      if(!r)return;
+    }
+    if(tok!==openTok){try{r.cleanup?.()}catch{}return}
+    if(!r.epub&&!r.pages.length)throw new Error('裡面沒有找到圖片');
+    startReader({...s,...r},sibs,si);
+  }catch(e){if(tok===openTok)toast('開啟失敗：'+e.message)}
+  finally{if(tok===openTok){loadingHide();openBack()}}
+}
+export async function parseBook(s,blob,quiet){
+  if(s.kind==='zip'){await loadLib('zip');return{pages:zipPages(await JSZip.loadAsync(blob))}}
+  if(s.kind==='pdf')return pdfOpen(blob,s,quiet);
+  if(s.kind==='epub')return epubOpen(blob);
+  throw new Error('不支援的格式');
+}
+export function zipPages(z){
+  return Object.values(z.files).filter(e=>!e.dir&&IMG.test(e.name)&&!/(^|\/)(__MACOSX|\.)/.test(e.name)).sort(nsort).map(e=>({name:e.name,get:()=>e.async('blob')}));
+}
