@@ -152,7 +152,7 @@ main{max-width:1240px;margin:0 auto;padding:0 16px 64px}
 </style>
   <div id="items" class="items list" role="list"></div>
   <p id="noMatch" class="empty" hidden></p>
-  <div id="selBar" hidden><span id="selN"></span><button id="selAll" class="link">全選</button><button id="selMove" class="btn">搬移</button><button id="selDel" class="btn danger">移除</button><button id="selDone" class="btn">完成</button></div>
+  <div id="selBar" hidden><span id="selN"></span><button id="selAll" class="link">全選</button><button id="selUp" class="btn">上傳</button><button id="selMove" class="btn">搬移</button><button id="selDel" class="btn danger">移除</button><button id="selDone" class="btn">完成</button></div>
 </main>
 
 <style>
@@ -240,7 +240,7 @@ button.si[data-go]::after{content:"";width:8px;height:8px;border:solid var(--mut
 
 <div id="setPanel" class="sheet" hidden>
   <div class="in">
-    <div class="shd"><button id="setBack" class="hb" aria-label="返回設定" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button><h2 id="setTitle">設定</h2><button id="setClose" class="btn">完成</button></div>
+    <div class="shd"><button id="setBack" class="hb" aria-label="返回"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button><h2 id="setTitle">設定</h2></div>
 
     <div class="sp" data-p="main">
       <div class="sg">
@@ -282,6 +282,11 @@ button.si[data-go]::after{content:"";width:8px;height:8px;border:solid var(--mut
         <p id="syncTxt" class="note"></p>
         <button id="syncBtn" class="btn">立即同步</button>
       </div>
+      <h4 class="sh">上傳到雲端硬碟</h4>
+      <div class="sg noic">
+        <label class="si"><span>從手機加入時自動上傳</span><span class="sw"><input type="checkbox" id="autoUp" role="switch"><i></i></span></label>
+      </div>
+      <p class="note sn">手機加入的書可以上傳到雲端硬碟的「書櫃」資料夾（照書櫃的資料夾結構），換手機或用電腦也能看。也可以在書或資料夾的「⋯」選單、或多選後按「上傳」。每次上傳會問你手機裡的那份要刪掉還是留著。</p>
     </div>
 
     <div class="sp" data-p="look" hidden>
@@ -568,14 +573,14 @@ const folderBooks=id=>shelf.filter(e=>(e.folder||null)===(id||null)).sort(nsort)
 // 被手動移除的雲端書／資料夾：{key 或 'f:'+雲端資料夾id : libId}，重新同步時不再加回
 const hidden=()=>LS.get('hide',{});
 function hideKeys(es){const h=hidden(),libs=LS.get('libs',[]);for(const e of es)if(e.lib&&libs.some(l=>l.id===e.lib))h[e.key]=e.lib;LS.set('hide',h)}
-function delMark(t,k){const d=LS.get('del',{f:{},b:{}});d[t][k]=now();LS.set('del',d)}
+function delMark(t,k){const d=LS.get('del',{f:{},b:{}});(d[t]||(d[t]={}))[k]=now();LS.set('del',d)}
 async function dropBooks(es){
   if(!es.length)return;
   const keys=new Set(es.map(e=>e.key));
   hideKeys(es);
   shelf=shelf.filter(e=>!keys.has(e.key));
   for(const e of es){
-    if(e.src==='drive')delMark('b',e.key);
+    if(e.src==='drive'){delMark('b',e.key);if(isCached(e.key)){setCached(e.key,false);try{await idb.del('files',e.key)}catch{}}}
     else{LS.del('p:'+e.key);LS.del('pw:'+e.key);try{await idb.del('files',e.key)}catch{}}
     dropCover(e.key);
   }
@@ -586,7 +591,7 @@ async function deleteFolders(ids){
   const all=new Set(ids.flatMap(subFolders));
   const libs=LS.get('libs',[]),gone=libs.filter(l=>all.has(l.folder)||[...all].some(id=>fById(id)?.dsrc===l.id));
   if(gone.length){
-    const g=new Set(gone.map(l=>l.id));saveLibs(libs.filter(l=>!g.has(l.id)));
+    const g=new Set(gone.map(l=>l.id));gone.forEach(l=>delMark('l',l.id));saveLibs(libs.filter(l=>!g.has(l.id)));
     const h=hidden();for(const k in h)if(g.has(h[k]))delete h[k];LS.set('hide',h);
   }
   const h=hidden(),left=LS.get('libs',[]);
@@ -817,7 +822,7 @@ function itemEl(o){
   }else{
     cv=coverEl([x.key],bare(x.name),fById(x.folder)?.name||x.name);
     nm.textContent=bare(x.name);
-    mt.textContent=[KLABEL[x.kind]||'',x.size?fmtSize(x.size):'',ymd(x.added)].filter(Boolean).join('・');
+    mt.textContent=[KLABEL[x.kind]||'',x.size?fmtSize(x.size):'',x.src==='local'?'只在手機':'',ymd(x.added)].filter(Boolean).join('・');
     bt.innerHTML=SVG.doc;
     const st=stateOf(x.key);
     if(st==='reading'){const r=progRatio(x.key),pb=document.createElement('span');pb.className='pb';const i=document.createElement('i');i.style.width=Math.max(2,r*100)+'%';pb.append(i);const pc=document.createElement('span');pc.textContent=Math.round(r*100)+'%';bt.append(pb,pc)}
@@ -919,6 +924,7 @@ function updSel(){
 $('selBtn').onclick=()=>{selecting=!selecting;sel.clear();renderShelf()};
 $('selDone').onclick=()=>{selecting=false;sel.clear();renderShelf()};
 $('selAll').onclick=()=>{const{fs,bs}=itemsHere();for(const f of fs)sel.set('f:'+f.id,{t:'f',id:f.id});for(const e of bs)sel.set('b:'+e.key,{t:'b',id:e.key});renderShelf()};
+$('selUp').onclick=()=>{const xs=[...sel.values()];const es=[...new Set([...xs.filter(x=>x.t==='f').flatMap(x=>booksUnder(x.id)),...shelf.filter(e=>xs.some(x=>x.t==='b'&&x.id===e.key))])];uploadBooks(es).then(()=>{selecting=false;sel.clear();renderShelf()})};
 $('selMove').onclick=async()=>{if(await moveDlg([...sel.values()])){selecting=false;sel.clear();renderShelf()}};
 $('selDel').onclick=async()=>{
   const xs=[...sel.values()],fids=xs.filter(x=>x.t==='f').map(x=>x.id),es=shelf.filter(e=>xs.some(x=>x.t==='b'&&x.id===e.key));
@@ -971,6 +977,8 @@ async function bookMenu(e){
     {k:'mark',label:st==='done'?'標記為未讀':'標記為已讀完'},
     {k:'move',label:'搬移到…'},
     {k:'rs',label:'閱讀設定（只套用這本）'+(e.rs?'・已自訂':'')},
+    e.src==='local'&&{k:'up',label:'上傳到雲端硬碟'},
+    e.src==='drive'&&(isCached(e.key)?{k:'unoff',label:'刪除手機裡的那份（改從雲端讀）'}:{k:'off',label:'下載到手機（離線也能看）'}),
     {k:'del',label:'從書櫃移除',cls:'danger'}]});
   if(!r)return;
   if(r.k==='open')openEntry(e);
@@ -978,6 +986,9 @@ async function bookMenu(e){
   else if(r.k==='mark'){const p=progOf(e.key)||{i:0,n:0};p.done=!p.done;if(!p.done){p.i=0;p.pct=0;p.cfi=null}p.t=now();LS.set('p:'+e.key,p);syncSoon();renderShelf()}
   else if(r.k==='move')moveDlg([{t:'b',id:e.key}]);
   else if(r.k==='rs')openSet('read',e);
+  else if(r.k==='up')uploadBooks([e]);
+  else if(r.k==='off')keepOffline(e);
+  else if(r.k==='unoff')dropOffline(e);
   else if(r.k==='del'){
     const c=await ask({title:'移除「'+bare(e.name)+'」？',note:e.src==='local'?'手機加入的檔案也會一併刪除。':'雲端硬碟裡的檔案不會被刪，之後同步也不會再加回來。',buttons:[{k:'y',label:'移除',cls:'danger'}]});
     if(c?.k==='y'){await removeFromShelf(e.key);toast('已移除')}
@@ -1035,7 +1046,7 @@ async function pasteCover(key,name){
   }
 }
 async function folderMenu(f){
-  const libs=LS.get('libs',[]),lib=libs.find(l=>l.folder===f.id),n=booksUnder(f.id).length,custom=coverKeys.has('f:'+f.id);
+  const libs=LS.get('libs',[]),lib=libs.find(l=>l.folder===f.id),n=booksUnder(f.id).length,nl=booksUnder(f.id).filter(e=>e.src==='local').length,custom=coverKeys.has('f:'+f.id);
   const r=await ask({title:f.name,note:`共 ${n} 本`+(lib?'・從雲端硬碟匯入'+(lib.sync!==false?'（自動同步新檔案）':''):''),buttons:[
     {k:'cover',label:custom?'更換封面（從手機選圖片）':'上傳封面（從手機選圖片）',cls:'pri',now:()=>pickCover('f:'+f.id)},
     {k:'google',label:'到 Google 找封面圖片',now:()=>window.open('https://www.google.com/search?tbm=isch&q='+encodeURIComponent(f.name+' 漫畫 封面'),'_blank')},
@@ -1043,6 +1054,7 @@ async function folderMenu(f){
     {k:'rename',label:'改名'},
     {k:'move',label:'搬移到…'},
     {k:'rs',label:'閱讀設定（套用到裡面所有的書）'+(f.rs?'・已自訂':'')},
+    nl&&{k:'up',label:`上傳到雲端硬碟（${nl} 本只在手機）`},
     lib&&{k:'sync',label:lib.sync!==false?'關閉自動同步雲端新檔案':'開啟自動同步雲端新檔案'},
     lib&&{k:'pull',label:'立即從雲端更新'},
     {k:'del',label:'刪除資料夾',cls:'danger'}]});
@@ -1055,6 +1067,7 @@ async function folderMenu(f){
   }
   else if(r.k==='move')moveDlg([{t:'f',id:f.id}]);
   else if(r.k==='rs')openSet('read',f);
+  else if(r.k==='up')uploadBooks(booksUnder(f.id));
   else if(r.k==='sync'){lib.sync=lib.sync===false;lib.mt=now();saveLibs(libs);renderShelf();renderLibs();toast(lib.sync?'已開啟：雲端新增的檔案會自動加進來':'已關閉自動同步');if(lib.sync)scanAll(false,lib.id)}
   else if(r.k==='pull')scanAll(false,lib.id);
   else if(r.k==='del'){
@@ -1135,7 +1148,8 @@ async function onLocal(files){
   finally{loadingHide()}
   for(const[e,fid]of entries)addToShelf(e,fid);
   saveFolders();renderShelf();entries.forEach(([e])=>queueCover(shelf.find(x=>x.key===e.key)));
-  if(entries.length===1&&!dirF.size&&base===curF)openEntry(shelf.find(x=>x.key===entries[0][0].key));
+  if(entries.length&&LS.get('autoUp',false)){const es=entries.map(([e])=>shelf.find(x=>x.key===e.key)).filter(Boolean);if(authed()&&upOK)uploadBooks(es);else toast('自動上傳需要先連接 Google 雲端硬碟','連接',()=>login(()=>uploadBooks(es),authed()))}
+  else if(entries.length===1&&!dirF.size&&base===curF)openEntry(shelf.find(x=>x.key===entries[0][0].key));
   else if(entries.length){if(base!==curF&&!dirF.size)enterFolder(base);toast(`已放上書櫃 ${entries.length} 本`)}
 }
 $('fileIn').onchange=e=>{onLocal(e.target.files);e.target.value=''};
@@ -1144,11 +1158,13 @@ $('dirIn').onchange=e=>{onLocal(e.target.files);e.target.value=''};
 /* ---------- Google 登入 ---------- */
 const API='https://www.googleapis.com/drive/v3/';
 const APPD='https://www.googleapis.com/auth/drive.appdata';
-const SCOPE='https://www.googleapis.com/auth/drive.readonly '+APPD;
+const FILES='https://www.googleapis.com/auth/drive.file';
+const SCOPE='https://www.googleapis.com/auth/drive.readonly '+APPD+' '+FILES;
+let upOK=false;
 let token=null,tokExp=0,tc=null;
 const cid=()=>CLIENT_ID||LS.get('cid','');
 const authed=()=>!!token&&Date.now()<tokExp;
-try{const s=JSON.parse(sessionStorage.getItem('mr:tok')||'null');if(s&&s.v===2&&s.exp>Date.now()+60000){token=s.t;tokExp=s.exp;syncOK=!!s.sync}}catch{}
+try{const s=JSON.parse(localStorage.getItem('mr:tok')||'null');if(s&&s.v===2&&s.exp>Date.now()+60000){token=s.t;tokExp=s.exp;syncOK=!!s.sync;upOK=!!s.up}}catch{}
 const hosted=/^https:$/.test(location.protocol)||location.hostname==='localhost';
 $('origin').textContent=hosted?location.origin:'https://你的帳號.github.io（請先上傳到 GitHub Pages，再用那個網址打開這頁）';
 if(!hosted)$('needCid').textContent='現在是直接開啟檔案的預覽，Google 不允許這樣登入。請把 index.html 上傳到 GitHub Pages，再用 https://你的帳號.github.io/… 的網址打開。';$('cid').value=cid();
@@ -1159,8 +1175,8 @@ function initGis(){
     tc=google.accounts.oauth2.initTokenClient({client_id:cid(),scope:SCOPE,callback:r=>{
       if(r.error){toast('登入失敗：'+r.error);return}
       token=r.access_token;tokExp=Date.now()+(r.expires_in-60)*1000;
-      syncOK=(r.scope||'').split(' ').includes(APPD);
-      try{sessionStorage.setItem('mr:tok',JSON.stringify({v:2,t:token,exp:tokExp,sync:syncOK}))}catch{}
+      const gs=(r.scope||'').split(' ');syncOK=gs.includes(APPD);upOK=gs.includes(FILES);
+      try{localStorage.setItem('mr:tok',JSON.stringify({v:2,t:token,exp:tokExp,sync:syncOK,up:upOK}))}catch{}
       LS.set('signed',1);renderAuth();renderSync();
       const f=afterLogin;afterLogin=null;
       if(f)f();else if(!$('drivePanel').hidden&&!stack.length)openRoot('root');
@@ -1176,7 +1192,7 @@ function login(then,consent){
   if(!tc){toast('Google 登入程式還在載入，請稍候再按一次');return}
   tc.requestAccessToken({prompt:consent===true?'consent':''});
 }
-function needLogin(){token=null;try{sessionStorage.removeItem('mr:tok')}catch{};renderAuth();renderSync();toast('Google 登入已過期','重新登入',()=>login())}
+function needLogin(){token=null;try{localStorage.removeItem('mr:tok')}catch{};renderAuth();renderSync();toast('Google 登入已過期','重新登入',()=>login())}
 function renderAuth(){
   const on=authed();
   $('driveLogin').hidden=on;$('browser').hidden=!on;$('logoutBtn').hidden=!on;
@@ -1184,7 +1200,7 @@ function renderAuth(){
   $('loginBtn').textContent=LS.get('signed',0)?'重新連接 Google 雲端硬碟':'連接 Google 雲端硬碟';
 }
 $('loginBtn').onclick=()=>login();
-$('logoutBtn').onclick=()=>{try{google.accounts.oauth2.revoke(token,()=>{})}catch{};token=null;syncOK=false;LS.del('signed');try{sessionStorage.removeItem('mr:tok')}catch{};renderAuth();renderSync();toast('已登出')};
+$('logoutBtn').onclick=()=>{try{google.accounts.oauth2.revoke(token,()=>{})}catch{};token=null;syncOK=false;upOK=false;LS.del('signed');try{localStorage.removeItem('mr:tok')}catch{};renderAuth();renderSync();toast('已登出')};
 $('saveCid').onclick=()=>{const v=$('cid').value.trim();if(!/\.apps\.googleusercontent\.com$/.test(v)){toast('用戶端 ID 應該以 .apps.googleusercontent.com 結尾');return}LS.set('cid',v);tc=null;initGis();renderAuth();toast('已儲存，可以連接雲端硬碟了')};
 
 async function authFetch(u,o={}){
@@ -1258,7 +1274,8 @@ function snapshot(){
 }
 function mergeIn(r){
   const del=LS.get('del',{f:{},b:{}});
-  for(const t of['f','b'])for(const[k,v]of Object.entries(r.del?.[t]||{}))if(!(del[t][k]>=v))del[t][k]=v;
+  del.l=del.l||{};
+  for(const t of['f','b','l'])for(const[k,v]of Object.entries(r.del?.[t]||{}))if(!(del[t][k]>=v))del[t][k]=v;
   LS.set('del',del);
   const fm=new Map(folders.map(f=>[f.id,f]));
   for(const f of r.folders||[]){const m=fm.get(f.id);if(!m||(f.mt||0)>(m.mt||0))fm.set(f.id,f)}
@@ -1278,7 +1295,7 @@ function mergeIn(r){
   }
   const lm=new Map(LS.get('libs',[]).map(l=>[l.id,l]));
   for(const l of r.libs||[]){const m=lm.get(l.id);if(!m||(l.mt||0)>(m.mt||0))lm.set(l.id,l)}
-  LS.set('libs',[...lm.values()].filter(l=>!l.folder||folders.some(f=>f.id===l.folder)));
+  LS.set('libs',[...lm.values()].filter(l=>!(del.l[l.id]>=(l.mt||0))&&(!l.folder||folders.some(f=>f.id===l.folder))));
   LS.set('hide',{...(r.hide||{}),...hidden()});
   for(const[k,p]of Object.entries(r.prog||{})){const c=progOf(k);if(!c||(p.t||0)>(c.t||0))LS.set('p:'+k,p)}
   const rc=LS.get('rcov',{});
@@ -1319,13 +1336,129 @@ async function syncNow(manual){
 function renderSync(msg){
   const t=$('syncTxt');if(!t)return;
   const at=LS.get('syncAt',0);
-  t.textContent=msg||(!authed()?'連接 Google 雲端硬碟後，書櫃的資料夾、閱讀進度和封面會自動同步到你的雲端硬碟（存在隱藏的應用程式資料區，不會出現在你的檔案列表）。手機加入的檔案本身不會上傳。'
+  t.textContent=msg||(!authed()&&LS.get('signed',0)?'Google 的連線每小時會過期一次（這是 Google 的安全規定）。按下面的按鈕重新連接，不用再輸入帳號密碼。':!authed()?'連接 Google 雲端硬碟後，書櫃的資料夾、閱讀進度和封面會自動同步到你的雲端硬碟（存在隱藏的應用程式資料區，不會出現在你的檔案列表）。手機加入的檔案本身不會上傳。'
     :!syncOK?'這次登入沒有允許同步權限。請按下面的按鈕重新連接，並勾選「查看、建立及刪除…應用程式資料」那一項。'
     :'已開啟自動同步。'+(at?'上次同步：'+new Date(at).toLocaleString():''));
-  $('syncBtn').textContent=!authed()?'連接 Google 雲端硬碟':!syncOK?'重新連接並允許同步':'立即同步';
+  $('syncBtn').textContent=!authed()?(LS.get('signed',0)?'重新連接':'連接 Google 雲端硬碟'):!syncOK?'重新連接並允許同步':'立即同步';
 }
+$('autoUp').onchange=e=>{LS.set('autoUp',e.target.checked);if(e.target.checked&&(!authed()||!upOK))toast('記得先連接 Google 雲端硬碟，並允許建立檔案的權限')};
 $('syncBtn').onclick=()=>{if(!authed()||!syncOK)login(()=>syncNow(true),!syncOK&&authed());else syncNow(true)};
 
+
+/* ---------- 手機的書上傳到雲端硬碟「書櫃」資料夾 ---------- */
+// 這台裝置留著的雲端書（離線也能看）：只記在這台裝置，不同步
+const cachedMap=()=>LS.get('cached',{});
+const isCached=k=>!!cachedMap()[k];
+function setCached(k,v){const m=cachedMap();if(v)m[k]=1;else delete m[k];LS.set('cached',m)}
+async function mkDriveFolder(name,parent,props){
+  const r=await authFetch(API+'files?fields=id',{method:'POST',headers:{'Content-Type':'application/json; charset=UTF-8'},
+    body:JSON.stringify({name,mimeType:'application/vnd.google-apps.folder',...(parent?{parents:[parent]}:{}),...(props?{appProperties:props}:{})})});
+  return(await r.json()).id;
+}
+const dfOK=new Set();
+async function dfAlive(id){
+  if(dfOK.has(id))return true;
+  try{const f=await api('files/'+id,{fields:'id,trashed'});if(f.trashed)return false;dfOK.add(id);return true}catch{return false}
+}
+// 雲端硬碟裡的「書櫃」資料夾（用 appProperties 認，不會跟你自己同名的資料夾搞混）
+async function upRoot(){
+  const id=LS.get('upRoot','');if(id&&await dfAlive(id))return id;
+  const d=await api('files',{q:"appProperties has { key='mrRoot' and value='1' } and trashed=false and mimeType='application/vnd.google-apps.folder'",fields:'files(id)',pageSize:5});
+  const nid=d.files[0]?.id||await mkDriveFolder('書櫃',null,{mrRoot:'1'});
+  dfOK.add(nid);LS.set('upRoot',nid);return nid;
+}
+// 書櫃資料夾對應到雲端硬碟裡同樣結構的資料夾（對應關係存在資料夾上，會同步到其他裝置）
+async function driveDir(fid){
+  if(!fid)return upRoot();
+  const f=fById(fid);if(!f)return upRoot();
+  if(f.up&&await dfAlive(f.up))return f.up;
+  const p=await driveDir(f.parent);
+  f.up=await mkDriveFolder(f.name,p);dfOK.add(f.up);f.mt=now();saveFolders();
+  return f.up;
+}
+// 可續傳上傳：每次送 8MB，網路斷掉會重試
+async function upFile(blob,name,parent,onp){
+  const size=blob.size,mime=blob.type||'application/octet-stream';
+  const r=await authFetch(UP+'?uploadType=resumable&supportsAllDrives=true',{method:'POST',
+    headers:{'Content-Type':'application/json; charset=UTF-8','X-Upload-Content-Type':mime,'X-Upload-Content-Length':String(size)},
+    body:JSON.stringify({name,parents:[parent]})});
+  const loc=r.headers.get('Location');if(!loc)throw new Error('雲端硬碟沒有回應上傳位置');
+  const CH=8*1024*1024;let off=0;
+  for(;;){
+    const end=Math.min(off+CH,size);let res=null;
+    for(let t=0;;t++){
+      try{res=await fetch(loc,{method:'PUT',headers:{'Content-Range':size?`bytes ${off}-${end-1}/${size}`:'bytes */0'},body:blob.slice(off,end)});break}
+      catch(e){if(t>=4)throw new Error('網路中斷，上傳失敗');await new Promise(ok=>setTimeout(ok,1000*2**t))}
+    }
+    if(res.status===308){const rg=res.headers.get('Range');off=rg?+rg.split('-')[1]+1:end;onp?.(off,size);continue}
+    if(res.ok){onp?.(size,size);return(await res.json()).id}
+    if(res.status>=500){await new Promise(ok=>setTimeout(ok,2000));continue}
+    throw new Error('上傳失敗（'+res.status+'）');
+  }
+}
+async function localBlob(e){
+  const v=await idb.get('files',e.key);
+  if(!v)throw new Error('手機裡找不到「'+e.name+'」的檔案');
+  if(e.kind!=='imgs')return{blob:v,name:e.name,kind:e.kind};
+  // 圖片資料夾打包成 CBZ 再上傳（不壓縮，速度快）
+  await loadLib('zip');const z=new JSZip();
+  v.forEach((f,i)=>z.file(String(i+1).padStart(4,'0')+'_'+f.name,f));
+  return{blob:await z.generateAsync({type:'blob',compression:'STORE',mimeType:'application/vnd.comicbook+zip'}),name:e.name+'.cbz',kind:'zip'};
+}
+// 上傳後把書換成雲端的書：閱讀進度、密碼、封面、閱讀設定都跟著搬過去
+async function toCloud(e,id,parent,info,keep){
+  const old=e.key,nk='d:'+id;
+  const p=progOf(old);if(p){p.t=now();LS.set('p:'+nk,p)}LS.del('p:'+old);
+  const pw=LS.get('pw:'+old,null);if(pw){LS.set('pw:'+nk,pw);LS.del('pw:'+old)}
+  try{const c=await idb.get('covers',old);if(c){await idb.put('covers',nk,c);coverKeys.add(nk);coverUp(nk)}}catch{}
+  dropCover(old);
+  if(keep){await idb.put('files',nk,info.blob);setCached(nk,true)}
+  try{await idb.del('files',old)}catch{}
+  Object.assign(e,{key:nk,src:'drive',id,parent,kind:info.kind,name:info.name,size:info.blob.size,drive:null,lib:null,mt:now()});
+  saveShelf();
+}
+let upBusy=false;
+async function uploadBooks(es,how){
+  es=es.filter(e=>e.src==='local');
+  if(!es.length){toast('選取的書都已經在雲端了');return}
+  if(upBusy){toast('正在上傳，請等這批完成');return}
+  if(!authed()||!upOK){
+    toast(!authed()?'要先連接 Google 雲端硬碟':'需要允許「建立雲端硬碟檔案」的權限','連接',()=>login(()=>uploadBooks(es,how),authed()));
+    return;
+  }
+  const total=es.reduce((a,e)=>a+(e.size||0),0);
+  let keep=how;
+  if(keep===undefined){
+    const r=await ask({title:`上傳 ${es.length} 本到雲端硬碟`,note:`共約 ${fmtSize(total)}，會放在雲端硬碟的「書櫃」資料夾（照書櫃的資料夾結構）。上傳時請不要關掉這頁或鎖定手機。上傳完成後，手機裡的那份要？`,buttons:[
+      {k:'del',label:'刪掉手機那份（改從雲端讀）',cls:'pri'},
+      {k:'keep',label:'兩邊都留（離線也能看）'}]});
+    if(!r)return;keep=r.k==='keep';
+  }
+  upBusy=true;let done=0,fail=[];
+  let wl=null;try{wl=await navigator.wakeLock?.request('screen')}catch{}
+  try{
+    for(const[i,e]of es.entries()){
+      loadingShow(`上傳中（${i+1}/${es.length}）「${bare(e.name)}」…`);
+      try{
+        const info=await localBlob(e);
+        const parent=await driveDir(e.folder);
+        const id=await upFile(info.blob,info.name,parent,(g,t)=>loadingProg(g,t));
+        await toCloud(e,id,parent,info,keep);done++;
+      }catch(err){fail.push(bare(e.name)+'：'+(err.message||err));if(/重新登入/.test(err.message))break}
+    }
+  }finally{upBusy=false;loadingHide();try{await wl?.release()}catch{}}
+  renderShelf();syncSoon(1500);
+  if(fail.length)await ask({title:`已上傳 ${done} 本，${fail.length} 本失敗`,note:fail.slice(0,5).join('\n'),buttons:[{k:'ok',label:'好',cls:'pri'}]});
+  else toast(`已上傳 ${done} 本到雲端硬碟「書櫃」`);
+}
+// 雲端的書下載一份到手機（離線看），或刪掉手機那份
+async function keepOffline(e){
+  if(!authed()){toast('要先連接 Google 雲端硬碟','連接',()=>login(()=>keepOffline(e)));return}
+  loadingShow('下載「'+bare(e.name)+'」到手機…');
+  try{const b=await dl(e.id,(g,t)=>loadingProg(g,t),e.size);await idb.put('files',e.key,b);setCached(e.key,true);toast('已存到手機，離線也能看')}
+  catch(err){toast('下載失敗：'+err.message)}finally{loadingHide()}
+}
+async function dropOffline(e){try{await idb.del('files',e.key)}catch{}setCached(e.key,false);toast('已刪除手機裡的那份，之後從雲端讀')}
 
 /* ---------- 雲端資料夾匯入與同步 ---------- */
 async function scanLib(lib,onp){
@@ -1399,7 +1532,7 @@ async function removeLib(id){
   const name=fById(l.folder)?.name||l.name,n=shelf.filter(e=>e.lib===id).length;
   const c=await ask({title:'刪除「'+name+'」？',note:`從這個雲端資料夾匯入的 ${n} 本書和它的資料夾都會從書櫃移除，也會停止同步。雲端硬碟裡的檔案不會被刪。`,buttons:[{k:'y',label:'刪除',cls:'danger'}]});
   if(c?.k!=='y')return;
-  saveLibs(LS.get('libs',[]).filter(x=>x.id!==id));
+  delMark('l',id);saveLibs(LS.get('libs',[]).filter(x=>x.id!==id));
   const h=hidden();for(const k in h)if(h[k]===id)delete h[k];LS.set('hide',h);
   const mine=new Set(folders.filter(f=>f.lib===id||f.id===l.folder).map(f=>f.id));
   await deleteFolders([...mine].filter(fid=>!mine.has(fById(fid)?.parent)));
@@ -1468,10 +1601,10 @@ function srcOf(e){
     if(e.kind==='imgs')return{...e,loadFiles:()=>idb.get('files',e.key)};
     return{...e,load:async()=>idb.get('files',e.key)};
   }
-  return{...e,load:onp=>dl(e.id,onp,e.size)};
+  return{...e,load:async onp=>(isCached(e.key)&&await idb.get('files',e.key).catch(()=>null))||dl(e.id,onp,e.size)};
 }
 function openEntry(e){
-  if(e.src==='drive'&&!authed()){toast('這本在雲端硬碟，請先連接','連接',()=>login(()=>openEntry(e)));return}
+  if(e.src==='drive'&&!authed()&&!isCached(e.key)){toast('這本在雲端硬碟，請先連接','連接',()=>login(()=>openEntry(e)));return}
   const bs=folderBooks(e.folder),srcs=bs.map(srcOf);
   openSource(srcOf(e),srcs,bs.findIndex(x=>x.key===e.key));
 }
@@ -1621,17 +1754,17 @@ const rsName=o=>'key' in o?bare(o.name):o.name;
 function rsSaveObj(o){o.mt=now();if('key' in o)saveShelf();else saveFolders()}
 function setGlobal(k,v){RS[k]=v;LS.set('rs',RS);if(!reader.hidden)applyRS()}
 
-let setCtx=null,setFromMain=true;
+let setCtx=null,setFromMain=true,setCur='main';
 const PAGES={main:'設定',read:'閱讀設定',src:'書源設定',sync:'雲端同步',look:'外觀',data:'紀錄與空間'};
 function setPage(p,ctx){
   setCtx=ctx||null;
   for(const d of document.querySelectorAll('#setPanel .sp'))d.hidden=d.dataset.p!==p;
   $('setTitle').textContent=ctx?'「'+rsName(ctx).slice(0,14)+'」的閱讀設定':PAGES[p];
-  $('setBack').hidden=p==='main'||!setFromMain;
+  setCur=p;
   if(p==='main')renderSetMain();
   if(p==='read')renderRS();
   if(p==='src')renderLibs();
-  if(p==='sync')renderSync();
+  if(p==='sync'){renderSync();$('autoUp').checked=LS.get('autoUp',false)}
   if(p==='look')renderLook();
   if(p==='data')navigator.storage?.estimate?.().then(e=>{$('usage').textContent=`書櫃共 ${shelf.length} 本，手機加入的書佔用約 ${fmtSize(e.usage||0)}`+(e.quota?`（可用上限約 ${fmtSize(e.quota)}）`:'')}).catch(()=>{$('usage').textContent=`書櫃共 ${shelf.length} 本`});
   $('setPanel').scrollTop=0;
@@ -1648,8 +1781,8 @@ function openSet(page='main',ctx){
   setFromMain=page==='main';setPage(page,ctx);
 }
 $('setBtn').onclick=()=>openSet();
-$('setBack').onclick=()=>setPage('main');
-$('setClose').onclick=()=>{$('setPanel').hidden=true;document.body.classList.remove('sheeted');setCtx=null};
+function closeSet(){$('setPanel').hidden=true;document.body.classList.remove('sheeted');setCtx=null}
+$('setBack').onclick=()=>{if(setCur==='main'||!setFromMain)closeSet();else setPage('main')};
 for(const b of document.querySelectorAll('#setPanel .si[data-go]'))b.onclick=()=>setPage(b.dataset.go);
 
 /* 閱讀設定頁（全部的預設，或某本書／資料夾自己的設定） */
@@ -1740,7 +1873,7 @@ $('impIn').onchange=async e=>{
 };
 $('clrAll').onclick=()=>{
   toast('確定清空書櫃、資料夾、閱讀紀錄和手機加入的檔案？','清空',async()=>{
-    try{Object.keys(localStorage).filter(k=>k.startsWith('mr:')&&k!=='mr:cid'&&k!=='mr:signed').forEach(k=>localStorage.removeItem(k))}catch{}
+    try{Object.keys(localStorage).filter(k=>k.startsWith('mr:')&&k!=='mr:cid'&&k!=='mr:signed'&&k!=='mr:tok').forEach(k=>localStorage.removeItem(k))}catch{}
     try{await idb.clear('files');await idb.clear('covers')}catch{}
     shelf=[];folders=[];curF=null;coverKeys.clear();coverTried.clear();
     for(const u of coverUrls.values())URL.revokeObjectURL(u);coverUrls.clear();
@@ -2025,6 +2158,7 @@ $('fsUp').onclick=()=>{R.fs=Math.min(200,R.fs+10);LS.set('fs',R.fs);R.rend?.them
 history.replaceState({f:curF},'');
 renderShelf();renderAuth();renderSync();
 if(authed()){(syncOK?syncNow():Promise.resolve()).finally(autoScan)}
+else if(LS.get('signed',0)&&cid()&&hosted)setTimeout(()=>{if(!authed())toast('雲端硬碟連線已過期','重新連接',()=>login())},800);
 }
 </script>
 </body>
