@@ -142,10 +142,11 @@ export function renderRS(){
 export const LOOKS=[['auto','跟隨系統'],['light','淺色'],['dark','深色']];
 export function applyLook(){
   const v=LS.get('look','auto');document.documentElement.style.colorScheme=v==='auto'?'light dark':v;
-  // 手動選了淺色或深色：狀態列的顏色也跟著
+  // 手動選了淺色或深色：狀態列的顏色也跟著（iPhone 只認顏色值的變化，所以直接換掉 content）
+  const C={light:'#f4f4f4',dark:'#0d0d0d'};
   for(const m of document.querySelectorAll('meta[name=theme-color]')){
-    if(!m.dataset.m)m.dataset.m=m.media;
-    m.media=v==='auto'?m.dataset.m:(m.dataset.m.includes(v)?'all':'not all');
+    if(!m.dataset.m){m.dataset.m=m.media;m.dataset.c=m.content}
+    if(v==='auto'){m.media=m.dataset.m;m.content=m.dataset.c}else{m.removeAttribute('media');m.content=C[v]}
   }
 }
 export function renderLook(){
