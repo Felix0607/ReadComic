@@ -363,6 +363,11 @@ button.si[data-go]::after{content:"";width:8px;height:8px;border:solid var(--mut
 #stage.paged.fit-width #pwrap{height:auto;max-width:1000px;margin:0 auto;align-items:flex-start}
 #stage.paged.fit-width #pwrap.two{max-width:2000px}
 #stage.paged.fit-width #pwrap img{height:auto;max-width:none;margin:0}
+#pstack{display:none}
+#pwrap.tall{height:auto;max-width:1000px;margin:0 auto;display:block}
+#pwrap.tall>img{display:none!important}
+#pwrap.tall #pstack{display:block}
+#pstack img{display:block;width:100%}
 #pwrap.an{animation:pin .22s ease-out}
 @keyframes pin{from{transform:translateX(calc(var(--fx,1) * 18%));opacity:.2}to{transform:none;opacity:1}}
 #dim{position:absolute;inset:0;background:#000;pointer-events:none;opacity:0;z-index:1}
@@ -504,7 +509,7 @@ function guessGroup(names){
 }
 
 /* ---------- 小工具 ---------- */
-const BUILD='20261221173057';
+const BUILD='20261221173512';
 const iOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 let tT;
 function toast(m,label,fn){
@@ -714,7 +719,7 @@ function runCovers(){
 async function firstPage(e,blob){
   if(!blob)return null;
   const r=await parseBook(e,blob,true);if(!r)return null;
-  try{return r.coverGet?await r.coverGet():await r.pages[0]?.get()}finally{try{r.cleanup?.()}catch{}}
+  try{return one(r.coverGet?await r.coverGet():await r.pages[0]?.get())}finally{try{r.cleanup?.()}catch{}}
 }
 async function coverBlob(e){
   if(e.src==='local'){
@@ -1846,16 +1851,25 @@ async function pdfOpen(blob,s,quiet){
   for(let i=1;i<=doc.numPages;i++)pages.push({name:'p'+i,get:()=>pdfRender(doc,i)});
   return{pages,cleanup:()=>doc.destroy()};
 }
+// 依螢幕實際解析度畫 PDF；超長的條漫頁切成好幾段，不再為了塞進上限而縮小（縮小就會糊）
 async function pdfRender(doc,n){
   const p=await doc.getPage(n),v1=p.getViewport({scale:1});
-  const tw=Math.min(2400,Math.max(1100,innerWidth*(devicePixelRatio||1)));
-  let s=tw/v1.width;if(v1.width*v1.height*s*s>12e6)s=Math.sqrt(12e6/(v1.width*v1.height));
-  const v=p.getViewport({scale:s}),c=document.createElement('canvas');
-  c.width=Math.ceil(v.width);c.height=Math.ceil(v.height);
-  const ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,c.height);
-  await p.render({canvasContext:ctx,viewport:v}).promise;p.cleanup();
-  const b=await new Promise(r=>c.toBlob(r,'image/jpeg',.9));c.width=c.height=0;return b;
+  const tw=Math.min(2600,Math.max(1200,innerWidth*(devicePixelRatio||1)*1.25));
+  let s=tw/v1.width;
+  const MAX=90e6;if(v1.width*v1.height*s*s>MAX)s=Math.sqrt(MAX/(v1.width*v1.height));
+  const W=Math.ceil(v1.width*s),H=Math.ceil(v1.height*s);
+  const SH=Math.max(256,Math.floor(8e6/W)),out=[];
+  try{
+    for(let y=0;y<H;y+=SH){
+      const h=Math.min(SH,H-y),c=document.createElement('canvas');c.width=W;c.height=h;
+      const ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,W,h);
+      await p.render({canvasContext:ctx,viewport:p.getViewport({scale:s,offsetY:-y})}).promise;
+      out.push(await new Promise(r=>c.toBlob(r,'image/jpeg',.92)));c.width=c.height=0;
+    }
+  }finally{p.cleanup()}
+  return out.length===1?out[0]:out;
 }
+const one=x=>Array.isArray(x)?x[0]:x;
 
 /* EPUB：漫畫型（每頁一張圖）用圖片閱讀；文字型用 epub.js */
 async function epubOpen(blob){
@@ -2105,11 +2119,11 @@ function startReader(b,sibs,si){
   reader.hidden=false;document.body.classList.add('reading');
   if(!history.state?.r)history.pushState({r:1},'');
   addToShelf(b);applyRS();setUi(true);build();save();updCh();
-  if(!coverKeys.has(b.key)){const g=b.coverGet?b.coverGet():R.pages[0]?.get();g?.then(x=>makeCover(b.key,x)).catch(()=>{})}
+  if(!coverKeys.has(b.key)){const g=b.coverGet?b.coverGet():R.pages[0]?.get();g?.then(x=>makeCover(b.key,one(x))).catch(()=>{})}
 }
 function teardown(){
   R.gen++;R.io?.disconnect();R.io=null;R.els=null;
-  for(const u of R.urls.values())URL.revokeObjectURL(u);R.urls.clear();R.loading.clear();
+  for(const u of R.urls.values())revoke(u);R.urls.clear();R.loading.clear();
   try{R.rend?.destroy();R.book?.destroy()}catch{}
   try{R.cleanup?.()}catch{}
   R.cleanup=null;stage.textContent='';
@@ -2132,7 +2146,7 @@ function build(){
   R.io?.disconnect();R.io=null;R.els=null;
   if(R.epub)return buildEpub();
   R.i2=null;
-  if(R.mode==='page'){stage.className='paged fit-'+R.fit;stage.innerHTML='<div id="pwrap"><img id="pimg" alt="" draggable="false"><img id="pimg2" alt="" draggable="false" hidden></div><div id="spin" class="spin" hidden></div>';show(R.i)}
+  if(R.mode==='page'){stage.className='paged fit-'+R.fit;stage.innerHTML='<div id="pwrap"><img id="pimg" alt="" draggable="false"><img id="pimg2" alt="" draggable="false" hidden><div id="pstack"></div></div><div id="spin" class="spin" hidden></div>';show(R.i)}
   else buildScroll();
   setUi(R.ui);
 }
@@ -2142,15 +2156,16 @@ function url(i){
   const g=R.gen;
   const p=R.pages[i].get().then(b=>{
     if(g!==R.gen)return null;
-    const u=URL.createObjectURL(b);R.urls.set(i,u);R.loading.delete(i);evict();return u;
+    const u=Array.isArray(b)?b.map(x=>URL.createObjectURL(x)):URL.createObjectURL(b);R.urls.set(i,u);R.loading.delete(i);evict();return u;
   },e=>{if(g===R.gen)R.loading.delete(i);throw e});
   R.loading.set(i,p);return p;
 }
+function revoke(u){for(const x of[].concat(u))URL.revokeObjectURL(x)}
 function evict(){
   for(const[k,u]of R.urls)if(Math.abs(k-R.i)>24){
     const d=R.els?.[k];
-    if(d){d.style.height=d.offsetHeight+'px';d.querySelector('img').removeAttribute('src');d.dataset.ok='';d.classList.remove('ok')}
-    URL.revokeObjectURL(u);R.urls.delete(k);
+    if(d){d.style.height=d.offsetHeight+'px';d.querySelectorAll('img').forEach((m,j)=>j?m.remove():m.removeAttribute('src'));d.dataset.ok='';d.classList.remove('ok')}
+    revoke(u);R.urls.delete(k);
   }
 }
 // 雙頁並排：手機橫放（或設定成總是）時一次顯示兩頁
@@ -2169,7 +2184,11 @@ async function show(i,d=0){
   try{
     const[u1,u2]=await Promise.all([url(s),e>s?url(e):null]);
     if(g!==R.gen||R.i!==s)return;
-    a.src=u1;b.hidden=!u2;if(u2)b.src=u2;else b.removeAttribute('src');stage.scrollTop=0;
+    const st=$('pstack'),tall=Array.isArray(u1)||Array.isArray(u2);
+    w.classList.toggle('tall',tall);st.textContent='';
+    if(tall){for(const x of[].concat(u1,u2||[])){const m=document.createElement('img');m.alt='';m.draggable=false;m.src=x;st.append(m)}a.removeAttribute('src');b.hidden=true}
+    else{a.src=u1;b.hidden=!u2;if(u2)b.src=u2;else b.removeAttribute('src')}
+    stage.scrollTop=0;
     if(d&&RS.anim){w.style.setProperty('--fx',(d>0)===(dir()==='rtl')?-1:1);w.classList.remove('an');void w.offsetWidth;w.classList.add('an')}
   }
   catch(err){if(g===R.gen&&R.i===s)toast('第 '+(s+1)+' 頁載入失敗','重試',()=>show(s))}
@@ -2193,7 +2212,12 @@ function buildScroll(){
 async function loadV(i){
   const d=R.els?.[i];if(!d||d.dataset.ok)return;d.dataset.ok='1';
   const g=R.gen;
-  try{const u=await url(i);if(g!==R.gen||!u)return;const im=d.querySelector('img');im.onload=()=>{d.classList.add('ok');d.style.height=''};im.src=u}
+  try{
+    const u=await url(i);if(g!==R.gen||!u)return;const us=[].concat(u),im=d.querySelector('img');
+    let left=us.length;const done=()=>{if(--left<=0){d.classList.add('ok');d.style.height=''}};
+    im.onload=done;im.onerror=done;im.src=us[0];
+    for(const x of us.slice(1)){const m=document.createElement('img');m.alt='';m.draggable=false;m.onload=m.onerror=done;m.src=x;d.append(m)}
+  }
   catch{d.dataset.ok='';d.querySelector('span').textContent=(i+1)+'：載入失敗，點一下重試'}
 }
 let scT=0;
