@@ -64,7 +64,7 @@ main{max-width:1240px;margin:0 auto;padding:0 16px 64px}
     書櫃
   </div>
   <button id="rescan" class="hb" aria-label="同步雲端資料夾" title="同步雲端資料夾" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.5-4.5L4 8M4 4v4h4M4 13a8 8 0 0 0 14.5 4.5L20 16M20 20v-4h-4"/></svg></button>
-  <button id="driveBtn" class="hb" aria-label="雲端硬碟" title="雲端硬碟"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18a4.5 4.5 0 0 1-.5-8.97A6 6 0 0 1 18 8.5a4.5 4.5 0 0 1-.5 9.5z"/></svg></button>
+  <button id="driveBtn" class="hb" aria-label="雲端硬碟" title="雲端硬碟"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18a4.5 4.5 0 0 1-.5-8.97A6 6 0 0 1 18 8.5a4.5 4.5 0 0 1-.5 9.5z"/><path class="ar" d="M12 15.5v-5.5m-2.3 2.3L12 10l2.3 2.3"/></svg><svg class="ring" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="20"/><circle class="fg" cx="22" cy="22" r="20"/></svg><i class="pc"></i></button>
   <button id="addBtn" class="hb pri" aria-label="加入" title="加入"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
   <button id="setBtn" class="hb" aria-label="設定" title="設定"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
 </header>
@@ -388,8 +388,13 @@ button.si[data-go]::after{content:"";width:8px;height:8px;border:solid var(--mut
 #load div{width:min(320px,80vw);text-align:center}
 #loadBar{height:4px;background:#333;border-radius:2px;overflow:hidden;margin-top:12px}
 #loadBar i{display:block;height:100%;width:0;background:var(--acc)}
-#upPill{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom));z-index:30;background:#222;color:#fff;border:0;border-radius:999px;padding:8px 14px;font-size:12px;font-variant-numeric:tabular-nums;box-shadow:0 4px 16px rgba(0,0,0,.3);cursor:pointer;white-space:nowrap}
-body.reading #upPill{display:none}
+#driveBtn{position:relative}
+#driveBtn .ar,#driveBtn .ring,#driveBtn .pc{display:none}
+#driveBtn.up .ar{display:inline}
+#driveBtn.up .ring{display:block;position:absolute;inset:0;width:44px;height:44px;transform:rotate(-90deg);fill:none;stroke-width:2.5}
+#driveBtn .ring circle{stroke:var(--line)}
+#driveBtn .ring .fg{stroke:var(--ink);stroke-linecap:round;stroke-dasharray:125.7;stroke-dashoffset:var(--off,125.7);transition:stroke-dashoffset .3s}
+#driveBtn.up .pc{display:block;position:absolute;left:50%;bottom:-7px;transform:translateX(-50%);font-style:normal;font-size:9px;line-height:13px;font-weight:700;font-variant-numeric:tabular-nums;background:var(--ink);color:var(--wall);border-radius:7px;padding:0 4px;white-space:nowrap}
 #toast{position:fixed;left:0;right:0;margin:0 auto;width:fit-content;max-width:calc(100vw - 32px);bottom:calc(96px + env(safe-area-inset-bottom));z-index:50;background:rgba(28,28,28,.55);-webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4);color:#fff;border-radius:14px;padding:8px 14px;display:flex;gap:12px;align-items:center;box-shadow:0 4px 18px rgba(0,0,0,.18);font-size:14px;transition:opacity .2s}
 #toast span{white-space:normal}
 #reader:not([hidden]):not(.noui)~#toast{bottom:calc(var(--rbh,160px) + 12px)}
@@ -432,7 +437,6 @@ body.reading #upPill{display:none}
 
 <div id="load" hidden><div><div id="loadTxt">開啟中…</div><div id="loadBar"><i></i></div></div></div>
 <div id="toast" hidden role="status"></div>
-<button id="upPill" hidden></button>
 
 <div id="pwDlg" class="dlg" hidden>
   <form id="pwForm">
@@ -493,7 +497,7 @@ function guessGroup(names){
 }
 
 /* ---------- 小工具 ---------- */
-const BUILD='20261221162130';
+const BUILD='20261221162509';
 const iOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 let tT;
 function toast(m,label,fn){
@@ -1477,20 +1481,26 @@ async function toCloud(e,id,parent,info,keep){
 const upQ=LS.get('upQ',[]),moved={};
 let upRun=false,upCur=null,upDone=0,upFail=[];
 function upSave(){LS.set('upQ',upQ.map(x=>({key:x.key,keep:x.keep})))}
+// 上傳進度顯示在右上角的雲朵（雲朵加上箭頭、進度環和百分比）
 function upPill(){
-  const p=$('upPill');
-  if(!upQ.length){p.hidden=true;return}
-  p.hidden=false;
+  const d=$('driveBtn');
+  if(!upQ.length){d.classList.remove('up');d.setAttribute('aria-label','雲端硬碟');d.title='雲端硬碟';return}
   const tot=upDone+upQ.length,pct=upCur&&upCur.t?Math.floor(upCur.g/upCur.t*100):0;
-  p.textContent=upRun?`上傳中 ${upDone+1}/${tot}・${pct}%`:`等待上傳 ${upQ.length} 本・點這裡繼續`;
+  const all=Math.min(100,Math.floor((upDone+pct/100)/tot*100));
+  d.classList.add('up');
+  d.style.setProperty('--off',(125.7*(1-(upRun?all:0)/100)).toFixed(1));
+  d.querySelector('.pc').textContent=upRun?all+'%':'暫停';
+  const t=upRun?`上傳中 ${upDone+1}/${tot}，${all}%`:`等待上傳 ${upQ.length} 本`;d.setAttribute('aria-label',t);d.title=t;
 }
-$('upPill').onclick=async()=>{
-  if(!upRun){upPump();return}
+async function upInfo(){
+  if(!upRun){upPump();if(!upRun)return}
   const names=upQ.map(x=>bare(shelf.find(e=>e.key===x.key)?.name||'')).filter(Boolean);
-  const r=await ask({title:`上傳中（剩 ${upQ.length} 本）`,note:names.slice(0,8).join('\n')+(names.length>8?'\n…':'')+'\n\n上傳會在背景進行，可以繼續看書。請不要把 App 滑掉；滑掉的話，下次打開會接著傳。',buttons:[
-    {k:'ok',label:'好',cls:'pri'},{k:'stop',label:'取消還沒開始的上傳',cls:'danger'}]});
+  const pct=upCur&&upCur.t?Math.floor(upCur.g/upCur.t*100):0;
+  const r=await ask({title:`上傳中 ${upDone+1}/${upDone+upQ.length}`,note:'正在傳：'+(names[0]||'')+`（${pct}%）`+(names.length>1?'\n接著：'+names.slice(1,7).join('、')+(names.length>7?'…':''):'')+'\n\n上傳會在背景進行，可以繼續看書。請不要把 App 滑掉；滑掉的話，下次打開會接著傳。',buttons:[
+    {k:'drive',label:'打開雲端硬碟'},{k:'stop',label:'取消還沒開始的上傳',cls:'danger'}]});
+  if(r?.k==='drive')openDrive();
   if(r?.k==='stop'){upQ.splice(1);upSave();upPill();toast('已取消，目前這本傳完就停')}
-};
+}
 async function uploadBooks(es,how){
   es=es.filter(e=>e.src==='local'&&!upQ.some(x=>x.key===e.key));
   if(!es.length){toast('選取的書都已經在雲端或正在上傳');return}
@@ -1649,7 +1659,7 @@ const ROOTS={root:'我的雲端硬碟',shared:'與我共用',drives:'共用雲�
 let stack=[],cur=[];
 function openDrive(){$('drivePanel').hidden=false;document.body.classList.add('sheeted');renderAuth();if(authed()&&!stack.length)openRoot('root')}
 function closeDrive(){$('drivePanel').hidden=true;document.body.classList.remove('sheeted');renderShelf()}
-$('driveBtn').onclick=openDrive;$('addDrive').onclick=openDrive;$('driveClose').onclick=closeDrive;
+$('driveBtn').onclick=()=>{if(upQ.length)upInfo();else openDrive()};$('addDrive').onclick=openDrive;$('driveClose').onclick=closeDrive;
 function openRoot(r){stack=[{id:r,name:ROOTS[r]}];for(const b of $('tabs').children)b.setAttribute('aria-pressed',b.dataset.r===r);loadDir()}
 $('tabs').onclick=e=>{const r=e.target.closest('button')?.dataset.r;if(r)openRoot(r)};
 function renderCrumbs(){
