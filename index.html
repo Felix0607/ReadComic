@@ -35,7 +35,7 @@ a{color:var(--acc)}
 .brand svg{width:34px;height:34px;flex:none}
 main{max-width:1240px;margin:0 auto;padding:0 16px 64px}
 #hero{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center;background:#2a1d14;color:#f3ebe1;border-radius:16px;padding:16px;margin-top:4px}
-#hero .cover{width:96px}
+#hero .cv{width:96px}
 #hero small{color:#c9b8a5;font-size:13px}
 #hero b{display:block;font-size:clamp(18px,4.6vw,26px);line-height:1.2;margin:2px 0 6px;overflow-wrap:anywhere}
 #hero .pb{height:5px;background:#4a382a;border-radius:3px;overflow:hidden;margin:6px 0 12px}
@@ -63,57 +63,90 @@ main{max-width:1240px;margin:0 auto;padding:0 16px 64px}
   <section id="hero" hidden></section>
   <section id="intro" hidden>
     <h1>把整套漫畫放上書櫃</h1>
-    <p>選一個雲端硬碟資料夾當書櫃，裡面所有子資料夾的 CBZ、ZIP、PDF、EPUB、圖片資料夾都會自動上架，一個資料夾一套系列。也可以從手機加入。</p>
+    <p>自己建立資料夾整理漫畫：可以從手機加入檔案，也可以從雲端硬碟匯入整個資料夾（含子資料夾）。支援 CBZ、ZIP、PDF、EPUB 和圖片資料夾。</p>
   </section>
   <div class="adds">
-    <button id="addDrive" class="btn pri">從雲端硬碟選書櫃資料夾</button>
+    <button id="addDrive" class="btn pri">從雲端硬碟匯入</button>
     <label class="btn" for="fileIn">從手機加入</label>
     <label class="btn" for="dirIn" id="dirLbl">加入手機資料夾</label>
-    <button id="rescan" class="btn" hidden>重新掃描雲端書櫃</button>
+    <button id="newFolder" class="btn">新增資料夾</button>
+    <button id="rescan" class="btn" hidden>同步雲端資料夾</button>
   </div>
   <input type="file" id="fileIn" class="vh" multiple>
   <input type="file" id="dirIn" class="vh" webkitdirectory multiple>
+  <input type="file" id="cvIn" class="vh" accept="image/*">
 
   <div id="shelfTools" hidden>
+    <div class="tools">
+      <input id="q" type="search" placeholder="搜尋書名或資料夾" aria-label="搜尋書名或資料夾">
+    </div>
     <div class="chips" id="chips">
       <button data-f="all" aria-pressed="true">全部</button>
       <button data-f="reading" aria-pressed="false">閱讀中</button>
       <button data-f="new" aria-pressed="false">未讀</button>
       <button data-f="done" aria-pressed="false">已讀完</button>
     </div>
-    <div class="tools">
-      <input id="q" type="search" placeholder="搜尋書名或系列" aria-label="搜尋書名或系列">
-      <select id="sortSel" aria-label="排序"><option value="recent">最近閱讀</option><option value="name">系列名稱</option><option value="added">最近加入</option></select>
+    <div class="bar">
+      <nav id="path" aria-label="目前位置"></nav>
+      <button id="fMore" class="ib" aria-label="這個資料夾的選項" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="2" fill="currentColor"/><circle cx="12" cy="12" r="2" fill="currentColor"/><circle cx="19" cy="12" r="2" fill="currentColor"/></svg></button>
+      <button id="selBtn" class="ib" aria-label="選取多項" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.5 2.5L16 9.5"/></svg></button>
+      <button id="viewBtn" class="ib" aria-label="切換檢視"></button>
+      <label class="ib sortw" title="排序"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v16M3.5 7.5L7 4l3.5 3.5M17 20V4M13.5 16.5L17 20l3.5-3.5"/></svg>
+        <select id="sortSel" aria-label="排序"><option value="name">名稱（小到大）</option><option value="namedesc">名稱（大到小）</option><option value="recent">最近閱讀</option><option value="added">最近加入</option></select></label>
     </div>
   </div>
 
 <style>
-.shelf{margin-top:26px}
-.sh{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
-.sh h2{font-size:19px;margin:0;line-height:1.3;overflow-wrap:anywhere}
-.sh small{color:var(--mute);font-size:13px}
-.sh .ico{margin-left:auto;align-self:center;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;border:0;background:none;color:var(--mute);cursor:pointer}
-.sh .ico:hover{background:var(--line);color:var(--acc)}
-.sh .ico svg{width:20px;height:20px}
-.books{--w:clamp(92px,25vw,128px);display:flex;gap:14px;overflow-x:auto;padding:10px 10px 4px;scroll-snap-type:x proximity;
-  background:linear-gradient(var(--w1),var(--w2)) no-repeat 0 calc(10px + var(--w)*1.5)/100% 14px;scrollbar-width:thin}
-.book{flex:none;width:var(--w);scroll-snap-align:start;position:relative;background:none;border:0;padding:0;cursor:pointer;text-align:left;color:var(--ink)}
-.cover{position:relative;width:100%;border:0;cursor:pointer;font:inherit;text-align:left;aspect-ratio:2/3;border-radius:2px 5px 5px 2px;overflow:hidden;background:var(--c,#555);box-shadow:inset 5px 0 0 rgba(0,0,0,.22),0 3px 8px rgba(0,0,0,.3);display:grid;align-content:space-between;padding:10px 8px 8px 12px;color:#fff}
-.cover.has .t,.cover.has .k{visibility:hidden}
-.cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.cover .t{font-weight:900;font-size:14px;line-height:1.25;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}
-.cover .k{font-size:11px;opacity:.85}
-.cover .pg{position:absolute;left:0;right:0;bottom:0;height:5px;background:rgba(0,0,0,.45)}
-.cover .pg i{display:block;height:100%;background:var(--acc)}
-.tag{position:absolute;top:6px;right:6px;font-size:11px;font-weight:900;padding:1px 6px;border-radius:4px;background:var(--acc);color:#fff;z-index:1}
-.tag.ok{background:#2c8a5a}
-.bt{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:13px;line-height:1.35;margin-top:18px;overflow-wrap:anywhere}
-.bs{font-size:12px;color:var(--mute)}
-.more{position:absolute;right:4px;top:calc(var(--w)*1.5 - 42px);z-index:2;width:34px;height:34px;border-radius:50%;border:0;background:rgba(0,0,0,.55);color:#fff;font-weight:900;cursor:pointer;line-height:1}
+.bar{display:flex;align-items:center;gap:2px;margin:8px 0 2px}
+#path{display:flex;align-items:center;flex-wrap:wrap;gap:2px 4px;margin-right:auto;font-size:17px;min-height:44px}
+#path button{background:none;border:0;color:var(--mute);text-decoration:underline;text-underline-offset:3px;cursor:pointer;min-height:40px;padding:0 2px;font-size:inherit}
+#path .sep{color:var(--mute)}
+#path b{padding:2px 2px 4px;border-bottom:3px solid currentColor;overflow-wrap:anywhere}
+#path .n{color:var(--mute);font-size:13px;font-weight:400}
+.ib{display:grid;place-items:center;flex:none;width:44px;height:44px;border-radius:50%;border:0;background:none;color:var(--ink);cursor:pointer;position:relative;padding:0}
+.ib svg{width:22px;height:22px}
+.ib[aria-pressed=true]{background:var(--ink);color:var(--wall)}
+.sortw select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:16px}
+.items.list{display:grid;gap:2px;margin-top:4px}
+.items.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(clamp(100px,28vw,150px),1fr));gap:20px 14px;margin-top:10px}
+.it{position:relative;display:flex;align-items:stretch;border-radius:12px}
+.it .main{flex:1;display:flex;gap:14px;align-items:stretch;background:none;border:0;padding:8px 0;text-align:left;cursor:pointer;color:var(--ink);font:inherit}
+.cv{position:relative;flex:none;aspect-ratio:2/3;border-radius:6px;overflow:hidden;background:var(--c,#555);color:#fff;display:grid;place-items:center;text-align:center;padding:6px;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+.list .cv{width:72px}
+.grid .cv{width:100%}
+.cv img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cv .t{font-weight:900;font-size:12px;line-height:1.25;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}
+.cv.has .t{visibility:hidden}
+.cv .fi{position:absolute;left:5px;bottom:5px;width:18px;height:18px;opacity:.9;z-index:1;filter:drop-shadow(0 1px 2px rgba(0,0,0,.6))}
+.tx{flex:1;display:flex;flex-direction:column;gap:2px;padding:2px 0}
+.tx .nm{font-size:17px;line-height:1.35;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.tx .mt{color:var(--mute);font-size:14px}
+.tx .bt{margin-top:auto;display:flex;align-items:center;gap:10px;color:var(--mute);font-size:13px;min-height:22px}
+.tx .bt svg{width:20px;height:20px;flex:none}
+.pb{flex:1;height:5px;border-radius:3px;background:var(--line);overflow:hidden;max-width:420px}
+.pb i{display:block;height:100%;background:var(--acc)}
+.done{color:#2c8a5a;font-weight:700}
+.it .more{align-self:center;flex:none;width:44px;height:44px;border:0;background:none;color:var(--mute);cursor:pointer;border-radius:50%;display:grid;place-items:center;padding:0}
+.it .more svg{width:20px;height:20px}
+.grid .it{flex-direction:column}
+.grid .it .main{flex-direction:column;gap:6px;padding:0}
+.grid .tx .nm{font-size:14px}
+.grid .tx .mt{font-size:12px}
+.grid .tx .bt svg{display:none}
+.grid .it .more{position:absolute;right:4px;top:4px;width:34px;height:34px;background:rgba(0,0,0,.5);color:#fff;z-index:2}
+.it .ck{display:none}
+.selecting .it .ck{display:grid;place-items:center;position:absolute;left:4px;top:12px;width:26px;height:26px;border-radius:50%;border:2px solid #fff;background:rgba(0,0,0,.35);z-index:2;pointer-events:none;color:#fff;font-size:15px;font-weight:900}
+.grid.selecting .it .ck{top:6px;left:6px}
+.selecting .it.on .ck{background:var(--acc);border-color:var(--acc)}
+.selecting .it.on{background:color-mix(in srgb,var(--acc) 12%,transparent)}
+.selecting .more{visibility:hidden}
+#selBar{position:fixed;left:0;right:0;bottom:0;z-index:12;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:var(--card);border-top:1px solid var(--line);box-shadow:0 -4px 16px rgba(0,0,0,.2)}
+#selN{margin-right:auto;font-weight:700}
 .empty{text-align:center;color:var(--mute);padding:40px 0}
 </style>
-  <div id="shelves"></div>
-  <p id="noMatch" class="empty" hidden>沒有符合的書</p>
+  <div id="items" class="items list" role="list"></div>
+  <p id="noMatch" class="empty" hidden></p>
+  <div id="selBar" hidden><span id="selN"></span><button id="selAll" class="link">全選</button><button id="selMove" class="btn">搬移</button><button id="selDel" class="btn danger">移除</button><button id="selDone" class="btn">完成</button></div>
 </main>
 
 <style>
@@ -140,6 +173,8 @@ main{max-width:1240px;margin:0 auto;padding:0 16px 64px}
 .box li{margin-bottom:6px}
 .box code{background:var(--wall);padding:2px 6px;border-radius:6px;overflow-wrap:anywhere}
 .box input[type=text],#cid{width:100%;min-height:44px;font-size:16px;border:1px solid var(--line);border-radius:10px;background:var(--wall);padding:0 12px;margin:6px 0 10px}
+.ckl{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--mute);min-height:44px}
+.ckl input{width:20px;height:20px;flex:none}
 .libs{display:grid;gap:6px;margin:8px 0}
 .libs div{display:flex;align-items:center;gap:8px;justify-content:space-between;border-bottom:1px solid var(--line);padding:4px 0}
 </style>
@@ -147,7 +182,7 @@ main{max-width:1240px;margin:0 auto;padding:0 16px 64px}
   <div class="in">
     <div class="shd"><h2>Google 雲端硬碟</h2><span id="who" class="note"></span><button id="driveClose" class="btn">完成</button></div>
     <div id="driveLogin" class="box">
-      <p style="margin-top:0">連接後，選一個放漫畫的資料夾當書櫃。</p>
+      <p style="margin-top:0">連接後，可以把雲端硬碟裡放漫畫的資料夾匯入書櫃。</p>
       <button id="loginBtn" class="btn pri">連接 Google 雲端硬碟</button>
       <p class="note" id="needCid" hidden>第一次使用要先到「設定」填入 Google 用戶端 ID。</p>
     </div>
@@ -158,7 +193,10 @@ main{max-width:1240px;margin:0 auto;padding:0 16px 64px}
         <button data-r="drives" aria-pressed="false">共用雲端硬碟</button>
       </div>
       <nav id="crumbs" aria-label="路徑"></nav>
-      <button id="setLib" class="btn pri" style="width:100%">把「<span id="curName"></span>」設為書櫃（含所有子資料夾）</button>
+      <div id="impBox">
+        <button id="setLib" class="btn pri" style="width:100%">匯入「<span id="curName"></span>」到書櫃（含所有子資料夾）</button>
+        <label class="ckl"><input type="checkbox" id="impSync" checked> 之後雲端這個資料夾新增的檔案，也自動加進書櫃</label>
+      </div>
       <div id="grid" class="list"></div>
       <p id="status" class="note"></p>
     </div>
@@ -169,9 +207,14 @@ main{max-width:1240px;margin:0 auto;padding:0 16px 64px}
   <div class="in">
     <div class="shd"><h2>設定</h2><button id="setClose" class="btn">完成</button></div>
     <div class="box">
-      <h3>雲端書櫃資料夾</h3>
+      <h3>雲端同步</h3>
+      <p id="syncTxt" class="note"></p>
+      <button id="syncBtn" class="btn">立即同步</button>
+    </div>
+    <div class="box">
+      <h3>從雲端硬碟匯入的資料夾</h3>
       <div id="libList" class="libs"></div>
-      <p class="note">每次打開會自動檢查有沒有新書，也可以按主畫面的「重新掃描」。要移除書，請在主畫面系列標題旁按垃圾桶圖示。</p>
+      <p class="note">要刪除資料夾、或開關自動同步新檔案，請在書櫃裡該資料夾的「⋯」選單操作。</p>
     </div>
     <div class="box">
       <h3>Google 登入設定（只需做一次）</h3>
@@ -211,32 +254,18 @@ main{max-width:1240px;margin:0 auto;padding:0 16px 64px}
 .err{color:var(--acc);font-weight:700;margin:4px 0}
 .danger{color:var(--acc)!important}
 </style>
-<div id="bookDlg" class="dlg" hidden>
+<div id="aDlg" class="dlg" hidden>
   <div class="pane">
-    <h3 id="bdName"></h3>
-    <div id="bdInfo" class="note"></div>
-    <div class="acts">
-      <button id="bdOpen" class="btn pri"></button>
-      <button id="bdRestart" class="btn">從頭開始讀</button>
-      <button id="bdMark" class="btn"></button>
-      <button id="bdSeries" class="btn">修改系列名稱</button>
-      <div id="bdSerBox" hidden><input type="text" id="bdSerIn" aria-label="系列名稱"><button id="bdSerOk" class="btn pri" style="width:100%">儲存系列名稱</button></div>
-      <button id="bdDel" class="btn danger">從書櫃移除</button>
-      <button id="bdClose" class="btn">取消</button>
-    </div>
+    <h3 id="aT"></h3>
+    <div id="aN" class="note"></div>
+    <input type="text" id="aIn" hidden aria-label="名稱">
+    <div id="aActs" class="acts"></div>
   </div>
 </div>
-
-<div id="serDlg" class="dlg" hidden>
-  <div class="pane">
-    <h3 id="sdName"></h3>
-    <div id="sdInfo" class="note"></div>
-    <div class="acts">
-      <button id="sdDel" class="btn danger">移除整個系列</button>
-      <button id="sdClose" class="btn">取消</button>
-    </div>
-  </div>
-</div>
+<style>
+#aActs{max-height:min(60vh,520px);overflow-y:auto}
+#aActs .btn.left{justify-content:flex-start;text-align:left;white-space:normal}
+</style>
 
 <style>
 #reader{position:fixed;inset:0;background:#000;color:#eee;z-index:20;user-select:none;-webkit-user-select:none}
@@ -411,204 +440,492 @@ function progText(key){
 }
 
 /* ---------- 書櫃資料 ---------- */
-// shelf: [{key,name,kind,series,src:'local'|'drive',id,size,parent,drive,lib,coverId,added,serEdit}]
+// shelf:   [{key,name,kind,src:'local'|'drive',id,size,parent,drive,lib,coverId,added,mt,folder}]
+// folders: [{id,name,parent,added,mt,dsrc,lib}]  dsrc：對應的雲端硬碟資料夾 id；lib：屬於哪個匯入的雲端資料夾
+let syncOK=false,syncT=0;
+const now=()=>Date.now();
+const uid=()=>now().toString(36)+Math.random().toString(36).slice(2,7);
 let shelf=LS.get('shelf',null);
-if(!shelf){shelf=[];for(const r of LS.get('recent',[]))shelf.push({key:r.key,name:r.name,kind:r.kind,series:guessSeries(r.name,''),src:r.local?'local':'drive',id:r.id,size:r.size,parent:r.parent,drive:r.drive,added:r.t||Date.now()})}
-const saveShelf=()=>LS.set('shelf',shelf);
+if(!shelf){shelf=[];for(const r of LS.get('recent',[]))shelf.push({key:r.key,name:r.name,kind:r.kind,series:guessSeries(r.name,''),src:r.local?'local':'drive',id:r.id,size:r.size,parent:r.parent,drive:r.drive,added:r.t||now()})}
+let folders=LS.get('folders',null);
+function mkFolder(name,parent,dsrc){const f={id:uid(),name,parent:parent||null,added:now(),mt:now()};if(dsrc)f.dsrc=dsrc;folders.push(f);return f}
+if(!folders){
+  // 舊版：依系列自動分成資料夾
+  folders=[];
+  for(const e of shelf)e.added=e.added||now();
+  const by=new Map();for(const e of shelf){const s=e.series||'';if(!by.has(s))by.set(s,[]);by.get(s).push(e)}
+  for(const[s,bs]of by){
+    if(!s||bs.length<2){bs.forEach(e=>e.folder=null);continue}
+    const f=mkFolder(s,null);
+    const ps=new Set(bs.map(e=>e.parent)),ls=new Set(bs.map(e=>e.lib));
+    if(bs.every(e=>e.src==='drive')&&ps.size===1&&[...ps][0]){f.dsrc=[...ps][0];if(ls.size===1&&[...ls][0])f.lib=[...ls][0]}
+    bs.forEach(e=>e.folder=f.id);
+  }
+  LS.set('libs',LS.get('libs',[]).map(l=>({folder:null,sync:true,...l})));
+  LS.set('folders',folders);LS.set('shelf',shelf);
+}
+const fById=id=>id?folders.find(f=>f.id===id)||null:null;
+function repair(){
+  for(const f of folders)if(f.parent&&(!fById(f.parent)||f.parent===f.id))f.parent=null;
+  for(const e of shelf)if(e.folder&&!fById(e.folder))e.folder=null;
+}
+repair();
+const saveShelf=()=>{LS.set('shelf',shelf);syncSoon()};
+const saveFolders=()=>{LS.set('folders',folders);syncSoon()};
+const saveLibs=l=>{LS.set('libs',l);syncSoon()};
 const inShelf=k=>shelf.some(e=>e.key===k);
-function addToShelf(b){
+let curF=LS.get('curF',null);if(!fById(curF))curF=null;
+function addToShelf(b,folder){
   const old=shelf.find(e=>e.key===b.key);
-  const e={key:b.key,name:b.name,kind:b.kind,series:b.series||guessSeries(b.name,''),src:b.src||(String(b.key).startsWith('l:')?'local':'drive'),id:b.id||null,size:b.size||0,parent:b.parent||null,drive:b.drive||null,lib:b.lib||null,coverId:b.coverId||null,added:Date.now()};
-  if(old){Object.assign(old,{...e,added:old.added,series:old.serEdit?old.series:e.series,serEdit:old.serEdit,lib:e.lib||old.lib,coverId:e.coverId||old.coverId})}
-  else shelf.push(e);
+  const e={key:b.key,name:b.name,kind:b.kind,src:b.src||(String(b.key).startsWith('l:')?'local':'drive'),id:b.id||null,size:b.size||0,parent:b.parent||null,drive:b.drive||null,lib:b.lib||null,coverId:b.coverId||null};
+  if(old)Object.assign(old,{...e,lib:e.lib||old.lib,coverId:e.coverId||old.coverId});
+  else shelf.push({...e,folder:folder===undefined?curF:folder,added:now(),mt:now()});
   saveShelf();
 }
-async function removeFromShelf(key){
-  hideKeys(shelf.filter(e=>e.key===key));
-  shelf=shelf.filter(e=>e.key!==key);saveShelf();
-  LS.del('p:'+key);LS.del('pw:'+key);
-  try{await idb.del('files',key);await idb.del('covers',key)}catch{}
-  coverKeys.delete(key);const u=coverUrls.get(key);if(u){URL.revokeObjectURL(u);coverUrls.delete(key)}
-  renderShelf();
-}
-const seriesBooks=s=>shelf.filter(e=>e.series===s).sort(nsort);
-// 被手動移除的雲端書：{key:libId}，重新掃描時不再加回
+function subFolders(id){const out=[id];for(let i=0;i<out.length;i++)for(const f of folders)if(f.parent===out[i])out.push(f.id);return out}
+function booksUnder(id){const ids=new Set(subFolders(id));return shelf.filter(e=>ids.has(e.folder))}
+const folderBooks=id=>shelf.filter(e=>(e.folder||null)===(id||null)).sort(nsort);
+// 被手動移除的雲端書／資料夾：{key 或 'f:'+雲端資料夾id : libId}，重新同步時不再加回
 const hidden=()=>LS.get('hide',{});
-function hideKeys(es){const h=hidden();for(const e of es)if(e.lib)h[e.key]=e.lib;LS.set('hide',h)}
-async function removeSeries(bs){
-  const keys=new Set(bs.map(e=>e.key));
-  // 某個雲端書櫃的書全部被移除 → 直接移除該書櫃
-  const libs=LS.get('libs',[]),gone=new Set();
-  for(const l of libs){const mine=shelf.filter(e=>e.lib===l.id);if(mine.length&&mine.every(e=>keys.has(e.key)))gone.add(l.id)}
-  if(gone.size){LS.set('libs',libs.filter(l=>!gone.has(l.id)));const h=hidden();for(const k in h)if(gone.has(h[k]))delete h[k];LS.set('hide',h)}
-  hideKeys(bs.filter(e=>e.lib&&!gone.has(e.lib)));
-  shelf=shelf.filter(e=>!keys.has(e.key));saveShelf();
-  for(const e of bs){
-    if(e.src==='local'){LS.del('p:'+e.key);LS.del('pw:'+e.key);try{await idb.del('files',e.key)}catch{}}
-    try{await idb.del('covers',e.key)}catch{}
-    coverKeys.delete(e.key);const u=coverUrls.get(e.key);if(u){URL.revokeObjectURL(u);coverUrls.delete(e.key)}
+function hideKeys(es){const h=hidden(),libs=LS.get('libs',[]);for(const e of es)if(e.lib&&libs.some(l=>l.id===e.lib))h[e.key]=e.lib;LS.set('hide',h)}
+function delMark(t,k){const d=LS.get('del',{f:{},b:{}});d[t][k]=now();LS.set('del',d)}
+async function dropBooks(es){
+  if(!es.length)return;
+  const keys=new Set(es.map(e=>e.key));
+  hideKeys(es);
+  shelf=shelf.filter(e=>!keys.has(e.key));
+  for(const e of es){
+    if(e.src==='drive')delMark('b',e.key);
+    else{LS.del('p:'+e.key);LS.del('pw:'+e.key);try{await idb.del('files',e.key)}catch{}}
+    dropCover(e.key);
   }
-  renderShelf();renderLibs();
+  saveShelf();
+}
+async function removeFromShelf(key){await dropBooks(shelf.filter(e=>e.key===key));renderShelf()}
+async function deleteFolders(ids){
+  const all=new Set(ids.flatMap(subFolders));
+  const libs=LS.get('libs',[]),gone=libs.filter(l=>all.has(l.folder)||[...all].some(id=>fById(id)?.dsrc===l.id));
+  if(gone.length){
+    const g=new Set(gone.map(l=>l.id));saveLibs(libs.filter(l=>!g.has(l.id)));
+    const h=hidden();for(const k in h)if(g.has(h[k]))delete h[k];LS.set('hide',h);
+  }
+  const h=hidden(),left=LS.get('libs',[]);
+  for(const id of all){const f=fById(id);if(f?.dsrc&&f.lib&&left.some(l=>l.id===f.lib))h['f:'+f.dsrc]=f.lib}
+  LS.set('hide',h);
+  if(all.has(curF)){let f=fById(curF);while(f&&all.has(f.id))f=fById(f.parent);curF=f?f.id:null;LS.set('curF',curF)}
+  const es=shelf.filter(e=>all.has(e.folder));
+  for(const id of all){delMark('f',id);dropCover('f:'+id)}
+  folders=folders.filter(f=>!all.has(f.id));saveFolders();
+  await dropBooks(es);
+}
+function moveTo(items,dest){
+  dest=dest||null;let n=0;
+  for(const x of items){
+    if(x.t==='f'){const f=fById(x.id);if(!f||subFolders(f.id).includes(dest))continue;f.parent=dest;f.mt=now();n++}
+    else{const e=shelf.find(y=>y.key===x.id);if(e){e.folder=dest;e.mt=now();n++}}
+  }
+  saveFolders();saveShelf();return n;
 }
 
-/* ---------- 封面 ---------- */
-const coverKeys=new Set(),coverUrls=new Map();
+/* ---------- 封面（壓縮成小張 JPEG 存在手機，並同步到雲端） ---------- */
+const coverKeys=new Set(),coverUrls=new Map(),coverTried=new Set();
 idb.keys('covers').then(ks=>{ks.forEach(k=>coverKeys.add(k));renderShelf();queueMissingCovers()}).catch(()=>{});
 async function coverUrl(key){
   if(coverUrls.has(key))return coverUrls.get(key);
   const b=await idb.get('covers',key).catch(()=>null);if(!b)return null;
   const u=URL.createObjectURL(b);coverUrls.set(key,u);return u;
 }
-async function makeCover(key,blob){
-  if(!blob||coverKeys.has(key))return;
+function dropCover(key){
+  coverKeys.delete(key);coverTried.delete(key);
+  const u=coverUrls.get(key);if(u){URL.revokeObjectURL(u);coverUrls.delete(key)}
+  idb.del('covers',key).catch(()=>{});
+}
+async function makeCover(key,blob,o={}){
+  if(!blob||(coverKeys.has(key)&&!o.force))return false;
   const u=URL.createObjectURL(blob);
   try{
     const im=new Image();im.src=u;await im.decode();
     const W=300,H=450,c=document.createElement('canvas');c.width=W;c.height=H;
     let sx=0,sw=im.naturalWidth;const sh=im.naturalHeight;
-    if(sw>sh*1.15){sw=sw/2;sx=sw}
+    if(!o.raw&&sw>sh*1.15){sw=sw/2;sx=sw}
     const r=Math.max(W/sw,H/sh),dw=sw*r,dh=sh*r;
     c.getContext('2d').drawImage(im,sx,0,sw,sh,(W-dw)/2,(H-dh)/2,dw,dh);
-    const out=await new Promise(ok=>c.toBlob(ok,'image/jpeg',.82));
-    await idb.put('covers',key,out);coverKeys.add(key);renderShelfSoon();
-  }catch{}finally{URL.revokeObjectURL(u)}
+    const out=await new Promise(ok=>c.toBlob(ok,'image/jpeg',.8));
+    await idb.put('covers',key,out);
+    const old=coverUrls.get(key);if(old){URL.revokeObjectURL(old);coverUrls.delete(key)}
+    coverKeys.add(key);renderShelfSoon();
+    if(!o.fromCloud)coverUp(key);
+    return true;
+  }catch{return false}finally{URL.revokeObjectURL(u)}
 }
-const coverQ=[];let coverBusy=false;
-function queueCover(e){if(!coverKeys.has(e.key)&&!coverQ.some(x=>x.key===e.key)){coverQ.push(e);runCovers()}}
-function queueMissingCovers(){for(const e of shelf)if(!coverKeys.has(e.key)&&(e.src==='local'||(e.kind==='folder'&&e.coverId&&authed())))queueCover(e)}
-async function runCovers(){
-  if(coverBusy)return;coverBusy=true;
-  while(coverQ.length){
-    const e=coverQ.shift();if(coverKeys.has(e.key)||!inShelf(e.key))continue;
-    try{
-      let b=null;
-      if(e.src==='drive'){if(e.kind==='folder'&&e.coverId&&authed())b=await dl(e.coverId)}
-      else if(e.kind==='imgs'){const fs=await idb.get('files',e.key);b=fs?.[0]}
-      else{
-        const blob=await idb.get('files',e.key);
-        if(blob){const r=await parseBook(e,blob,true);if(r){b=r.coverGet?await r.coverGet():await r.pages[0]?.get();try{r.cleanup?.()}catch{}}}
-      }
-      await makeCover(e.key,b);
-    }catch{}
+const coverQ=[];let coverRun=0;
+function wantCover(e){return!coverKeys.has(e.key)&&!coverTried.has(e.key)&&(e.src==='local'||authed())}
+function queueCover(e,front){
+  if(!e||!wantCover(e))return;
+  const i=coverQ.findIndex(x=>x.key===e.key);
+  if(i>=0){if(!front)return;coverQ.splice(i,1)}
+  front?coverQ.unshift(e):coverQ.push(e);runCovers();
+}
+function queueMissingCovers(){for(const e of shelf)queueCover(e)}
+function runCovers(){
+  while(coverRun<2&&coverQ.length){
+    coverRun++;
+    (async()=>{
+      try{
+        while(coverQ.length){
+          const e=coverQ.shift();
+          if(!inShelf(e.key)||!wantCover(e))continue;
+          coverTried.add(e.key);
+          try{await makeCover(e.key,await coverBlob(e))}catch{}
+        }
+      }finally{coverRun--}
+    })();
   }
-  coverBusy=false;
+}
+async function firstPage(e,blob){
+  if(!blob)return null;
+  const r=await parseBook(e,blob,true);if(!r)return null;
+  try{return r.coverGet?await r.coverGet():await r.pages[0]?.get()}finally{try{r.cleanup?.()}catch{}}
+}
+async function coverBlob(e){
+  if(e.src==='local'){
+    if(e.kind==='imgs'){const fs=await idb.get('files',e.key);return fs?.[0]||null}
+    return firstPage(e,await idb.get('files',e.key));
+  }
+  if(await cloudCover(e.key))return null;
+  if(e.kind==='folder')return e.coverId?dl(e.coverId):null;
+  if(e.kind==='pdf'){
+    const t=await driveThumb(e.id);if(t)return t;
+    try{const b=await pdfFirstRemote(e);if(b)return b}catch{}
+  }else{
+    try{const b=await zipCoverRemote(e);if(b)return b}catch{}
+  }
+  return firstPage(e,await dl(e.id));
+}
+// PDF：先試雲端硬碟自己產生的縮圖
+async function driveThumb(id){
+  try{
+    const m=await api('files/'+encodeURIComponent(id),{fields:'thumbnailLink',supportsAllDrives:true});
+    if(!m.thumbnailLink)return null;
+    const r=await fetch(m.thumbnailLink.replace(/=s\d+$/,'=s900'));if(!r.ok)return null;
+    const b=await r.blob();return b.type.startsWith('image/')&&b.size>2000?b:null;
+  }catch{return null}
+}
+// PDF：只讀需要的部分來畫第一頁（伺服器不支援時 pdf.js 會整本下載）
+async function pdfFirstRemote(e){
+  await loadLib('pdf');
+  const pws=[LS.get('pw:'+e.key,null),...LS.get('pws',[])].filter((x,i,a)=>x&&a.indexOf(x)===i);
+  const task=pdfjsLib.getDocument({url:API+'files/'+encodeURIComponent(e.id)+'?alt=media&supportsAllDrives=true',httpHeaders:{Authorization:'Bearer '+token},disableAutoFetch:true,disableStream:true,rangeChunkSize:262144});
+  task.onPassword=upd=>{const p=pws.shift();if(p)upd(p);else task.destroy()};
+  const doc=await task.promise;
+  try{
+    const p=await doc.getPage(1),v1=p.getViewport({scale:1}),v=p.getViewport({scale:Math.min(3,900/Math.max(v1.width,1))});
+    const c=document.createElement('canvas');c.width=Math.ceil(v.width);c.height=Math.ceil(v.height);
+    const ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,c.height);
+    await p.render({canvasContext:ctx,viewport:v}).promise;
+    return await new Promise(ok=>c.toBlob(ok,'image/jpeg',.9));
+  }finally{doc.destroy()}
+}
+// CBZ／EPUB：用 Range 只讀 ZIP 目錄和封面那一張
+async function rangeGet(id,a,b){
+  if(b<a)return new Uint8Array(0);
+  const r=await authFetch(API+'files/'+encodeURIComponent(id)+'?alt=media&supportsAllDrives=true',{headers:{Range:`bytes=${a}-${b}`}});
+  if(r.status!==206){try{r.body?.cancel()}catch{}throw new Error('不支援部分下載')}
+  return new Uint8Array(await r.arrayBuffer());
+}
+async function rzip(id,size){
+  const tl=Math.min(size,65557),t=await rangeGet(id,size-tl,size-1);
+  let p=-1;for(let i=t.length-22;i>=0;i--)if(t[i]===0x50&&t[i+1]===0x4b&&t[i+2]===5&&t[i+3]===6){p=i;break}
+  if(p<0)throw new Error('zip');
+  const dv=new DataView(t.buffer,t.byteOffset,t.byteLength);
+  const cnt=dv.getUint16(p+10,true),cs=dv.getUint32(p+12,true),co=dv.getUint32(p+16,true);
+  if(co===0xffffffff||cnt===0xffff)throw new Error('zip64');
+  const c=await rangeGet(id,co,co+cs-1),cv=new DataView(c.buffer,c.byteOffset,c.byteLength),td=new TextDecoder(),ents=[];
+  let q=0;
+  for(let i=0;i<cnt&&q+46<=c.length;i++){
+    if(cv.getUint32(q,true)!==0x02014b50)break;
+    const m=cv.getUint16(q+10,true),csz=cv.getUint32(q+20,true),nl=cv.getUint16(q+28,true),el=cv.getUint16(q+30,true),cl=cv.getUint16(q+32,true),off=cv.getUint32(q+42,true);
+    ents.push({name:td.decode(c.subarray(q+46,q+46+nl)),m,csz,off});q+=46+nl+el+cl;
+  }
+  const read=async x=>{
+    const h=await rangeGet(id,x.off,x.off+29),hv=new DataView(h.buffer,h.byteOffset,h.byteLength);
+    const st=x.off+30+hv.getUint16(26,true)+hv.getUint16(28,true),d=await rangeGet(id,st,st+x.csz-1);
+    if(x.m===0)return new Blob([d]);
+    if(x.m===8)return new Response(new Blob([d]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).blob();
+    throw new Error('zip method');
+  };
+  return{ents,read};
+}
+async function zipCoverRemote(e){
+  if(!e.size||!('DecompressionStream' in window))throw new Error('skip');
+  const z=await rzip(e.id,e.size);
+  const isImg=n=>IMG.test(n)&&!/(^|\/)(__MACOSX|\.)/.test(n);
+  if(e.kind==='zip'){const x=z.ents.filter(y=>isImg(y.name)).sort(nsort)[0];return x?z.read(x):null}
+  const get=n=>z.ents.find(y=>y.name===n);
+  const txt=async n=>{const x=get(n);return x?(await z.read(x)).text():null};
+  const P=new DOMParser(),cont=await txt('META-INF/container.xml');if(!cont)return null;
+  const opfPath=P.parseFromString(cont,'application/xml').getElementsByTagNameNS('*','rootfile')[0]?.getAttribute('full-path');
+  const os=opfPath&&await txt(opfPath);if(!os)return null;
+  const opf=P.parseFromString(os,'application/xml'),items={};
+  for(const it of opf.getElementsByTagNameNS('*','item'))items[it.getAttribute('id')]={href:res(opfPath,it.getAttribute('href')),type:it.getAttribute('media-type')||'',props:it.getAttribute('properties')||''};
+  const mc=[...opf.getElementsByTagNameNS('*','meta')].find(m=>m.getAttribute('name')==='cover')?.getAttribute('content');
+  const vs=Object.values(items);
+  const h=vs.find(i=>/cover-image/.test(i.props))?.href||items[mc]?.href||vs.find(i=>i.type.startsWith('image/')&&/cover/i.test(i.href))?.href||vs.find(i=>i.type.startsWith('image/'))?.href;
+  const x=h&&get(h);return x?z.read(x):null;
 }
 
 /* ---------- 書櫃畫面 ---------- */
-let filter='all';
+let filter='all',view=LS.get('view','list'),selecting=false;const sel=new Map();
 const hue=s=>{let h=0;for(const c of s)h=(h*31+c.codePointAt(0))%360;return h};
-function bookEl(e){
-  const b=document.createElement('div');b.className='book';
-  const cv=document.createElement('button');cv.className='cover';cv.style.setProperty('--c',`hsl(${hue(e.series||e.name)} 45% 38%)`);
-  cv.setAttribute('aria-label',e.name);
-  const t=document.createElement('span');t.className='t';t.textContent=e.name.replace(/\.[a-z0-9]{2,4}$/i,'');
-  const k=document.createElement('span');k.className='k';k.textContent=KLABEL[e.kind]||'';
-  cv.append(t,k);
-  if(coverKeys.has(e.key))coverUrl(e.key).then(u=>{if(!u)return;const im=document.createElement('img');im.alt='';im.src=u;cv.prepend(im);cv.classList.add('has')});
-  const st=stateOf(e.key);
-  if(st!=='reading'){const tg=document.createElement('span');tg.className='tag'+(st==='done'?' ok':'');tg.textContent=st==='done'?'讀完':'未讀';cv.append(tg)}
-  const r=progRatio(e.key);
-  if(r>0&&r<1){const pg=document.createElement('span');pg.className='pg';const i=document.createElement('i');i.style.width=r*100+'%';pg.append(i);cv.append(pg)}
-  cv.onclick=()=>openEntry(e);
-  const mo=document.createElement('button');mo.className='more';mo.textContent='⋯';mo.setAttribute('aria-label','更多：'+e.name);mo.onclick=ev=>{ev.stopPropagation();bookMenu(e)};
-  const bt=document.createElement('div');bt.className='bt';bt.textContent=e.name.replace(/\.[a-z0-9]{2,4}$/i,'');
-  const bs=document.createElement('div');bs.className='bs';bs.textContent=progText(e.key);
-  b.append(cv,mo,bt,bs);return b;
+const SVG={
+  folder:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>',
+  doc:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg>',
+  more:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="2" fill="currentColor"/><circle cx="12" cy="12" r="2" fill="currentColor"/><circle cx="19" cy="12" r="2" fill="currentColor"/></svg>',
+  list:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r=".8" fill="currentColor"/><circle cx="4.5" cy="12" r=".8" fill="currentColor"/><circle cx="4.5" cy="18" r=".8" fill="currentColor"/></svg>',
+  grid:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1"/></svg>'
+};
+const ymd=t=>{if(!t)return'';const d=new Date(t);return`${d.getFullYear()}/${d.getMonth()+1}/${d.getDate()}`};
+const bare=n=>n.replace(/\.[a-z0-9]{2,4}$/i,'');
+function firstBooks(id,n=6,out=[]){
+  for(const e of folderBooks(id)){if(out.length>=n)return out;out.push(e)}
+  for(const f of folders.filter(x=>x.parent===id).sort(nsort)){if(out.length>=n)break;firstBooks(f.id,n,out)}
+  return out;
+}
+function coverEl(keys,label,seed){
+  const cv=document.createElement('span');cv.className='cv';cv.style.setProperty('--c',`hsl(${hue(seed||label)} 40% 36%)`);
+  const t=document.createElement('span');t.className='t';t.textContent=label;cv.append(t);
+  const k=keys.find(x=>coverKeys.has(x));
+  if(k)coverUrl(k).then(u=>{if(!u)return;const im=document.createElement('img');im.alt='';im.decoding='async';im.src=u;cv.prepend(im);cv.classList.add('has')});
+  return cv;
+}
+const lastRead=es=>Math.max(0,...es.map(e=>progOf(e.key)?.t||0));
+function itemsHere(){
+  const q=$('q').value.trim().toLowerCase();
+  let fs,bs;
+  if(q){fs=folders.filter(f=>f.name.toLowerCase().includes(q));bs=shelf.filter(e=>e.name.toLowerCase().includes(q))}
+  else{fs=folders.filter(f=>(f.parent||null)===curF);bs=folderBooks(curF)}
+  const under=new Map(fs.map(f=>[f.id,booksUnder(f.id)]));
+  if(filter!=='all'){bs=bs.filter(e=>stateOf(e.key)===filter);fs=fs.filter(f=>under.get(f.id).some(e=>stateOf(e.key)===filter))}
+  const srt=$('sortSel').value;
+  const fA=f=>Math.max(f.added||0,...under.get(f.id).map(e=>e.added||0));
+  const cmpF=srt==='namedesc'?(a,b)=>nsort(b,a):srt==='recent'?(a,b)=>(lastRead(under.get(b.id))-lastRead(under.get(a.id)))||nsort(a,b):srt==='added'?(a,b)=>(fA(b)-fA(a))||nsort(a,b):nsort;
+  const cmpB=srt==='namedesc'?(a,b)=>nsort(b,a):srt==='recent'?(a,b)=>((progOf(b.key)?.t||0)-(progOf(a.key)?.t||0))||nsort(a,b):srt==='added'?(a,b)=>((b.added||0)-(a.added||0))||nsort(a,b):nsort;
+  return{fs:fs.sort(cmpF),bs:bs.sort(cmpB),under,q};
+}
+function itemEl(o){
+  const isF=o.t==='f',x=isF?o.f:o.e,sk=(isF?'f:':'b:')+(isF?x.id:x.key);
+  const it=document.createElement('div');it.className='it'+(sel.has(sk)?' on':'');it.setAttribute('role','listitem');
+  const main=document.createElement('button');main.className='main';
+  const tx=document.createElement('span');tx.className='tx';
+  const nm=document.createElement('span');nm.className='nm';
+  const mt=document.createElement('span');mt.className='mt';
+  const bt=document.createElement('span');bt.className='bt';
+  let cv;
+  if(isF){
+    const under=o.under||booksUnder(x.id),fb=firstBooks(x.id);
+    cv=coverEl(['f:'+x.id,...fb.map(e=>e.key)],x.name,x.name);
+    fb.slice(0,1).forEach(e=>queueCover(e,true));
+    nm.textContent=x.name;
+    const subs=folders.filter(f=>f.parent===x.id).length,direct=folderBooks(x.id).length;
+    mt.textContent=[ymd(Math.max(x.added||0,...under.map(e=>e.added||0))),(subs+direct)+' 項'].filter(Boolean).join('・');
+    const d=under.filter(e=>stateOf(e.key)==='done').length;
+    bt.innerHTML=SVG.folder;
+    if(under.length){const s=document.createElement('span');s.textContent=`讀完 ${d}/${under.length}`;if(d&&d===under.length)s.className='done';bt.append(s)}
+    main.setAttribute('aria-label','資料夾：'+x.name);
+  }else{
+    cv=coverEl([x.key],bare(x.name),fById(x.folder)?.name||x.name);
+    nm.textContent=bare(x.name);
+    mt.textContent=[KLABEL[x.kind]||'',x.size?fmtSize(x.size):'',ymd(x.added)].filter(Boolean).join('・');
+    bt.innerHTML=SVG.doc;
+    const st=stateOf(x.key);
+    if(st==='reading'){const r=progRatio(x.key),pb=document.createElement('span');pb.className='pb';const i=document.createElement('i');i.style.width=Math.max(2,r*100)+'%';pb.append(i);const pc=document.createElement('span');pc.textContent=Math.round(r*100)+'%';bt.append(pb,pc)}
+    else if(st==='done'){const s=document.createElement('span');s.className='done';s.textContent='已讀完';bt.append(s)}
+  }
+  tx.append(nm,mt,bt);main.append(cv,tx);
+  main.onclick=()=>{
+    if(selecting){sel.has(sk)?sel.delete(sk):sel.set(sk,{t:o.t,id:isF?x.id:x.key});it.classList.toggle('on',sel.has(sk));updSel();return}
+    isF?enterFolder(x.id):openEntry(x);
+  };
+  const ck=document.createElement('span');ck.className='ck';ck.textContent='✓';
+  const mo=document.createElement('button');mo.className='more';mo.innerHTML=SVG.more;mo.setAttribute('aria-label','更多：'+x.name);
+  mo.onclick=ev=>{ev.stopPropagation();isF?folderMenu(x):bookMenu(x)};
+  it.append(ck,main,mo);return it;
 }
 let rsT=0;
 function renderShelfSoon(){clearTimeout(rsT);rsT=setTimeout(renderShelf,250)}
-function renderShelf(){
-  renderHero();
-  const box=$('shelves');box.textContent='';
-  $('intro').hidden=!!shelf.length;$('shelfTools').hidden=!shelf.length;
-  $('rescan').hidden=!LS.get('libs',[]).length;
-  for(const b of $('chips').children){const f=b.dataset.f;const n=f==='all'?shelf.length:shelf.filter(e=>stateOf(e.key)===f).length;b.textContent=({all:'全部',reading:'閱讀中',new:'未讀',done:'已讀完'})[f]+' '+n}
-  const q=$('q').value.trim().toLowerCase();
-  const list=shelf.filter(e=>(filter==='all'||stateOf(e.key)===filter)&&(!q||e.name.toLowerCase().includes(q)||(e.series||'').toLowerCase().includes(q)));
-  const groups=new Map();
-  for(const e of list){const s=e.series||'未分類';if(!groups.has(s))groups.set(s,[]);groups.get(s).push(e)}
-  const singles=[];
-  let rows=[];
-  for(const[s,bs]of groups){if(bs.length===1&&shelf.filter(x=>x.series===s).length===1)singles.push(...bs);else rows.push([s,bs.sort(nsort)])}
-  if(singles.length)rows.push(['單行本・其他',singles.sort(nsort)]);
-  const last=bs=>Math.max(0,...bs.map(e=>progOf(e.key)?.t||0));
-  const sort=$('sortSel').value;
-  rows.sort(sort==='name'?(a,b)=>coll.compare(a[0],b[0]):sort==='added'?(a,b)=>Math.max(...b[1].map(e=>e.added||0))-Math.max(...a[1].map(e=>e.added||0)):(a,b)=>(last(b[1])-last(a[1]))||coll.compare(a[0],b[0]));
-  for(const[s,bs]of rows){
-    const sec=document.createElement('section');sec.className='shelf';
-    const hd=document.createElement('div');hd.className='sh';
-    const h=document.createElement('h2');h.textContent=s;
-    const all=s==='單行本・其他'?bs:shelf.filter(x=>x.series===s);
-    const sm=document.createElement('small');sm.textContent=`${all.length} 本・讀完 ${all.filter(x=>stateOf(x.key)==='done').length}`;
-    const rm=document.createElement('button');rm.className='ico';rm.title='移除這個系列';rm.setAttribute('aria-label','移除「'+s+'」');
-    rm.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v6M14 11v6"/></svg>';
-    rm.onclick=()=>seriesMenu(s,all);
-    hd.append(h,sm,rm);
-    const row=document.createElement('div');row.className='books';
-    bs.forEach(e=>row.append(bookEl(e)));
-    sec.append(hd,row);box.append(sec);
-  }
-  $('noMatch').hidden=!shelf.length||!!rows.length;
+function renderPath(n){
+  const p=$('path');p.textContent='';
+  const chain=[];for(let f=fById(curF);f&&chain.length<50;f=fById(f.parent))chain.unshift(f);
+  const q=$('q').value.trim();
+  const crumbs=[{id:null,name:'全部'},...chain.map(f=>({id:f.id,name:f.name}))];
+  if(q)crumbs.push({id:'?',name:'搜尋結果'});
+  crumbs.forEach((c,i)=>{
+    if(i){const s=document.createElement('span');s.className='sep';s.textContent='›';p.append(s)}
+    if(i===crumbs.length-1){const b=document.createElement('b');b.textContent=c.name+' ';const k=document.createElement('span');k.className='n';k.textContent=n;b.append(k);p.append(b)}
+    else{const b=document.createElement('button');b.textContent=c.name;b.onclick=()=>{if(q){$('q').value=''}enterFolder(c.id)};p.append(b)}
+  });
+  $('fMore').hidden=!curF||!!q;
 }
-function renderHero(){
+function renderShelf(){
+  repair();
+  const empty=!shelf.length&&!folders.length;
+  $('intro').hidden=!empty;$('shelfTools').hidden=empty;
+  $('rescan').hidden=!LS.get('libs',[]).some(l=>l.sync!==false);
+  const scope=curF?booksUnder(curF):shelf;
+  for(const b of $('chips').children){const f=b.dataset.f;const n=f==='all'?scope.length:scope.filter(e=>stateOf(e.key)===f).length;b.textContent=({all:'全部',reading:'閱讀中',new:'未讀',done:'已讀完'})[f]+' '+n}
+  const{fs,bs,under,q}=itemsHere();
+  renderHero(!!q);renderPath(fs.length+bs.length);
+  const box=$('items');box.className='items '+view+(selecting?' selecting':'');box.textContent='';
+  const frag=document.createDocumentFragment();
+  for(const f of fs)frag.append(itemEl({t:'f',f,under:under.get(f.id)}));
+  for(const e of bs)frag.append(itemEl({t:'b',e}));
+  box.append(frag);
+  for(const e of bs.slice(0,30).reverse())queueCover(e,true);
+  const nm=$('noMatch');nm.hidden=empty||fs.length+bs.length>0;
+  nm.textContent=q||filter!=='all'?'沒有符合的書':'這個資料夾是空的。可以用上面的按鈕加入書、建立子資料夾，或把其他書搬進來。';
+  $('viewBtn').innerHTML=view==='list'?SVG.grid:SVG.list;$('viewBtn').setAttribute('aria-label',view==='list'?'切換成網格':'切換成清單');
+  updSel();
+}
+function renderHero(searching){
   const h=$('hero');h.textContent='';
   let best=null,bt=0;
   for(const e of shelf){const p=progOf(e.key);if(p&&!p.done&&(p.t||0)>bt){bt=p.t||0;best=e}}
-  h.hidden=!best;if(!best)return;
-  const cvw=bookEl(best).querySelector('.cover');cvw.querySelector('.tag')?.remove();
+  h.hidden=!best||!!curF||searching;if(h.hidden)return;
+  const cvw=coverEl([best.key],bare(best.name),fById(best.folder)?.name||best.name);
   const d=document.createElement('div');
-  const sm=document.createElement('small');sm.textContent='繼續閱讀・'+(best.series||'');
-  const b=document.createElement('b');b.textContent=best.name.replace(/\.[a-z0-9]{2,4}$/i,'');
+  const sm=document.createElement('small');sm.textContent='繼續閱讀'+(fById(best.folder)?'・'+fById(best.folder).name:'');
+  const b=document.createElement('b');b.textContent=bare(best.name);
   const pt=document.createElement('small');pt.textContent=progText(best.key);
   const pb=document.createElement('div');pb.className='pb';const i=document.createElement('i');i.style.width=progRatio(best.key)*100+'%';pb.append(i);
   const go=document.createElement('button');go.className='btn pri';go.textContent='繼續看';go.onclick=()=>openEntry(best);
   d.append(sm,b,pt,pb,go);h.append(cvw,d);
 }
+function enterFolder(id,noHist){
+  id=id&&fById(id)?id:null;
+  if(selecting){selecting=false;sel.clear()}
+  curF=id;LS.set('curF',id);
+  if(!noHist)history.pushState({f:id},'');
+  renderShelf();scrollTo({top:0});
+}
 $('chips').onclick=e=>{const f=e.target.closest('button')?.dataset.f;if(!f)return;filter=f;for(const b of $('chips').children)b.setAttribute('aria-pressed',b.dataset.f===f);renderShelf()};
-$('q').oninput=renderShelfSoon;$('sortSel').onchange=e=>{LS.set('sort',e.target.value);renderShelf()};
-$('sortSel').value=LS.get('sort','recent');
-
-/* 系列選單 */
-let serBs=null;
-function seriesMenu(s,bs){
-  serBs=bs;$('sdName').textContent='移除「'+s+'」';
-  const nl=bs.filter(e=>e.src==='local').length;
-  $('sdInfo').textContent=`共 ${bs.length} 本會從書櫃移除。`+(nl?`其中 ${nl} 本是手機加入的，檔案會一併刪除。`:'')+(nl<bs.length?'雲端硬碟裡的檔案不會被刪，重新掃描也不會再加回來。':'');
-  $('serDlg').hidden=false;
-}
-const closeSer=()=>$('serDlg').hidden=true;
-$('sdClose').onclick=closeSer;
-$('serDlg').onclick=e=>{if(e.target.id==='serDlg')closeSer()};
-$('sdDel').onclick=async()=>{const n=serBs.length;closeSer();await removeSeries(serBs);toast(`已移除 ${n} 本`)};
-
-/* 單本選單 */
-let menuE=null;
-function bookMenu(e){
-  menuE=e;$('bdName').textContent=e.name;
-  $('bdInfo').textContent=[e.series,KLABEL[e.kind],e.size?fmtSize(e.size):'',e.src==='drive'?'雲端硬碟':'手機',progText(e.key)].filter(Boolean).join('・');
-  const st=stateOf(e.key);
-  $('bdOpen').textContent=st==='reading'?'繼續閱讀':'開始閱讀';
-  $('bdMark').textContent=st==='done'?'標記為未讀':'標記為已讀完';
-  $('bdRestart').hidden=st==='new';
-  $('bdSerBox').hidden=true;$('bdSerIn').value=e.series||'';
-  $('bdDel').textContent='從書櫃移除';$('bdDel').dataset.c='';
-  $('bookDlg').hidden=false;
-}
-const closeMenu=()=>$('bookDlg').hidden=true;
-$('bdClose').onclick=closeMenu;
-$('bookDlg').onclick=e=>{if(e.target.id==='bookDlg')closeMenu()};
-$('bdOpen').onclick=()=>{closeMenu();openEntry(menuE)};
-$('bdRestart').onclick=()=>{LS.del('p:'+menuE.key);closeMenu();openEntry(menuE)};
-$('bdMark').onclick=()=>{const p=progOf(menuE.key)||{i:0,n:0};p.done=!p.done;if(!p.done){p.i=0;p.pct=0;p.cfi=null}p.t=Date.now();LS.set('p:'+menuE.key,p);closeMenu();renderShelf()};
-$('bdSeries').onclick=()=>{$('bdSerBox').hidden=false;$('bdSerIn').focus()};
-$('bdSerOk').onclick=()=>{const v=$('bdSerIn').value.trim();if(!v)return;const e=shelf.find(x=>x.key===menuE.key);if(e){e.series=v;e.serEdit=1;saveShelf()}closeMenu();renderShelf()};
-$('bdDel').onclick=()=>{
-  const b=$('bdDel');
-  if(!b.dataset.c){b.dataset.c=1;b.textContent=menuE.src==='local'?'確定移除？手機加入的檔案也會一併刪除':'確定移除？（雲端檔案不會被刪）';return}
-  closeMenu();removeFromShelf(menuE.key);
+$('q').oninput=renderShelfSoon;
+$('sortSel').value=LS.get('sort2','name');
+$('sortSel').onchange=e=>{LS.set('sort2',e.target.value);renderShelf()};
+$('viewBtn').onclick=()=>{view=view==='list'?'grid':'list';LS.set('view',view);renderShelf()};
+$('fMore').onclick=()=>{const f=fById(curF);if(f)folderMenu(f)};
+$('newFolder').onclick=async()=>{
+  const r=await ask({title:'新增資料夾',note:curF?'建立在「'+fById(curF).name+'」裡面':'建立在最外層',input:'',buttons:[{k:'ok',label:'建立',cls:'pri'}]});
+  const v=r?.v?.trim();if(!v)return;
+  mkFolder(v,curF);saveFolders();renderShelf();toast('已建立「'+v+'」');
 };
 
-/* ---------- 手機檔案加入書櫃 ---------- */
+/* 多選 */
+function updSel(){
+  $('selBar').hidden=!selecting;$('selBtn').setAttribute('aria-pressed',selecting);
+  $('selN').textContent=`已選 ${sel.size} 項`;$('selMove').disabled=$('selDel').disabled=!sel.size;
+  document.body.style.paddingBottom=selecting?'84px':'';
+}
+$('selBtn').onclick=()=>{selecting=!selecting;sel.clear();renderShelf()};
+$('selDone').onclick=()=>{selecting=false;sel.clear();renderShelf()};
+$('selAll').onclick=()=>{const{fs,bs}=itemsHere();for(const f of fs)sel.set('f:'+f.id,{t:'f',id:f.id});for(const e of bs)sel.set('b:'+e.key,{t:'b',id:e.key});renderShelf()};
+$('selMove').onclick=async()=>{if(await moveDlg([...sel.values()])){selecting=false;sel.clear();renderShelf()}};
+$('selDel').onclick=async()=>{
+  const xs=[...sel.values()],fids=xs.filter(x=>x.t==='f').map(x=>x.id),es=shelf.filter(e=>xs.some(x=>x.t==='b'&&x.id===e.key));
+  const n=fids.reduce((a,id)=>a+booksUnder(id).length,0)+es.length;
+  const r=await ask({title:`移除選取的 ${xs.length} 項？`,note:`共 ${n} 本書會從書櫃移除`+(fids.length?`，${fids.length} 個資料夾也會刪除`:'')+'。手機加入的檔案會一併刪除；雲端硬碟裡的檔案不會被刪。',buttons:[{k:'y',label:'移除',cls:'danger'}]});
+  if(r?.k!=='y')return;
+  await deleteFolders(fids);await dropBooks(es);selecting=false;sel.clear();renderShelf();renderLibs();toast('已移除');
+};
+
+/* 通用對話框 */
+let aRes=null;
+function ask({title,note='',input,buttons,left}){
+  $('aT').textContent=title;$('aN').textContent=note;$('aN').hidden=!note;
+  const inp=$('aIn');inp.hidden=input==null;inp.value=input??'';
+  const box=$('aActs');box.textContent='';
+  for(const b of buttons.filter(Boolean)){
+    const el=document.createElement('button');el.className='btn'+(b.cls?' '+b.cls:'')+(left?' left':'');el.textContent=b.label;
+    el.onclick=()=>{if(b.now)b.now();closeAsk({k:b.k,v:inp.value})};box.append(el);
+  }
+  const c=document.createElement('button');c.className='btn';c.textContent='取消';c.onclick=()=>closeAsk(null);box.append(c);
+  $('aDlg').hidden=false;
+  if(input!=null)setTimeout(()=>{inp.focus();inp.select()},50);
+  return new Promise(r=>{aRes?.(null);aRes=r});
+}
+function closeAsk(v){$('aDlg').hidden=true;const r=aRes;aRes=null;r?.(v)}
+$('aDlg').onclick=e=>{if(e.target.id==='aDlg')closeAsk(null)};
+$('aIn').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('aActs').firstElementChild?.click()}};
+
+async function moveDlg(items){
+  const block=new Set(items.filter(x=>x.t==='f').flatMap(x=>subFolders(x.id)));
+  const opts=[{k:'__root',label:'全部（最外層）'}];
+  (function walk(pid,d){for(const f of folders.filter(x=>(x.parent||null)===pid).sort(nsort)){if(block.has(f.id))continue;opts.push({k:f.id,label:'　'.repeat(d)+'▸ '+f.name});walk(f.id,d+1)}})(null,0);
+  opts.push({k:'__new',label:'＋ 新資料夾…'});
+  const r=await ask({title:`搬移 ${items.length} 項到…`,buttons:opts,left:true});
+  if(!r)return false;
+  let dest=r.k==='__root'?null:r.k;
+  if(r.k==='__new'){
+    const n=await ask({title:'新資料夾名稱',note:curF?'建立在「'+fById(curF).name+'」裡面':'建立在最外層',input:'',buttons:[{k:'ok',label:'建立並搬進去',cls:'pri'}]});
+    const v=n?.v?.trim();if(!v)return false;dest=mkFolder(v,curF).id;
+  }
+  const c=moveTo(items,dest);renderShelf();toast(`已搬移 ${c} 項到「${dest?fById(dest).name:'全部'}」`);return true;
+}
+
+/* 單本選單 */
+async function bookMenu(e){
+  const st=stateOf(e.key);
+  const r=await ask({title:bare(e.name),note:[fById(e.folder)?.name,KLABEL[e.kind],e.size?fmtSize(e.size):'',e.src==='drive'?'雲端硬碟':'手機',progText(e.key)].filter(Boolean).join('・'),buttons:[
+    {k:'open',label:st==='reading'?'繼續閱讀':'開始閱讀',cls:'pri'},
+    st!=='new'&&{k:'restart',label:'從頭開始讀'},
+    {k:'mark',label:st==='done'?'標記為未讀':'標記為已讀完'},
+    {k:'move',label:'搬移到…'},
+    {k:'del',label:'從書櫃移除',cls:'danger'}]});
+  if(!r)return;
+  if(r.k==='open')openEntry(e);
+  else if(r.k==='restart'){LS.del('p:'+e.key);openEntry(e)}
+  else if(r.k==='mark'){const p=progOf(e.key)||{i:0,n:0};p.done=!p.done;if(!p.done){p.i=0;p.pct=0;p.cfi=null}p.t=now();LS.set('p:'+e.key,p);syncSoon();renderShelf()}
+  else if(r.k==='move')moveDlg([{t:'b',id:e.key}]);
+  else if(r.k==='del'){
+    const c=await ask({title:'移除「'+bare(e.name)+'」？',note:e.src==='local'?'手機加入的檔案也會一併刪除。':'雲端硬碟裡的檔案不會被刪，之後同步也不會再加回來。',buttons:[{k:'y',label:'移除',cls:'danger'}]});
+    if(c?.k==='y'){await removeFromShelf(e.key);toast('已移除')}
+  }
+}
+
+/* 資料夾選單 */
+function pickCover(key){
+  const inp=$('cvIn');
+  inp.onchange=async()=>{
+    const f=inp.files[0];inp.value='';if(!f)return;
+    if(await makeCover(key,f,{force:true,raw:true})){toast('已更換封面');renderShelf()}else toast('這張圖片無法使用');
+  };
+  inp.click();
+}
+async function folderMenu(f){
+  const libs=LS.get('libs',[]),lib=libs.find(l=>l.folder===f.id),n=booksUnder(f.id).length,custom=coverKeys.has('f:'+f.id);
+  const r=await ask({title:f.name,note:`共 ${n} 本`+(lib?'・從雲端硬碟匯入'+(lib.sync!==false?'（自動同步新檔案）':''):''),buttons:[
+    {k:'cover',label:custom?'更換封面':'上傳封面',cls:'pri',now:()=>pickCover('f:'+f.id)},
+    custom&&{k:'uncover',label:'改回自動封面（用第一本書的封面）'},
+    {k:'rename',label:'改名'},
+    {k:'move',label:'搬移到…'},
+    lib&&{k:'sync',label:lib.sync!==false?'關閉自動同步雲端新檔案':'開啟自動同步雲端新檔案'},
+    lib&&{k:'pull',label:'立即從雲端更新'},
+    {k:'del',label:'刪除資料夾',cls:'danger'}]});
+  if(!r)return;
+  if(r.k==='uncover'){dropCover('f:'+f.id);coverGone('f:'+f.id);renderShelf()}
+  else if(r.k==='rename'){
+    const x=await ask({title:'資料夾名稱',input:f.name,buttons:[{k:'ok',label:'儲存',cls:'pri'}]});
+    const v=x?.v?.trim();if(v&&v!==f.name){f.name=v;f.mt=now();saveFolders();renderShelf()}
+  }
+  else if(r.k==='move')moveDlg([{t:'f',id:f.id}]);
+  else if(r.k==='sync'){lib.sync=lib.sync===false;lib.mt=now();saveLibs(libs);renderShelf();renderLibs();toast(lib.sync?'已開啟：雲端新增的檔案會自動加進來':'已關閉自動同步');if(lib.sync)scanAll(false,lib.id)}
+  else if(r.k==='pull')scanAll(false,lib.id);
+  else if(r.k==='del'){
+    const c=await ask({title:'刪除「'+f.name+'」？',note:`裡面的子資料夾和 ${n} 本書都會從書櫃移除。手機加入的檔案會一併刪除；雲端硬碟裡的檔案不會被刪`+(lib?'，這個雲端資料夾也會停止同步。':'。'),buttons:[{k:'y',label:'刪除',cls:'danger'}]});
+    if(c?.k==='y'){await deleteFolders([f.id]);renderShelf();renderLibs();toast('已刪除「'+f.name+'」')}
+  }
+}
+
+/* ---------- 手機檔案加入書櫃（放進目前所在的資料夾） ---------- */
 if(!('webkitdirectory' in document.createElement('input'))||/iPhone|iPad|iPod/.test(navigator.userAgent))$('dirLbl').hidden=true;
 const localKey=f=>'l:'+f.name+':'+f.size;
 async function onLocal(files){
@@ -616,33 +933,37 @@ async function onLocal(files){
   const books=files.filter(f=>BOOK.includes(kindOf(f)));
   const g=new Map();
   for(const f of files.filter(f=>kindOf(f)==='img')){
-    const p=(f.webkitRelativePath||'').split('/');const d=p.length>1?p.slice(0,-1).join('/'):'選取的圖片';
+    const p=(f.webkitRelativePath||'').split('/');const d=p.length>1?p.slice(0,-1).join('/'):'';
     if(!g.has(d))g.set(d,[]);g.get(d).push(f);
   }
   if(!books.length&&!g.size){toast('沒有找到可以閱讀的檔案（支援 CBZ、ZIP、PDF、EPUB、圖片）');return}
-  // 同一個資料夾內的書，若書名推不出不同系列就用資料夾名稱
-  const byDir=new Map();
-  for(const f of books){const p=(f.webkitRelativePath||'').split('/');const d=p.length>1?p.at(-2):'';if(!byDir.has(d))byDir.set(d,[]);byDir.get(d).push(f)}
+  // 手機資料夾：照原本的資料夾結構建立書櫃資料夾；只有圖片的資料夾當成一本書
+  const base=curF,dirF=new Map();
+  const ensure=path=>{
+    if(!path)return base;
+    if(dirF.has(path))return dirF.get(path);
+    const parts=path.split('/'),id=mkFolder(parts.at(-1),ensure(parts.slice(0,-1).join('/'))).id;
+    dirF.set(path,id);return id;
+  };
   const entries=[];
   loadingShow('放上書櫃…');
   try{
     let n=0;const total=books.length+g.size;
-    for(const[d,fs]of byDir){
-      const guesses=new Set(fs.map(f=>guessSeries(f.name,'')));
-      for(const f of fs){
-        const e={key:localKey(f),name:f.name,kind:kindOf(f),series:d&&guesses.size===1?d:guessSeries(f.name,d),src:'local',size:f.size};
-        await idb.put('files',e.key,f);entries.push(e);loadingProg(++n,total);
-      }
+    for(const f of books){
+      const p=(f.webkitRelativePath||'').split('/');
+      const e={key:localKey(f),name:f.name,kind:kindOf(f),src:'local',size:f.size};
+      await idb.put('files',e.key,f);entries.push([e,ensure(p.slice(0,-1).join('/'))]);loadingProg(++n,total);
     }
     for(const[d,fs]of g){
-      const parts=d.split('/'),sum=fs.reduce((a,f)=>a+f.size,0);
-      const e={key:'l:'+d+':'+fs.length+':'+sum,name:parts.at(-1),kind:'imgs',series:parts.length>1?parts.at(-2):guessSeries(parts.at(-1),''),src:'local',size:sum};
-      await idb.put('files',e.key,fs.sort(nsort));entries.push(e);loadingProg(++n,total);
+      const parts=d?d.split('/'):[],sum=fs.reduce((a,f)=>a+f.size,0);
+      const e={key:'l:'+(d||'img')+':'+fs.length+':'+sum,name:parts.at(-1)||'選取的圖片',kind:'imgs',src:'local',size:sum};
+      await idb.put('files',e.key,fs.sort(nsort));entries.push([e,ensure(parts.slice(0,-1).join('/'))]);loadingProg(++n,total);
     }
   }catch(err){toast('放上書櫃失敗：'+(err.message||err)+'（可能是手機空間不足）')}
   finally{loadingHide()}
-  entries.forEach(addToShelf);renderShelf();entries.forEach(queueCover);
-  if(entries.length===1)openEntry(shelf.find(x=>x.key===entries[0].key));
+  for(const[e,fid]of entries)addToShelf(e,fid);
+  saveFolders();renderShelf();entries.forEach(([e])=>queueCover(shelf.find(x=>x.key===e.key)));
+  if(entries.length===1&&!dirF.size)openEntry(shelf.find(x=>x.key===entries[0][0].key));
   else if(entries.length)toast(`已放上書櫃 ${entries.length} 本`);
 }
 $('fileIn').onchange=e=>{onLocal(e.target.files);e.target.value=''};
@@ -650,11 +971,12 @@ $('dirIn').onchange=e=>{onLocal(e.target.files);e.target.value=''};
 
 /* ---------- Google 登入 ---------- */
 const API='https://www.googleapis.com/drive/v3/';
-const SCOPE='https://www.googleapis.com/auth/drive.readonly';
+const APPD='https://www.googleapis.com/auth/drive.appdata';
+const SCOPE='https://www.googleapis.com/auth/drive.readonly '+APPD;
 let token=null,tokExp=0,tc=null;
 const cid=()=>CLIENT_ID||LS.get('cid','');
 const authed=()=>!!token&&Date.now()<tokExp;
-try{const s=JSON.parse(sessionStorage.getItem('mr:tok')||'null');if(s&&s.exp>Date.now()+60000){token=s.t;tokExp=s.exp}}catch{}
+try{const s=JSON.parse(sessionStorage.getItem('mr:tok')||'null');if(s&&s.v===2&&s.exp>Date.now()+60000){token=s.t;tokExp=s.exp;syncOK=!!s.sync}}catch{}
 const hosted=/^https:$/.test(location.protocol)||location.hostname==='localhost';
 $('origin').textContent=hosted?location.origin:'https://你的帳號.github.io（請先上傳到 GitHub Pages，再用那個網址打開這頁）';
 if(!hosted)$('needCid').textContent='現在是直接開啟檔案的預覽，Google 不允許這樣登入。請把 index.html 上傳到 GitHub Pages，再用 https://你的帳號.github.io/… 的網址打開。';$('cid').value=cid();
@@ -665,23 +987,24 @@ function initGis(){
     tc=google.accounts.oauth2.initTokenClient({client_id:cid(),scope:SCOPE,callback:r=>{
       if(r.error){toast('登入失敗：'+r.error);return}
       token=r.access_token;tokExp=Date.now()+(r.expires_in-60)*1000;
-      try{sessionStorage.setItem('mr:tok',JSON.stringify({t:token,exp:tokExp}))}catch{}
-      LS.set('signed',1);renderAuth();
+      syncOK=(r.scope||'').split(' ').includes(APPD);
+      try{sessionStorage.setItem('mr:tok',JSON.stringify({v:2,t:token,exp:tokExp,sync:syncOK}))}catch{}
+      LS.set('signed',1);renderAuth();renderSync();
       const f=afterLogin;afterLogin=null;
       if(f)f();else if(!$('drivePanel').hidden&&!stack.length)openRoot('root');
-      autoScan();queueMissingCovers();
+      (syncOK?syncNow():Promise.resolve()).finally(()=>{autoScan();queueMissingCovers()});
     },error_callback:e=>{if(e?.type==='popup_failed_to_open')toast('登入視窗被擋住了，請允許彈出視窗')}});
   }).catch(()=>toast('無法載入 Google 登入'));
 }
 initGis();
-function login(then){
+function login(then,consent){
   afterLogin=typeof then==='function'?then:null;
   if(!cid()){openSet();toast('請先填入 Google 用戶端 ID');return}
   if(!hosted){toast('預覽模式無法登入 Google，請用 GitHub Pages 的網址打開');return}
   if(!tc){toast('Google 登入程式還在載入，請稍候再按一次');return}
-  tc.requestAccessToken({prompt:''});
+  tc.requestAccessToken({prompt:consent===true?'consent':''});
 }
-function needLogin(){token=null;try{sessionStorage.removeItem('mr:tok')}catch{};renderAuth();toast('Google 登入已過期','重新登入',()=>login())}
+function needLogin(){token=null;try{sessionStorage.removeItem('mr:tok')}catch{};renderAuth();renderSync();toast('Google 登入已過期','重新登入',()=>login())}
 function renderAuth(){
   const on=authed();
   $('driveLogin').hidden=on;$('browser').hidden=!on;$('logoutBtn').hidden=!on;
@@ -689,12 +1012,12 @@ function renderAuth(){
   $('loginBtn').textContent=LS.get('signed',0)?'重新連接 Google 雲端硬碟':'連接 Google 雲端硬碟';
 }
 $('loginBtn').onclick=()=>login();
-$('logoutBtn').onclick=()=>{try{google.accounts.oauth2.revoke(token,()=>{})}catch{};token=null;LS.del('signed');try{sessionStorage.removeItem('mr:tok')}catch{};renderAuth();toast('已登出')};
+$('logoutBtn').onclick=()=>{try{google.accounts.oauth2.revoke(token,()=>{})}catch{};token=null;syncOK=false;LS.del('signed');try{sessionStorage.removeItem('mr:tok')}catch{};renderAuth();renderSync();toast('已登出')};
 $('saveCid').onclick=()=>{const v=$('cid').value.trim();if(!/\.apps\.googleusercontent\.com$/.test(v)){toast('用戶端 ID 應該以 .apps.googleusercontent.com 結尾');return}LS.set('cid',v);tc=null;initGis();renderAuth();toast('已儲存，可以連接雲端硬碟了')};
 
-async function authFetch(u){
+async function authFetch(u,o={}){
   if(!authed()){needLogin();throw new Error('需要重新登入 Google')}
-  const r=await fetch(u,{headers:{Authorization:'Bearer '+token}});
+  const r=await fetch(u,{...o,headers:{...(o.headers||{}),Authorization:'Bearer '+token}});
   if(r.status===401){needLogin();throw new Error('需要重新登入 Google')}
   if(!r.ok){let m='';try{m=(await r.json()).error.message}catch{}throw new Error('Google 雲端硬碟錯誤 '+r.status+(m?'：'+m:''))}
   return r;
@@ -716,64 +1039,197 @@ async function listAll(q,extra={}){
 }
 const inDir=(id,drive)=>listAll(`'${id}' in parents and trashed=false`,drive?{corpora:'drive',driveId:drive}:{});
 
-/* ---------- 雲端書櫃掃描 ---------- */
+/* ---------- 雲端同步：資料夾、書櫃、閱讀進度、封面存到雲端硬碟的隱藏應用程式資料區 ---------- */
+const UP='https://www.googleapis.com/upload/drive/v3/files';
+let syncBusy=false,syncAgain=false,rIdx=new Map();
+function syncSoon(ms=4000){if(!syncOK)return;clearTimeout(syncT);syncT=setTimeout(syncNow,ms)}
+addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&syncT){clearTimeout(syncT);syncT=0;syncNow()}});
+const cname=k=>'cover-'+btoa(unescape(encodeURIComponent(k))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')+'.jpg';
+const syncable=k=>/^[df]:/.test(k);
+function coverUp(key){
+  if(!syncable(key))return;
+  const t=now(),lc=LS.get('lcov',{}),rc=LS.get('rcov',{});lc[key]=t;rc[key]=t;LS.set('lcov',lc);LS.set('rcov',rc);
+  const p=LS.get('cpend',[]);if(!p.includes(key)){p.push(key);LS.set('cpend',p)}
+  syncSoon();
+}
+function coverGone(key){
+  if(!syncable(key))return;
+  const t=now(),lc=LS.get('lcov',{}),rc=LS.get('rcov',{});lc[key]=t;rc[key]=-t;LS.set('lcov',lc);LS.set('rcov',rc);
+  LS.set('cpend',LS.get('cpend',[]).filter(k=>k!==key));
+  const id=rIdx.get(cname(key));if(id&&syncOK&&authed()){rIdx.delete(cname(key));authFetch(API+'files/'+id,{method:'DELETE'}).catch(()=>{})}
+  syncSoon();
+}
+// 封面若已經在雲端（別的裝置抓過），直接拿來用
+async function cloudCover(key){
+  if(!syncOK||!syncable(key))return false;
+  const id=rIdx.get(cname(key));if(!id)return false;
+  try{const b=await (await authFetch(API+'files/'+id+'?alt=media')).blob();const lc=LS.get('lcov',{});lc[key]=Math.abs(LS.get('rcov',{})[key]||now());LS.set('lcov',lc);return await makeCover(key,b,{force:true,raw:true,fromCloud:true})}catch{return false}
+}
+async function listApp(){
+  const out=new Map();let pt='';
+  do{const d=await api('files',{spaces:'appDataFolder',fields:'nextPageToken,files(id,name)',pageSize:1000,...(pt?{pageToken:pt}:{})});for(const f of d.files)out.set(f.name,f.id);pt=d.nextPageToken}while(pt);
+  return out;
+}
+async function appPut(name,blob){
+  const id=rIdx.get(name);
+  if(id){await authFetch(UP+'/'+id+'?uploadType=media',{method:'PATCH',headers:{'Content-Type':blob.type||'application/octet-stream'},body:blob});return}
+  const fd=new FormData();
+  fd.append('metadata',new Blob([JSON.stringify({name,parents:['appDataFolder']})],{type:'application/json'}));
+  fd.append('file',blob);
+  const r=await authFetch(UP+'?uploadType=multipart&fields=id',{method:'POST',body:fd});
+  rIdx.set(name,(await r.json()).id);
+}
+function snapshot(){
+  const prog={};
+  try{for(const k of Object.keys(localStorage))if(k.startsWith('mr:p:d:'))prog[k.slice(5)]=JSON.parse(localStorage.getItem(k))}catch{}
+  return{v:2,t:now(),folders,books:shelf.filter(e=>e.src==='drive'),libs:LS.get('libs',[]),hide:hidden(),del:LS.get('del',{f:{},b:{}}),prog,covers:LS.get('rcov',{})};
+}
+function mergeIn(r){
+  const del=LS.get('del',{f:{},b:{}});
+  for(const t of['f','b'])for(const[k,v]of Object.entries(r.del?.[t]||{}))if(!(del[t][k]>=v))del[t][k]=v;
+  LS.set('del',del);
+  const fm=new Map(folders.map(f=>[f.id,f]));
+  for(const f of r.folders||[]){const m=fm.get(f.id);if(!m||(f.mt||0)>(m.mt||0))fm.set(f.id,f)}
+  folders=[...fm.values()].filter(f=>!(del.f[f.id]>=(f.mt||0)));
+  const bm=new Map(shelf.map(e=>[e.key,e]));
+  for(const e of r.books||[]){const m=bm.get(e.key);if(!m||(e.mt||0)>(m.mt||0))bm.set(e.key,e)}
+  shelf=[...bm.values()].filter(e=>e.src!=='drive'||!(del.b[e.key]>=(e.mt||0)));
+  // 兩台裝置各自掃描產生的同一個雲端資料夾 → 合併
+  const byD=new Map();
+  for(const f of [...folders].sort((a,b)=>(a.added||0)-(b.added||0))){
+    if(!f.dsrc)continue;const k=byD.get(f.dsrc);
+    if(!k){byD.set(f.dsrc,f);continue}
+    for(const x of folders)if(x.parent===f.id)x.parent=k.id;
+    for(const e of shelf)if(e.folder===f.id)e.folder=k.id;
+    for(const l of LS.get('libs',[]))if(l.folder===f.id)l.folder=k.id;
+    folders=folders.filter(x=>x!==f);
+  }
+  const lm=new Map(LS.get('libs',[]).map(l=>[l.id,l]));
+  for(const l of r.libs||[]){const m=lm.get(l.id);if(!m||(l.mt||0)>(m.mt||0))lm.set(l.id,l)}
+  LS.set('libs',[...lm.values()].filter(l=>!l.folder||folders.some(f=>f.id===l.folder)));
+  LS.set('hide',{...(r.hide||{}),...hidden()});
+  for(const[k,p]of Object.entries(r.prog||{})){const c=progOf(k);if(!c||(p.t||0)>(c.t||0))LS.set('p:'+k,p)}
+  const rc=LS.get('rcov',{});
+  for(const[k,t]of Object.entries(r.covers||{}))if(Math.abs(t)>Math.abs(rc[k]||0))rc[k]=t;
+  LS.set('rcov',rc);
+  repair();LS.set('folders',folders);LS.set('shelf',shelf);
+  if(!fById(curF))curF=null;
+}
+async function syncNow(manual){
+  syncT=0;
+  if(!syncOK||!authed()){if(manual)toast('請先連接 Google 雲端硬碟');return}
+  if(syncBusy){syncAgain=true;return}
+  syncBusy=true;renderSync('同步中…');
+  try{
+    rIdx=await listApp();
+    const id=rIdx.get('library.json');
+    if(id)mergeIn(await (await authFetch(API+'files/'+id+'?alt=media')).json());
+    // 上傳還沒上傳的封面
+    for(const k of LS.get('cpend',[])){
+      const b=await idb.get('covers',k).catch(()=>null);
+      if(b)await appPut(cname(k),b);
+      LS.set('cpend',LS.get('cpend',[]).filter(x=>x!==k));
+    }
+    await appPut('library.json',new Blob([JSON.stringify(snapshot())],{type:'application/json'}));
+    LS.set('syncAt',now());
+    // 別的裝置換過的封面（例如資料夾封面）
+    const rc=LS.get('rcov',{}),lc=LS.get('lcov',{});
+    for(const[k,t]of Object.entries(rc)){
+      if(Math.abs(t)<=(lc[k]||0))continue;
+      if(t<0){dropCover(k);lc[k]=-t;LS.set('lcov',lc);continue}
+      if(k.startsWith('f:')||coverKeys.has(k)||shelf.some(e=>e.key===k))await cloudCover(k);
+    }
+    renderShelf();renderLibs();
+    if(manual)toast('已同步');
+  }catch(e){if(manual)toast('同步失敗：'+e.message)}
+  finally{syncBusy=false;renderSync();if(syncAgain){syncAgain=false;syncSoon(1500)}}
+}
+function renderSync(msg){
+  const t=$('syncTxt');if(!t)return;
+  const at=LS.get('syncAt',0);
+  t.textContent=msg||(!authed()?'連接 Google 雲端硬碟後，書櫃的資料夾、閱讀進度和封面會自動同步到你的雲端硬碟（存在隱藏的應用程式資料區，不會出現在你的檔案列表）。手機加入的檔案本身不會上傳。'
+    :!syncOK?'這次登入沒有允許同步權限。請按下面的按鈕重新連接，並勾選「查看、建立及刪除…應用程式資料」那一項。'
+    :'已開啟自動同步。'+(at?'上次同步：'+new Date(at).toLocaleString():''));
+  $('syncBtn').textContent=!authed()?'連接 Google 雲端硬碟':!syncOK?'重新連接並允許同步':'立即同步';
+}
+$('syncBtn').onclick=()=>{if(!authed()||!syncOK)login(()=>syncNow(true),!syncOK&&authed());else syncNow(true)};
+
+
+/* ---------- 雲端資料夾匯入與同步 ---------- */
 async function scanLib(lib,onp){
-  const found=[],q=[{id:lib.id,name:lib.name,depth:0,parentName:''}];let n=0;
+  const found=[],tree=new Map([[lib.id,{name:lib.name,parent:null}]]),q=[{id:lib.id,name:lib.name,depth:0,parentId:null}];let n=0;
   while(q.length&&n<3000){
     const f=q.shift();n++;onp?.(n,found.length);
     const files=await inDir(f.id,lib.drive);
     const imgs=files.filter(x=>kindOf(x)==='img').sort(nsort);
     const subs=files.filter(x=>kindOf(x)==='folder');
-    const books=files.filter(x=>BOOK.includes(kindOf(x)));
-    const guesses=new Set(books.map(x=>guessSeries(x.name,'')));
-    for(const x of books){
-      const series=f.depth>0&&guesses.size===1?f.name:guessSeries(x.name,f.depth>0?f.name:lib.name);
-      found.push({key:'d:'+x.id,name:x.name,kind:kindOf(x),series,src:'drive',id:x.id,size:+x.size||0,parent:f.id,drive:lib.drive||null,lib:lib.id});
-    }
-    if(imgs.length&&(imgs.length>=3||!subs.length)){
-      found.push({key:'d:'+f.id,name:f.name,kind:'folder',series:f.depth>0?f.parentName:lib.name,src:'drive',id:f.id,size:imgs.reduce((a,x)=>a+(+x.size||0),0),drive:lib.drive||null,lib:lib.id,coverId:imgs[0].id});
-    }
-    if(f.depth<8)for(const s of subs)q.push({id:s.id,name:s.name,depth:f.depth+1,parentName:f.name});
+    for(const x of files.filter(x=>BOOK.includes(kindOf(x))))
+      found.push({key:'d:'+x.id,name:x.name,kind:kindOf(x),src:'drive',id:x.id,size:+x.size||0,parent:f.id,drive:lib.drive||null,lib:lib.id});
+    if(imgs.length&&(imgs.length>=3||!subs.length)&&f.depth>0)
+      found.push({key:'d:'+f.id,name:f.name,kind:'folder',src:'drive',id:f.id,size:imgs.reduce((a,x)=>a+(+x.size||0),0),parent:f.parentId,drive:lib.drive||null,lib:lib.id,coverId:imgs[0].id});
+    else if(imgs.length&&f.depth===0&&!subs.length)
+      found.push({key:'d:'+f.id,name:f.name,kind:'folder',src:'drive',id:f.id,size:imgs.reduce((a,x)=>a+(+x.size||0),0),parent:f.id,drive:lib.drive||null,lib:lib.id,coverId:imgs[0].id});
+    if(f.depth<8)for(const s of subs){tree.set(s.id,{name:s.name,parent:f.id});q.push({id:s.id,name:s.name,depth:f.depth+1,parentId:f.id})}
   }
-  return found;
+  return{found,tree};
+}
+// 雲端資料夾 → 書櫃資料夾（需要時才建立）；false 表示使用者刪掉了這個資料夾
+function folderFor(lib,did,tree,h){
+  if(!did||did===lib.id){const f=folders.find(x=>x.dsrc===lib.id);return f?f.id:(lib.folder||null)}
+  if(h['f:'+did])return false;
+  const f=folders.find(x=>x.dsrc===did);if(f)return f.id;
+  const t=tree.get(did);if(!t)return lib.folder||null;
+  const p=folderFor(lib,t.parent,tree,h);if(p===false)return false;
+  const nf=mkFolder(t.name,p,did);nf.lib=lib.id;return nf.id;
 }
 let scanning=false;
-async function scanAll(quiet){
-  const libs=LS.get('libs',[]);if(!libs.length||scanning)return;
-  if(!authed()){if(!quiet)toast('請先連接 Google 雲端硬碟','連接',()=>login(()=>scanAll()));return}
+async function scanAll(quiet,only){
+  const libs=LS.get('libs',[]).filter(l=>only?l.id===only:l.sync!==false);if(!libs.length||scanning)return;
+  if(!authed()){if(!quiet)toast('請先連接 Google 雲端硬碟','連接',()=>login(()=>scanAll(false,only)));return}
   scanning=true;
-  if(!quiet)loadingShow('掃描雲端書櫃…');
+  if(!quiet)loadingShow('讀取雲端資料夾…');
   let added=0,removed=0;
   try{
     for(const lib of libs){
-      const found=await scanLib(lib,(n,c)=>{if(!quiet){$('loadTxt').textContent=`掃描「${lib.name}」：${n} 個資料夾，找到 ${c} 本`;loadingProg(n%20,20)}});
+      const{found,tree}=await scanLib(lib,(n,c)=>{if(!quiet){$('loadTxt').textContent=`讀取「${lib.name}」：${n} 個資料夾，找到 ${c} 本`;loadingProg(n%20,20)}});
       const keys=new Set(found.map(e=>e.key));
-      const before=shelf.length;
-      shelf=shelf.filter(e=>e.lib!==lib.id||keys.has(e.key));removed+=before-shelf.length;
+      const gone=shelf.filter(e=>e.lib===lib.id&&e.src==='drive'&&!keys.has(e.key));
+      shelf=shelf.filter(e=>!gone.includes(e));removed+=gone.length;
       const h=hidden();
-      for(const e of found){if(h[e.key])continue;if(!inShelf(e.key))added++;addToShelf(e)}
+      for(const e of found){
+        if(h[e.key])continue;
+        if(inShelf(e.key)){addToShelf(e);continue}
+        const fid=folderFor(lib,e.parent,tree,h);if(fid===false)continue;
+        addToShelf(e,fid);added++;
+      }
     }
-    LS.set('scanT',Date.now());
-  }catch(e){if(!quiet)toast('掃描失敗：'+e.message)}
+    if(!only)LS.set('scanT',now());
+  }catch(e){if(!quiet)toast('讀取失敗：'+e.message)}
   finally{scanning=false;loadingHide()}
-  saveShelf();renderShelf();renderLibs();queueMissingCovers();
-  if(!quiet||added||removed)toast(`雲端書櫃已更新：新增 ${added} 本`+(removed?`，移除 ${removed} 本`:''));
+  saveFolders();saveShelf();renderShelf();renderLibs();queueMissingCovers();
+  if(!quiet||added||removed)toast(`雲端資料夾已更新：新增 ${added} 本`+(removed?`，雲端已刪除的 ${removed} 本也移除了`:''));
 }
-function autoScan(){if(Date.now()-LS.get('scanT',0)>10*60000)scanAll(true)}
+function autoScan(){if(now()-LS.get('scanT',0)>10*60000)scanAll(true)}
 $('rescan').onclick=()=>scanAll(false);
 $('setLib').onclick=()=>{
   const top=stack.at(-1);if(!top||top.id==='shared'||top.id==='drives'){toast('請先進入一個資料夾');return}
-  const libs=LS.get('libs',[]);
-  if(!libs.some(l=>l.id===top.id))libs.push({id:top.id,name:top.name,drive:top.drive||null});
+  const libs=LS.get('libs',[]);let lib=libs.find(l=>l.id===top.id);
+  closeDrive();
+  if(lib){toast('這個資料夾已經匯入過了，正在更新');scanAll(false,lib.id);return}
+  const f=mkFolder(top.id==='root'?'我的雲端硬碟':top.name,curF,top.id);f.lib=top.id;
   const h=hidden();for(const k in h)if(h[k]===top.id)delete h[k];LS.set('hide',h);
-  LS.set('libs',libs);closeDrive();scanAll(false);
+  lib={id:top.id,name:f.name,drive:top.drive||null,folder:f.id,sync:$('impSync').checked,mt:now()};
+  libs.push(lib);saveLibs(libs);saveFolders();
+  enterFolder(f.id);scanAll(false,lib.id);
 };
 function renderLibs(){
   const box=$('libList');box.textContent='';const libs=LS.get('libs',[]);
-  if(!libs.length){box.textContent='還沒有設定。到「雲端硬碟」進入放漫畫的資料夾，按「設為書櫃」。';return}
+  if(!libs.length){box.textContent='還沒有。到「雲端硬碟」進入放漫畫的資料夾，按「匯入」。';return}
   for(const l of libs){
-    const d=document.createElement('div');const s=document.createElement('span');s.textContent=l.name+'（'+shelf.filter(e=>e.lib===l.id).length+' 本）';
-    d.append(s);box.append(d);
+    const d=document.createElement('div');const s=document.createElement('span');
+    s.textContent=(fById(l.folder)?.name||l.name)+'（'+shelf.filter(e=>e.lib===l.id).length+' 本）';
+    const t=document.createElement('span');t.className='note';t.textContent=l.sync!==false?'自動同步':'不自動同步';
+    d.append(s,t);box.append(d);
   }
 }
 
@@ -788,7 +1244,7 @@ $('tabs').onclick=e=>{const r=e.target.closest('button')?.dataset.r;if(r)openRoo
 function renderCrumbs(){
   const c=$('crumbs');c.textContent='';
   stack.forEach((s,i)=>{if(i){const sp=document.createElement('span');sp.textContent='›';c.append(sp)}const b=document.createElement('button');b.textContent=s.name;b.onclick=()=>{stack=stack.slice(0,i+1);loadDir()};c.append(b)});
-  const top=stack.at(-1);$('curName').textContent=top.name;$('setLib').hidden=['shared','drives'].includes(top.id);
+  const top=stack.at(-1);$('curName').textContent=top.name;$('impBox').hidden=['shared','drives'].includes(top.id);
 }
 async function loadDir(){
   const top=stack.at(-1);renderCrumbs();
@@ -805,10 +1261,9 @@ async function loadDir(){
 function renderDrive(){
   if(!stack.length)return;
   const top=stack.at(-1),g=$('grid');g.textContent='';
-  const folderName=['root','shared','drives'].includes(top.id)?'':top.name;
   const items=cur.filter(f=>kindOf(f)==='folder'||BOOK.includes(kindOf(f))).sort((a,b)=>((kindOf(b)==='folder')-(kindOf(a)==='folder'))||nsort(a,b));
   const imgs=cur.filter(f=>kindOf(f)==='img').length;
-  const books=items.filter(f=>kindOf(f)!=='folder').map(f=>({key:'d:'+f.id,name:f.name,kind:kindOf(f),series:guessSeries(f.name,folderName),src:'drive',id:f.id,size:+f.size||0,parent:['root','shared','drives'].includes(top.id)?null:top.id,drive:top.drive||null}));
+  const books=items.filter(f=>kindOf(f)!=='folder').map(f=>({key:'d:'+f.id,name:f.name,kind:kindOf(f),src:'drive',id:f.id,size:+f.size||0,parent:['root','shared','drives'].includes(top.id)?null:top.id,drive:top.drive||null}));
   for(const f of items){
     const k=kindOf(f),b=document.createElement('button');b.className='item k-'+k;
     const ic=document.createElement('span');ic.className='ic';ic.textContent=k==='folder'?'資料夾':KLABEL[k];
@@ -818,7 +1273,7 @@ function renderDrive(){
     else{const e=books.find(x=>x.id===f.id);sub.textContent=inShelf(e.key)?progText(e.key):fmtSize(e.size);b.onclick=()=>openSource(srcOf(e),books.map(srcOf),books.indexOf(e))}
     b.append(ic,nm,sub);g.append(b);
   }
-  $('status').textContent=items.length?(imgs?`這個資料夾另有 ${imgs} 張圖片，設為書櫃時會當成一本書。`:''):(imgs?`這個資料夾有 ${imgs} 張圖片，設為書櫃後會當成一本書。`:'這裡沒有漫畫檔案');
+  $('status').textContent=items.length?(imgs?`這個資料夾另有 ${imgs} 張圖片，匯入時會當成一本書。`:''):(imgs?`這個資料夾有 ${imgs} 張圖片，匯入後會當成一本書。`:'這裡沒有漫畫檔案');
 }
 
 /* ---------- 開書 ---------- */
@@ -831,7 +1286,7 @@ function srcOf(e){
 }
 function openEntry(e){
   if(e.src==='drive'&&!authed()){toast('這本在雲端硬碟，請先連接','連接',()=>login(()=>openEntry(e)));return}
-  const bs=seriesBooks(e.series),srcs=bs.map(srcOf);
+  const bs=folderBooks(e.folder),srcs=bs.map(srcOf);
   openSource(srcOf(e),srcs,bs.findIndex(x=>x.key===e.key));
 }
 async function readDriveFolder(s,sibs,si){
@@ -949,31 +1404,33 @@ async function epubOpen(blob){
 }
 
 /* ---------- 設定 ---------- */
-function openSet(){$('setPanel').hidden=false;document.body.classList.add('sheeted');renderLibs();
+function openSet(){$('setPanel').hidden=false;document.body.classList.add('sheeted');renderLibs();renderSync();
   navigator.storage?.estimate?.().then(e=>{$('usage').textContent=`書櫃共 ${shelf.length} 本，手機加入的書佔用約 ${fmtSize(e.usage||0)}`+(e.quota?`（可用上限約 ${fmtSize(e.quota)}）`:'')}).catch(()=>{$('usage').textContent=`書櫃共 ${shelf.length} 本`})}
 $('setBtn').onclick=openSet;
 $('setClose').onclick=()=>{$('setPanel').hidden=true;document.body.classList.remove('sheeted')};
 $('expBtn').onclick=()=>{
-  const data={};try{for(const k of Object.keys(localStorage))if(k.startsWith('mr:p:')||k==='mr:shelf'||k==='mr:libs')data[k]=localStorage.getItem(k)}catch{}
-  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}));
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(snapshot())],{type:'application/json'}));
   a.download='漫畫書櫃紀錄.json';document.body.append(a);a.click();a.remove();
 };
 $('impIn').onchange=async e=>{
   const f=e.target.files[0];e.target.value='';if(!f)return;
-  try{const d=JSON.parse(await f.text());let n=0;
-    for(const[k,v]of Object.entries(d)){
-      if(k==='mr:shelf'){for(const x of JSON.parse(v))if(!inShelf(x.key)&&x.src==='drive'){shelf.push(x);n++}saveShelf()}
-      else if(k==='mr:libs'){const mine=LS.get('libs',[]);for(const l of JSON.parse(v))if(!mine.some(m=>m.id===l.id))mine.push(l);LS.set('libs',mine)}
+  try{const d=JSON.parse(await f.text());
+    if(d.v===2)mergeIn(d);
+    else for(const[k,v]of Object.entries(d)){
+      if(k==='mr:shelf'){for(const x of JSON.parse(v))if(!inShelf(x.key)&&x.src==='drive')shelf.push({...x,folder:null})}
+      else if(k==='mr:libs'){const mine=LS.get('libs',[]);for(const l of JSON.parse(v))if(!mine.some(m=>m.id===l.id))mine.push({folder:null,sync:true,...l});LS.set('libs',mine)}
       else if(k.startsWith('mr:p:')){const cur=progOf(k.slice(5)),nv=JSON.parse(v);if(!cur||(nv.t||0)>(cur.t||0))localStorage.setItem(k,v)}
     }
-    renderShelf();renderLibs();toast('已匯入紀錄'+(n?`，新增 ${n} 本雲端書`:''));
+    saveShelf();saveFolders();renderShelf();renderLibs();toast('已匯入紀錄');
   }catch{toast('檔案格式不正確')}
 };
 $('clrAll').onclick=()=>{
-  toast('確定清空書櫃、閱讀紀錄和手機加入的檔案？','清空',async()=>{
-    try{Object.keys(localStorage).filter(k=>k.startsWith('mr:')&&k!=='mr:cid').forEach(k=>localStorage.removeItem(k))}catch{}
+  toast('確定清空書櫃、資料夾、閱讀紀錄和手機加入的檔案？','清空',async()=>{
+    try{Object.keys(localStorage).filter(k=>k.startsWith('mr:')&&k!=='mr:cid'&&k!=='mr:signed').forEach(k=>localStorage.removeItem(k))}catch{}
     try{await idb.clear('files');await idb.clear('covers')}catch{}
-    shelf=[];coverKeys.clear();renderShelf();renderLibs();toast('已清空');
+    shelf=[];folders=[];curF=null;coverKeys.clear();coverTried.clear();
+    for(const u of coverUrls.values())URL.revokeObjectURL(u);coverUrls.clear();
+    LS.set('folders',[]);renderShelf();renderLibs();toast('已清空這台裝置的資料（雲端同步的資料不受影響）');
   });
 };
 
@@ -1011,7 +1468,7 @@ function closeReader(){
   if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});
   renderShelf();if(!$('drivePanel').hidden)renderDrive();
 }
-addEventListener('popstate',()=>{if(!reader.hidden)closeReader()});
+addEventListener('popstate',e=>{if(!reader.hidden){closeReader();return}if(!$('aDlg').hidden)closeAsk(null);const f=e.state&&'f' in e.state?e.state.f:null;if(f!==curF)enterFolder(f,true)});
 $('rBack').onclick=()=>{if(history.state?.r)history.back();else closeReader()};
 $('fsBtn').onclick=()=>{(document.fullscreenElement?document.exitFullscreen():reader.requestFullscreen()).catch(()=>{})};
 
@@ -1089,11 +1546,11 @@ function save(){
   const old=progOf(R.key)||{};
   const p=R.epub?{cfi:R.cfi||old.cfi||null,pct:R.pct??old.pct??0}:{i:R.i,n:R.pages.length};
   p.done=!!old.done;p.t=Date.now();
-  LS.set('p:'+R.key,p);updMark();
+  LS.set('p:'+R.key,p);updMark();syncSoon(20000);
 }
 function markDone(v,quiet){
   const p=progOf(R.key)||{};if(!!p.done===v)return;
-  p.done=v;p.t=Date.now();LS.set('p:'+R.key,p);updMark();
+  p.done=v;p.t=Date.now();LS.set('p:'+R.key,p);updMark();syncSoon();
   if(!quiet&&v)toast('已標記為讀完');
 }
 function updMark(){const p=progOf(R.key);$('markBtn').textContent=p?.done?'標記為未讀完':'標記為已讀完'}
@@ -1162,7 +1619,7 @@ function key(k){
   else return false;
   return true;
 }
-addEventListener('keydown',e=>{if(reader.hidden||!$('pwDlg').hidden||!$('bookDlg').hidden||e.target.tagName==='SELECT'||e.target.type==='range')return;if(key(e.key))e.preventDefault()});
+addEventListener('keydown',e=>{if(reader.hidden||!$('pwDlg').hidden||!$('aDlg').hidden||e.target.tagName==='SELECT'||e.target.type==='range')return;if(key(e.key))e.preventDefault()});
 
 /* EPUB 文字模式 */
 function buildEpub(){
@@ -1202,8 +1659,9 @@ $('fsUp').onclick=()=>{R.fs=Math.min(200,R.fs+10);LS.set('fs',R.fs);R.rend?.them
 
 
 /* 啟動 */
-renderShelf();renderAuth();
-if(authed())autoScan();
+history.replaceState({f:curF},'');
+renderShelf();renderAuth();renderSync();
+if(authed()){(syncOK?syncNow():Promise.resolve()).finally(autoScan)}
 }
 </script>
 </body>
