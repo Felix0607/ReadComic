@@ -4,8 +4,8 @@ import {queueMissingCovers} from './covers.js';
 import {autoScan,openRoot,stack} from './library.js';
 import {openSet} from './settings.js';
 import {set_syncOK,syncOK} from './store.js';
-import {renderSync,syncNow} from './sync.js';
-import {upPump} from './upload.js';
+import {autoSync,renderSync,syncNow} from './sync.js';
+import {autoUpAll,upPump} from './upload.js';
 import {$,LS,script,toast} from './util.js';
 
 /* ---------- Google 登入 ---------- */
@@ -33,7 +33,7 @@ export function initGis(){
       LS.set('signed',1);renderAuth();renderSync();
       const f=afterLogin;afterLogin=null;
       if(f)f();else if(!$('drivePanel').hidden&&!stack.length)openRoot('root');
-      (syncOK?syncNow():Promise.resolve()).finally(()=>{autoScan();queueMissingCovers();upPump()});
+      (syncOK&&autoSync()?syncNow():Promise.resolve()).finally(()=>{autoScan();queueMissingCovers();upPump();autoUpAll()});
     },error_callback:e=>{if(e?.type==='popup_failed_to_open')toast('登入視窗被擋住了，請允許彈出視窗')}});
   }).catch(()=>toast('無法載入 Google 登入'));
 }

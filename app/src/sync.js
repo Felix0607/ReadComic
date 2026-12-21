@@ -1,3 +1,4 @@
+import {autoUpAll} from './upload.js';
 import {API,api,authFetch,authed,login,upOK} from './auth.js';
 import {coverKeys,dropCover,makeCover} from './covers.js';
 import {idb,progOf} from './db.js';
@@ -9,8 +10,14 @@ import {$,LS,toast} from './util.js';
 /* ---------- 雲端同步：資料夾、書櫃、閱讀進度、封面存到雲端硬碟的隱藏應用程式資料區 ---------- */
 export const UP='https://www.googleapis.com/upload/drive/v3/files';
 export let syncBusy=false,syncAgain=false,rIdx=new Map();
-export function syncSoon(ms=4000){if(!syncOK)return;clearTimeout(syncT);set_syncT(setTimeout(syncNow,ms))}
-addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&syncT){clearTimeout(syncT);set_syncT(0);syncNow()}});
+export const autoSync=()=>LS.get('autoSync',true);
+export function syncSoon(ms=4000){if(!syncOK||!autoSync())return;clearTimeout(syncT);set_syncT(setTimeout(syncNow,ms))}
+let lastPull=Date.now();
+addEventListener('visibilitychange',()=>{
+  if(document.visibilityState==='hidden'&&syncT){clearTimeout(syncT);set_syncT(0);syncNow()}
+  // 回到 app：拿別台裝置的變動（最多一分鐘一次）
+  else if(document.visibilityState==='visible'&&authed()&&syncOK&&autoSync()&&Date.now()-lastPull>60e3){lastPull=Date.now();syncNow()}
+});
 export const cname=k=>'cover-'+btoa(unescape(encodeURIComponent(k))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')+'.jpg';
 export const syncable=k=>/^[df]:/.test(k);
 export function coverUp(key){
@@ -117,8 +124,12 @@ export function renderSync(msg){
   const at=LS.get('syncAt',0);
   t.textContent=msg||(!authed()&&LS.get('signed',0)?'Google 的連線每小時會過期一次（這是 Google 的安全規定）。按下面的按鈕重新連接，不用再輸入帳號密碼。':!authed()?'連接 Google 雲端硬碟後，書櫃的資料夾、閱讀進度和封面會自動同步到你的雲端硬碟（存在隱藏的應用程式資料區，不會出現在你的檔案列表）。手機加入的檔案本身不會上傳。'
     :!syncOK?'這次登入沒有允許同步權限。請按下面的按鈕重新連接，並勾選「查看、建立及刪除…應用程式資料」那一項。'
-    :'已開啟自動同步。'+(at?'上次同步：'+new Date(at).toLocaleString():''));
+    :(autoSync()?'已開啟自動同步。':'自動同步已關閉。')+(at?'上次同步：'+new Date(at).toLocaleString():''));
   $('syncBtn').textContent=!authed()?(LS.get('signed',0)?'重新連接':'連接 Google 雲端硬碟'):!syncOK?'重新連接並允許同步':'立即同步';
+  // 已連接而且自動同步：不需要按鈕
+  $('syncBtn').hidden=authed()&&syncOK&&autoSync();
+  $('autoSync').checked=autoSync();
 }
-$('autoUp').onchange=e=>{LS.set('autoUp',e.target.checked);if(e.target.checked&&(!authed()||!upOK))toast('記得先連接 Google 雲端硬碟，並允許建立檔案的權限')};
+$('autoUp').onchange=e=>{LS.set('autoUp',e.target.checked);if(!e.target.checked)return;if(!authed()||!upOK){toast('記得先連接 Google 雲端硬碟，並允許建立檔案的權限','連接',()=>login(()=>autoUpAll(true),authed()));return}autoUpAll(true)};
+$('autoSync').onchange=e=>{LS.set('autoSync',e.target.checked);renderSync();if(e.target.checked&&authed()&&syncOK)syncNow()};
 $('syncBtn').onclick=()=>{if(!authed()||!syncOK)login(()=>syncNow(true),!syncOK&&authed());else syncNow(true)};

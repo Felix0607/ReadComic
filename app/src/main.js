@@ -8,8 +8,8 @@ import {authed,cid,hosted,login,renderAuth} from './auth.js';
 import {autoScan} from './library.js';
 import {renderShelf} from './shelf.js';
 import {curF,syncOK} from './store.js';
-import {renderSync,syncNow} from './sync.js';
-import {upPill,upPump} from './upload.js';
+import {autoSync,renderSync,syncNow} from './sync.js';
+import {autoUpAll,upPill,upPump} from './upload.js';
 import {LS,toast} from './util.js';
 import {registerSW} from 'virtual:pwa-register';
 
@@ -25,5 +25,5 @@ if(hosted&&'serviceWorker' in navigator){
     onRegisteredSW(url,r){if(!r)return;setInterval(()=>r.update(),30*60e3);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')r.update().catch(()=>{})})}
   });
 }
-if(authed()){(syncOK?syncNow():Promise.resolve()).finally(()=>{autoScan();upPump()})}
+if(authed()){(syncOK&&autoSync()?syncNow():Promise.resolve()).finally(()=>{autoScan();upPump();autoUpAll()})}
 else if(LS.get('signed',0)&&cid()&&hosted)setTimeout(()=>{if(!authed())toast('雲端硬碟連線已過期','重新連接',()=>login())},800);

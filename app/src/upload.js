@@ -139,10 +139,24 @@ export async function uploadBooks(es,how){
       {k:'del',label:'刪掉手機那份（改從雲端讀）',cls:'pri'},
       {k:'keep',label:'兩邊都留（離線也能看）'}]});
     if(!r)return;keep=r.k==='keep';
+    if(LS.get('autoUp',false))LS.set('autoUpKeep',keep);
   }
   for(const e of es)upQ.push({key:e.key,keep});
   upSave();upPill();
   if(upRun)toast(`已排進上傳（共 ${upQ.length} 本），可以繼續看書`);else toast('開始在背景上傳，可以繼續看書');
+  upPump();
+}
+// 開啟「自動上傳」時：還只在手機的書也自動排進上傳（剛失敗 3 次的那本隔 10 分鐘再試）
+const upSkip=new Map();
+export function autoUpAll(ask){
+  if(!LS.get('autoUp',false)||!authed()||!upOK)return;
+  const es=shelf.filter(e=>e.src==='local'&&!upQ.some(x=>x.key===e.key)&&!(Date.now()-(upSkip.get(e.key)||0)<10*60e3));
+  if(!es.length)return;
+  // 開關剛打開時問一次「手機那份要刪還是留」；之後照那次的選擇（沒問過就兩邊都留）
+  if(ask)return uploadBooks(es);
+  const keep=LS.get('autoUpKeep',true);
+  for(const e of es)upQ.push({key:e.key,keep});
+  upSave();upPill();toast(`自動上傳 ${es.length} 本還沒上傳的書`);
   upPump();
 }
 export async function upPump(){
@@ -163,8 +177,11 @@ export async function upPump(){
         upQ.shift();upSave();upDone++;renderShelfSoon();syncSoon(3000);
       }catch(err){
         if(err.net){toast('網路中斷，上傳暫停，連上網路後會繼續');break}
-        upQ.shift();upSave();upFail.push(bare(e.name)+'：'+(err.message||err));
         if(/重新登入/.test(err.message||''))break;
+        // 失敗自動重試：排到最後，等一下再傳；同一本連續失敗 3 次才先跳過（下次打開 app 會再自動試）
+        it.tries=(it.tries||0)+1;upQ.shift();
+        if(it.tries<3){it.info=null;upQ.push(it);upSave();await new Promise(ok=>setTimeout(ok,5000*it.tries));continue}
+        upSave();upFail.push(bare(e.name)+'：'+(err.message||err));upSkip.set(e.key,Date.now());
       }
     }
   }finally{upRun=false;upCur=null;try{await wl?.release()}catch{}}
@@ -176,7 +193,7 @@ export async function upPump(){
   }
 }
 addEventListener('online',()=>upPump());
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')upPump()});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){upPump();autoUpAll()}});
 // 雲端的書下載一份到手機（離線看），或刪掉手機那份
 export async function keepOffline(e){
   if(!authed()){toast('要先連接 Google 雲端硬碟','連接',()=>login(()=>keepOffline(e)));return}
