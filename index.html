@@ -182,7 +182,8 @@ main{max-width:1240px;margin:0 auto;padding:0 16px 64px}
 .ckl{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--mute);min-height:44px}
 .ckl input{width:20px;height:20px;flex:none}
 .libs{display:grid;gap:6px;margin:8px 0}
-.libs div{display:flex;align-items:center;gap:8px;justify-content:space-between;border-bottom:1px solid var(--line);padding:4px 0}
+.libs div span:first-child{margin-right:auto}
+.libs div{display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--line);padding:4px 0}
 </style>
 <div id="drivePanel" class="sheet" hidden>
   <div class="in">
@@ -220,7 +221,7 @@ main{max-width:1240px;margin:0 auto;padding:0 16px 64px}
     <div class="box">
       <h3>從雲端硬碟匯入的資料夾</h3>
       <div id="libList" class="libs"></div>
-      <p class="note">要刪除資料夾、或開關自動同步新檔案，請在書櫃裡該資料夾的「⋯」選單操作。</p>
+      <p class="note">也可以在書櫃裡該資料夾的「⋯」選單刪除，或開關自動同步新檔案。</p>
     </div>
     <div class="box">
       <h3>Google 登入設定（只需做一次）</h3>
@@ -1239,6 +1240,18 @@ $('setLib').onclick=()=>{
   libs.push(lib);saveLibs(libs);saveFolders();
   enterFolder(f.id);scanAll(false,lib.id);
 };
+async function removeLib(id){
+  const l=LS.get('libs',[]).find(x=>x.id===id);if(!l)return;
+  const name=fById(l.folder)?.name||l.name,n=shelf.filter(e=>e.lib===id).length;
+  const c=await ask({title:'刪除「'+name+'」？',note:`從這個雲端資料夾匯入的 ${n} 本書和它的資料夾都會從書櫃移除，也會停止同步。雲端硬碟裡的檔案不會被刪。`,buttons:[{k:'y',label:'刪除',cls:'danger'}]});
+  if(c?.k!=='y')return;
+  saveLibs(LS.get('libs',[]).filter(x=>x.id!==id));
+  const h=hidden();for(const k in h)if(h[k]===id)delete h[k];LS.set('hide',h);
+  const mine=new Set(folders.filter(f=>f.lib===id||f.id===l.folder).map(f=>f.id));
+  await deleteFolders([...mine].filter(fid=>!mine.has(fById(fid)?.parent)));
+  await dropBooks(shelf.filter(e=>e.lib===id));
+  renderShelf();renderLibs();toast('已刪除「'+name+'」');
+}
 function renderLibs(){
   const box=$('libList');box.textContent='';const libs=LS.get('libs',[]);
   if(!libs.length){box.textContent='還沒有。到「雲端硬碟」進入放漫畫的資料夾，按「匯入」。';return}
@@ -1246,7 +1259,9 @@ function renderLibs(){
     const d=document.createElement('div');const s=document.createElement('span');
     s.textContent=(fById(l.folder)?.name||l.name)+'（'+shelf.filter(e=>e.lib===l.id).length+' 本）';
     const t=document.createElement('span');t.className='note';t.textContent=l.sync!==false?'自動同步':'不自動同步';
-    d.append(s,t);box.append(d);
+    const b=document.createElement('button');b.className='link danger';b.textContent='刪除';b.setAttribute('aria-label','刪除「'+(fById(l.folder)?.name||l.name)+'」');
+    b.onclick=()=>removeLib(l.id);
+    d.append(s,t,b);box.append(d);
   }
 }
 
