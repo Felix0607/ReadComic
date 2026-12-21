@@ -509,7 +509,7 @@ function guessGroup(names){
 }
 
 /* ---------- 小工具 ---------- */
-const BUILD='20261221174322';
+const BUILD='20261221174548';
 const iOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 let tT;
 function toast(m,label,fn){
@@ -1755,8 +1755,10 @@ function srcOf(e){
   return{...e,load:async onp=>{
     if(isCached(e.key)){const b=await localCopy(e.key);if(b)return b}
     if(lru()[e.key]){const b=await localCopy(e.key);if(b){lruTouch(e.key,b.size);return b}lruDrop(e.key)}
-    const b=await dl(e.id,onp,e.size);
-    lruAdd(e.key,b);
+    let b=await dl(e.id,onp,e.size);
+    // 先存進手機再打開：之後就算閱讀時當掉也已經存好；改讀手機裡那份，下載的那份就能從記憶體放掉
+    if(cacheCap()&&b.size>8e6)loadingShow('存到手機…',cancelBtn);
+    if(await lruAdd(e.key,b)){const d=await localCopy(e.key);if(d)b=d}
     return b;
   }};
 }
@@ -1766,9 +1768,10 @@ const cacheCap=()=>LS.get('cacheCap',1024)*1024*1024;
 function lruTouch(k,size){const m=lru();m[k]={t:now(),s:size||m[k]?.s||0};LS.set('lru',m)}
 function lruDrop(k){const m=lru();if(!(k in m))return;delete m[k];LS.set('lru',m);if(!isCached(k))idb.del('files',k).catch(()=>{})}
 async function lruAdd(k,b){
-  if(!cacheCap()||isCached(k)||b.size>cacheCap())return;
-  try{await idb.put('files',k,b)}catch{return}
+  if(!cacheCap()||isCached(k)||b.size>cacheCap())return false;
   lruTouch(k,b.size);lruTrim(k);
+  try{await idb.put('files',k,b)}catch(e){lruDrop(k);toast('沒辦法存到手機：'+(e?.name||e?.message||'空間不足'));return false}
+  return true;
 }
 function lruTrim(keepKey){
   const m=lru();let tot=Object.values(m).reduce((a,x)=>a+(x.s||0),0);
@@ -1844,10 +1847,15 @@ $('pwForm').onsubmit=e=>{e.preventDefault();const v=$('pw').value;if(!v)return;$
 $('pwCancel').onclick=()=>{$('pwDlg').hidden=true;pwResolve?.(null)};
 async function pdfOpen(blob,s,quiet){
   await loadLib('pdf');
-  const data=new Uint8Array(await blob.arrayBuffer());
   const cands=[LS.get('pw:'+s.key,null),...LS.get('pws',[])].filter((x,i,a)=>x&&a.indexOf(x)===i);
   let used=null,remember=true,cancelled=false,triedSaved=false;
-  const task=pdfjsLib.getDocument({data});
+  let task;
+  if(blob.size>24e6){
+    // 大檔案不整本讀進記憶體（iPhone 會被關掉），只讀需要的那幾段
+    const tr=new pdfjsLib.PDFDataRangeTransport(blob.size,new Uint8Array(await blob.slice(0,Math.min(blob.size,1<<20)).arrayBuffer()));
+    tr.requestDataRange=(b,e)=>{blob.slice(b,e).arrayBuffer().then(x=>tr.onDataRange(b,new Uint8Array(x)),()=>{})};
+    task=pdfjsLib.getDocument({range:tr,length:blob.size,disableAutoFetch:true,disableStream:true,rangeChunkSize:1<<20});
+  }else task=pdfjsLib.getDocument({data:new Uint8Array(await blob.arrayBuffer())});
   task.onPassword=(update,reason)=>{
     if(cands.length){used=cands.shift();triedSaved=true;update(used);return}
     if(quiet){cancelled=true;task.destroy();return}
@@ -1864,20 +1872,34 @@ async function pdfOpen(blob,s,quiet){
   for(let i=1;i<=doc.numPages;i++)pages.push({name:'p'+i,get:()=>pdfRender(doc,i)});
   return{pages,cleanup:()=>doc.destroy()};
 }
-// 依螢幕實際解析度畫 PDF；超長的條漫頁切成好幾段，不再為了塞進上限而縮小（縮小就會糊）
-async function pdfRender(doc,n){
+// 依螢幕實際解析度畫 PDF；超長的條漫頁切成好幾段，不必為了塞進上限而縮小（縮小就會糊）
+// 手機記憶體有限：一次只畫一頁，離目前位置最近的先畫
+const pdfQ=[];let pdfBusy=false;
+function pdfRender(doc,n){return new Promise((res,rej)=>{pdfQ.push({doc,n,res,rej});pdfRun()})}
+async function pdfRun(){
+  if(pdfBusy)return;pdfBusy=true;
+  while(pdfQ.length){
+    const at=R.i||0;
+    pdfQ.sort((a,b)=>Math.abs(a.n-1-at)-Math.abs(b.n-1-at));
+    const t=pdfQ.shift();
+    try{t.res(await pdfDraw(t.doc,t.n))}catch(e){t.rej(e)}
+  }
+  pdfBusy=false;
+}
+async function pdfDraw(doc,n){
   const p=await doc.getPage(n),v1=p.getViewport({scale:1});
-  const tw=Math.min(2600,Math.max(1200,innerWidth*(devicePixelRatio||1)*1.25));
+  const tw=Math.min(1800,Math.max(1000,innerWidth*(devicePixelRatio||1)));
   let s=tw/v1.width;
-  const MAX=90e6;if(v1.width*v1.height*s*s>MAX)s=Math.sqrt(MAX/(v1.width*v1.height));
+  const MAX=40e6;if(v1.width*v1.height*s*s>MAX)s=Math.sqrt(MAX/(v1.width*v1.height));
   const W=Math.ceil(v1.width*s),H=Math.ceil(v1.height*s);
-  const SH=Math.max(256,Math.floor(8e6/W)),out=[];
+  const SH=Math.max(256,Math.floor(4e6/W)),out=[];
   try{
     for(let y=0;y<H;y+=SH){
       const h=Math.min(SH,H-y),c=document.createElement('canvas');c.width=W;c.height=h;
       const ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,W,h);
       await p.render({canvasContext:ctx,viewport:p.getViewport({scale:s,offsetY:-y})}).promise;
-      out.push(await new Promise(r=>c.toBlob(r,'image/jpeg',.92)));c.width=c.height=0;
+      const b=await new Promise(r=>c.toBlob(r,'image/jpeg',.9));c.width=c.height=0;
+      b.w=W;b.h=h;out.push(b);
     }
   }finally{p.cleanup()}
   return out.length===1?out[0]:out;
@@ -2136,7 +2158,7 @@ function startReader(b,sibs,si){
 }
 function teardown(){
   R.gen++;R.io?.disconnect();R.io=null;R.els=null;
-  for(const u of R.urls.values())revoke(u);R.urls.clear();R.loading.clear();
+  R.heavy=false;for(const u of R.urls.values())revoke(u);R.urls.clear();R.loading.clear();
   try{R.rend?.destroy();R.book?.destroy()}catch{}
   try{R.cleanup?.()}catch{}
   R.cleanup=null;stage.textContent='';
@@ -2169,13 +2191,15 @@ function url(i){
   const g=R.gen;
   const p=R.pages[i].get().then(b=>{
     if(g!==R.gen)return null;
-    const u=Array.isArray(b)?b.map(x=>URL.createObjectURL(x)):URL.createObjectURL(b);R.urls.set(i,u);R.loading.delete(i);evict();return u;
+    if(Array.isArray(b))R.heavy=true;
+    const u=Array.isArray(b)?b.map(x=>{const v=new String(URL.createObjectURL(x));v.w=x.w;v.h=x.h;return v}):URL.createObjectURL(b);R.urls.set(i,u);R.loading.delete(i);evict();return u;
   },e=>{if(g===R.gen)R.loading.delete(i);throw e});
   R.loading.set(i,p);return p;
 }
-function revoke(u){for(const x of[].concat(u))URL.revokeObjectURL(x)}
+function revoke(u){for(const x of[].concat(u))URL.revokeObjectURL(''+x)}
+function stripImg(x){const m=document.createElement('img');m.alt='';m.draggable=false;m.decoding='async';m.loading='lazy';if(x.w){m.width=x.w;m.height=x.h;m.style.height='auto'}m.src=''+x;return m}
 function evict(){
-  for(const[k,u]of R.urls)if(Math.abs(k-R.i)>24){
+  for(const[k,u]of R.urls)if(Math.abs(k-R.i)>(R.heavy?4:24)){
     const d=R.els?.[k];
     if(d){d.style.height=d.offsetHeight+'px';d.querySelectorAll('img').forEach((m,j)=>j?m.remove():m.removeAttribute('src'));d.dataset.ok='';d.classList.remove('ok')}
     revoke(u);R.urls.delete(k);
@@ -2199,7 +2223,7 @@ async function show(i,d=0){
     if(g!==R.gen||R.i!==s)return;
     const st=$('pstack'),tall=Array.isArray(u1)||Array.isArray(u2);
     w.classList.toggle('tall',tall);st.textContent='';
-    if(tall){for(const x of[].concat(u1,u2||[])){const m=document.createElement('img');m.alt='';m.draggable=false;m.src=x;st.append(m)}a.removeAttribute('src');b.hidden=true}
+    if(tall){for(const x of[].concat(u1,u2||[]))st.append(stripImg(x));a.removeAttribute('src');b.hidden=true}
     else{a.src=u1;b.hidden=!u2;if(u2)b.src=u2;else b.removeAttribute('src')}
     stage.scrollTop=0;
     if(d&&RS.anim){w.style.setProperty('--fx',(d>0)===(dir()==='rtl')?-1:1);w.classList.remove('an');void w.offsetWidth;w.classList.add('an')}
@@ -2228,8 +2252,10 @@ async function loadV(i){
   try{
     const u=await url(i);if(g!==R.gen||!u)return;const us=[].concat(u),im=d.querySelector('img');
     let left=us.length;const done=()=>{if(--left<=0){d.classList.add('ok');d.style.height=''}};
-    im.onload=done;im.onerror=done;im.src=us[0];
-    for(const x of us.slice(1)){const m=document.createElement('img');m.alt='';m.draggable=false;m.onload=m.onerror=done;m.src=x;d.append(m)}
+    if(us[0].w){im.width=us[0].w;im.height=us[0].h;im.style.height='auto';im.loading='lazy'}
+    im.onload=done;im.onerror=done;im.src=''+us[0];
+    if(us.length>1){d.classList.add('ok');d.style.height=''}
+    for(const x of us.slice(1))d.append(stripImg(x));
   }
   catch{d.dataset.ok='';d.querySelector('span').textContent=(i+1)+'：載入失敗，點一下重試'}
 }
