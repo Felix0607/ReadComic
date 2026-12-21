@@ -509,7 +509,7 @@ function guessGroup(names){
 }
 
 /* ---------- 小工具 ---------- */
-const BUILD='20261221173512';
+const BUILD='20261221174322';
 const iOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 let tT;
 function toast(m,label,fn){
@@ -1081,15 +1081,26 @@ function pickCover(key){
 // 從剪貼簿（圖片或圖片網址）設定封面
 let clipP=null;
 async function readClip(){
-  try{
-    if(navigator.clipboard?.read){
-      for(const it of await navigator.clipboard.read()){
-        const im=it.types.find(t=>t.startsWith('image/'));if(im)return{blob:await it.getType(im)};
-        if(it.types.includes('text/plain'))return{text:await (await it.getType('text/plain')).text()};
+  // 只在點按當下呼叫一次（iPhone 會跳「貼上」確認泡泡，之後再讀就不算點按了）
+  if(navigator.clipboard?.read){
+    try{
+      const items=await navigator.clipboard.read();
+      for(const it of items){const im=it.types.find(t=>t.startsWith('image/'));if(im)return{blob:await it.getType(im)}}
+      for(const t of['text/uri-list','text/plain','text/html'])for(const it of items)if(it.types.includes(t)){
+        const v=await (await it.getType(t)).text();
+        if(t==='text/html'){const m=v.match(/<img[^>]+src=["']([^"']+)/i)||v.match(/href=["']([^"']+)/i);if(m)return{text:m[1]}}
+        else if(imgUrlOf(v))return{text:v};
       }
-    }
-  }catch{}
-  try{return{text:await navigator.clipboard.readText()}}catch{return null}
+      return{text:''};
+    }catch(e){return{err:e}}
+  }
+  try{return{text:await navigator.clipboard.readText()}}catch(e){return{err:e}}
+}
+// 在輸入框長按「貼上」：系統貼上一定拿得到圖片（不受網頁讀剪貼簿的限制）
+function pasteData(cd){
+  for(const it of cd?.items||[])if(it.kind==='file'&&it.type.startsWith('image/')){const f=it.getAsFile();if(f)return{blob:f}}
+  const h=cd?.getData('text/html');if(h){const m=h.match(/<img[^>]+src=["']([^"']+)/i);if(m)return{text:m[1]}}
+  const t=cd?.getData('text/uri-list')||cd?.getData('text/plain');return t?{text:t}:null;
 }
 function imgUrlOf(t){
   t=(t||'').trim();const m=t.match(/https?:\/\/\S+|data:image\/[^\s]+/);if(!m)return null;
@@ -1105,19 +1116,21 @@ async function urlImage(u){
   return r.blob();
 }
 async function pasteCover(key,name){
-  for(;;){
-    const r=await ask({title:'貼上「'+name+'」的封面',note:'在 Google 圖片長按喜歡的圖，選「拷貝」或「拷貝圖片網址」，回到這裡按「貼上」。也可以把圖片網址貼在下面。',input:'',ph:'https://…（圖片網址）',buttons:[
+  const inp=$('aIn');
+  inp.onpaste=e=>{const d=pasteData(e.clipboardData);if(d?.blob){e.preventDefault();closeAsk({k:'img',blob:d.blob})}else if(d?.text&&imgUrlOf(d.text)){e.preventDefault();closeAsk({k:'url',v:d.text})}};
+  try{for(;;){
+    const r=await ask({title:'貼上「'+name+'」的封面',note:'在 Google 圖片長按喜歡的圖，選「拷貝」，回到這裡按「貼上」。如果不行，就長按下面的輸入框選「貼上」。',input:'',ph:'長按這裡貼上圖片或圖片網址',buttons:[
       {k:'clip',label:'貼上',cls:'pri',now:()=>{clipP=readClip()}},
       {k:'url',label:'使用上面的網址'}]});
     if(!r)return;
-    let blob=null,text=r.v;
+    let blob=r.blob||null,text=r.v;
     if(r.k==='clip'){const c=await clipP;if(c?.blob)blob=c.blob;else text=c?.text||''}
     try{
-      if(!blob){const u=imgUrlOf(text);if(!u){toast(r.k==='clip'?'剪貼簿裡沒有圖片或圖片網址，請先在 Google 圖片長按選「拷貝」':'請貼上圖片網址');continue}loadingShow('讀取圖片…');blob=await urlImage(u)}
+      if(!blob){const u=imgUrlOf(text);if(!u){toast(r.k==='clip'?'讀不到剪貼簿，請長按輸入框選「貼上」':'請貼上圖片或圖片網址');continue}loadingShow('讀取圖片…');blob=await urlImage(u)}
       if(await makeCover(key,blob,{force:true,raw:true})){loadingHide();toast('已更換封面');renderShelf();return}
       throw new Error('這張圖片無法使用');
     }catch(e){loadingHide();toast((e.message||'讀取失敗')+'，換一張試試')}
-  }
+  }}finally{inp.onpaste=null}
 }
 async function folderMenu(f){
   const libs=LS.get('libs',[]),lib=libs.find(l=>l.folder===f.id),n=booksUnder(f.id).length,nl=booksUnder(f.id).filter(e=>e.src==='local').length,custom=coverKeys.has('f:'+f.id);
