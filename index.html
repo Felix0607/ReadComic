@@ -439,6 +439,21 @@ button.si[data-go]::after{content:"";width:8px;height:8px;border:solid var(--mut
 #rTitle{flex:1;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #slider{flex:1;min-width:0;accent-color:var(--acc);min-height:44px}
 #load{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.7);display:grid;place-items:center;color:#fff}
+/* 開書：閱讀畫面從右邊滑進來，載入中只在黑畫面上顯示一條細進度條 */
+body.opening #load{background:none;pointer-events:none;place-items:end center;padding-bottom:calc(38vh + env(safe-area-inset-bottom))}
+body.opening #load>div{pointer-events:auto}
+body.opening #loadTxt{font-size:13px;color:#999}
+body.opening #loadBar{height:3px;background:#2a2a2a;margin-top:10px}
+body.opening #loadBar i{background:#bbb;transition:width .2s}
+body.opening #loadX{margin-top:14px;min-height:34px;font-size:13px}
+#reader.ld #rBot,#reader.ld #pnum,#reader.ld #endNext{display:none}
+#reader.ld #rTop{transform:none;opacity:1;pointer-events:auto}
+#reader.in{animation:rin .3s cubic-bezier(.25,.8,.25,1)}
+@keyframes rin{from{transform:translateX(100%)}to{transform:none}}
+#reader.out{animation:rout .26s cubic-bezier(.5,0,.75,0) forwards}
+@keyframes rout{to{transform:translateX(100%)}}
+#reader.fresh #stage{animation:fin .3s ease-out}
+@keyframes fin{from{opacity:0}to{opacity:1}}
 #load div{width:min(320px,80vw);text-align:center}
 #loadX{margin-top:18px;background:rgba(255,255,255,.12);color:#fff;border-color:rgba(255,255,255,.25)}
 #loadBar{height:4px;background:#333;border-radius:2px;overflow:hidden;margin-top:12px}
@@ -561,7 +576,7 @@ function guessGroup(names){
 }
 
 /* ---------- 小工具 ---------- */
-const BUILD='20261221182440';
+const BUILD='20261221182840';
 const iOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 let tT;
 function toast(m,label,fn){
@@ -576,7 +591,7 @@ function readMove(){toastAway();if(!reader.hidden&&R.ui&&Date.now()-uiShown>700)
 function toastAway(){if(!$('toast').hidden&&Date.now()-tShown>900){$('toast').hidden=true;clearTimeout(tT)}}
 function loadingShow(m,cancel){$('loadTxt').textContent=m;$('loadBar').firstElementChild.style.width='0';$('load').hidden=false;loadCancel=cancel||null;$('loadX').hidden=!cancel}
 function loadingProg(g,t){$('loadBar').firstElementChild.style.width=t?Math.min(100,g/t*100)+'%':'50%'}
-function loadingHide(){$('load').hidden=true;loadCancel=null}
+function loadingHide(){$('load').hidden=true;loadCancel=null;document.body.classList.remove('opening')}
 let loadCancel=null;
 $('loadX').onclick=()=>{const f=loadCancel;loadingHide();f?.()};
 
@@ -1001,7 +1016,7 @@ function enterFolder(id,noHist){
   id=id&&fById(id)?id:null;
   if(selecting){selecting=false;sel.clear()}
   curF=id;LS.set('curF',id);
-  // 不寫入瀏覽紀錄：iPhone 才不會被滑一下就回到上一頁
+  if(!noHist)history.pushState({f:id},'');
   renderShelf();scrollTo({top:0});
 }
 $('q').oninput=renderShelfSoon;
@@ -1838,10 +1853,18 @@ let openTok=0;
 const cancelOpen=()=>{openTok++;loadingHide()};
 const cancelBtn=()=>{cancelOpen();openBack()};
 function openPush(){}
-function openBack(){}
+// 開書失敗或取消：如果閱讀畫面還沒有書，就滑回書櫃
+function openBack(){if(!reader.hidden&&reader.classList.contains('ld')){if(history.state?.r){outAnim=true;history.back()}else closeReader(true)}}
+function readerEnter(name){
+  const was=!reader.hidden;
+  teardown();reader.classList.add('ld');reader.classList.remove('out','fresh');
+  $('rTitle').textContent=bare(name);reader.style.background=bgVal();
+  if(!history.state?.r)history.pushState({r:1},'');
+  if(!was){reader.hidden=false;document.body.classList.add('reading');reader.classList.remove('in');void reader.offsetWidth;reader.classList.add('in')}
+}
 async function readDriveFolder(s,sibs,si){
-  let imgs;const tok=++openTok;openPush();
-  loadingShow('讀取「'+s.name+'」…',cancelBtn);
+  let imgs;const tok=++openTok;readerEnter(s.name);
+  loadingShow('「'+bare(s.name)+'」開啟中…',cancelBtn);document.body.classList.add('opening');
   try{imgs=(await inDir(s.id,s.drive)).filter(f=>kindOf(f)==='img').sort(nsort)}
   catch(e){if(tok===openTok){toast(e.message);openBack()}return}finally{if(tok===openTok)loadingHide()}
   if(tok!==openTok)return;
@@ -1850,8 +1873,8 @@ async function readDriveFolder(s,sibs,si){
 }
 async function openSource(s,sibs=null,si=-1){
   if(s.kind==='folder')return readDriveFolder(s,sibs,si);
-  const tok=++openTok;openPush();
-  loadingShow('開啟「'+s.name+'」…',cancelBtn);
+  const tok=++openTok;readerEnter(s.name);
+  loadingShow('「'+bare(s.name)+'」開啟中…',cancelBtn);document.body.classList.add('opening');
   try{
     let r;
     if(s.kind==='imgs'){
@@ -2184,7 +2207,8 @@ async function directThumb(dir,ims){
     const b=await new Promise(r=>c.toBlob(r,'image/jpeg',.8));c.width=c.height=0;return b;
   }finally{bm.close?.()}
 }
-async function pdfOpen(blob,s,quiet){
+// 用 pdf.js 開啟（有密碼、或有頁面不能直接取圖時才需要）
+async function pdfDoc(blob,s,quiet){
   await loadLib('pdf');
   const cands=[LS.get('pw:'+s.key,null),...LS.get('pws',[])].filter((x,i,a)=>x&&a.indexOf(x)===i);
   let used=null,remember=true,cancelled=false,triedSaved=false;
@@ -2207,14 +2231,21 @@ async function pdfOpen(blob,s,quiet){
   let doc;
   try{doc=await task.promise}catch(e){if(cancelled)return null;throw e}
   if(used&&remember){LS.set('pw:'+s.key,used);const all=LS.get('pws',[]);if(!all.includes(used)){all.unshift(used);LS.set('pws',all.slice(0,20))}}
-  const pages=[];
+  return{doc,used};
+}
+async function pdfOpen(blob,s,quiet){
+  // 先試直接取圖：成功的話完全不用載入 pdf.js，開書快很多
   let dir=null,dwhy='';
   if(typeof DecompressionStream==='undefined')dwhy='這個 iOS 版本不支援直接取圖';
-  else if(used)dwhy='PDF 有密碼';
-  else try{dir=await pdfDirect(blob);if(dir&&dir.n!==doc.numPages){dwhy='頁數對不上（'+dir.n+'/'+doc.numPages+'）';dir=null}}catch(e){dwhy=e?.message||'結構讀取失敗';dir=null}
+  else try{dir=await pdfDirect(blob)}catch(e){dwhy=e?.message||'結構讀取失敗';dir=null}
+  let docP=null,doc=null;
+  const getDoc=()=>docP||(docP=pdfDoc(blob,s,!!dir||quiet).then(r=>{if(!r)throw new Error('PDF 無法開啟');doc=r.doc;return r}));
+  if(!dir){const r=await pdfDoc(blob,s,quiet);if(!r)return null;docP=Promise.resolve(r);doc=r.doc;if(r.used)dwhy='PDF 有密碼'}
+  const n=dir?dir.n:doc.numPages;
   const dget=async i=>{if(!dir)return{why:dwhy};try{return await dir.img(i-1)}catch(e){return{why:'讀取失敗：'+(e?.message||e)}}};
   const sz=ims=>ims.map(x=>x.w+'×'+x.h).join('+');
-  for(let i=1;i<=doc.numPages;i++)pages.push({name:'p'+i,
+  const pages=[];
+  for(let i=1;i<=n;i++)pages.push({name:'p'+i,
     get:async()=>{
       const t0=Date.now();pstat(i,'讀取頁面結構…');
       const r=await dget(i);
@@ -2223,10 +2254,10 @@ async function pdfOpen(blob,s,quiet){
         try{const b=await pdfQueue(i,()=>directPage(dir,r));pstat(i,'');return b}
         catch(e){pstat(i,'JPEG '+sz(r)+' 直接顯示失敗（'+(e?.message||e)+'），改用 PDF 元件畫（較慢）…',t0)}
       }else pstat(i,'無法直接顯示：'+r.why+'。改用 PDF 元件畫（較慢）…',t0);
-      return pdfRender(doc,i);
+      return pdfRender((await getDoc()).doc,i);
     },
-    thumb:async()=>{const r=await dget(i);if(!r.why)try{return await pdfQueue(i,()=>directThumb(dir,r))}catch{}return pdfThumb(doc,i)}});
-  return{pages,cleanup:()=>doc.destroy()};
+    thumb:async()=>{const r=await dget(i);if(!r.why)try{return await pdfQueue(i,()=>directThumb(dir,r))}catch{}return pdfThumb((await getDoc()).doc,i)}});
+  return{pages,cleanup:()=>{docP?.then(r=>r.doc.destroy()).catch(()=>{})}};
 }
 // 依螢幕實際解析度畫 PDF；超長的條漫頁切成好幾段，不必為了塞進上限而縮小（縮小就會糊）
 // 手機記憶體有限：一次只畫一頁，離目前位置最近的先畫
@@ -2598,6 +2629,7 @@ function startReader(b,sibs,si){
   if(!R.epub&&saved&&saved.n===R.pages.length&&saved.i>0&&saved.i<R.pages.length&&!saved.done){R.i=saved.i;toast(`從上次的第 ${saved.i+1} 頁繼續`,'從頭開始',()=>jump(0))}
   $('rTitle').textContent=bare(R.name);
   reader.hidden=false;document.body.classList.add('reading');
+  reader.classList.remove('ld','fresh');void reader.offsetWidth;reader.classList.add('fresh');setTimeout(()=>reader.classList.remove('fresh','in'),400);
   addToShelf(b);applyRS();setUi(true);build();save();updCh();
   if(!coverKeys.has(b.key)){const g=b.coverGet?b.coverGet():R.pages[0]?.get();g?.then(x=>makeCover(b.key,one(x))).catch(()=>{})}
 }
@@ -2610,14 +2642,20 @@ function teardown(){
   try{R.cleanup?.()}catch{}
   R.cleanup=null;stage.textContent='';
 }
-function closeReader(){
+// 按返回鍵用滑出動畫；iPhone 滑動返回時系統已經有動畫，就直接關
+let outAnim=false;
+function closeReader(anim){
   if(loadCancel===cancelBtn)cancelOpen();
-  teardown();reader.hidden=true;document.body.classList.remove('reading');wake(false);
+  teardown();wake(false);
   if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});
-  renderShelf();if(!$('drivePanel').hidden)renderDrive();
+  document.body.classList.remove('reading');renderShelf();if(!$('drivePanel').hidden)renderDrive();
+  if(reader.hidden)return;
+  if(!anim){reader.hidden=true;reader.classList.remove('in','fresh','out','ld');return}
+  reader.classList.remove('in','fresh');reader.classList.add('out');
+  setTimeout(()=>{if(reader.classList.contains('out')){reader.hidden=true;reader.classList.remove('out','ld')}},260);
 }
-addEventListener('popstate',e=>{if(!$('load').hidden&&loadCancel===cancelBtn)cancelOpen();if(!reader.hidden){closeReader();return}if(!$('aDlg').hidden)closeAsk(null);const f=e.state&&'f' in e.state?e.state.f:null;if(f!==curF)enterFolder(f,true)});
-$('rBack').onclick=()=>closeReader();
+addEventListener('popstate',e=>{if(!$('load').hidden&&loadCancel===cancelBtn)cancelOpen();if(!reader.hidden){const a=outAnim;outAnim=false;closeReader(a);return}if(!$('aDlg').hidden)closeAsk(null);const f=e.state&&'f' in e.state?e.state.f:null;if(f!==curF)enterFolder(f,true)});
+$('rBack').onclick=()=>{if(history.state?.r){outAnim=true;history.back()}else closeReader(true)};
 $('fsBtn').onclick=()=>{(document.fullscreenElement?document.exitFullscreen():reader.requestFullscreen()).catch(()=>{})};
 
 function setUi(v){if(v)uiShown=Date.now();R.ui=v;reader.classList.toggle('noui',!v);
