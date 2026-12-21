@@ -386,6 +386,7 @@ button.si[data-go]::after{content:"";width:8px;height:8px;border:solid var(--mut
 .opts{display:flex;gap:6px;flex-wrap:wrap;width:100%}
 #load{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.7);display:grid;place-items:center;color:#fff}
 #load div{width:min(320px,80vw);text-align:center}
+#loadX{margin-top:18px;background:rgba(255,255,255,.12);color:#fff;border-color:rgba(255,255,255,.25)}
 #loadBar{height:4px;background:#333;border-radius:2px;overflow:hidden;margin-top:12px}
 #loadBar i{display:block;height:100%;width:0;background:var(--acc)}
 #driveBtn{position:relative}
@@ -435,7 +436,7 @@ button.si[data-go]::after{content:"";width:8px;height:8px;border:solid var(--mut
   </div>
 </div>
 
-<div id="load" hidden><div><div id="loadTxt">開啟中…</div><div id="loadBar"><i></i></div></div></div>
+<div id="load" hidden><div><div id="loadTxt">開啟中…</div><div id="loadBar"><i></i></div><button id="loadX" class="btn" hidden>取消</button></div></div>
 <div id="toast" hidden role="status"></div>
 
 <div id="pwDlg" class="dlg" hidden>
@@ -497,7 +498,7 @@ function guessGroup(names){
 }
 
 /* ---------- 小工具 ---------- */
-const BUILD='20261221162738';
+const BUILD='20261221164344';
 const iOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 let tT;
 function toast(m,label,fn){
@@ -510,9 +511,11 @@ function toast(m,label,fn){
 let tShown=0,uiShown=0;
 function readMove(){toastAway();if(!reader.hidden&&R.ui&&Date.now()-uiShown>700)setUi(false)}
 function toastAway(){if(!$('toast').hidden&&Date.now()-tShown>900){$('toast').hidden=true;clearTimeout(tT)}}
-function loadingShow(m){$('loadTxt').textContent=m;$('loadBar').firstElementChild.style.width='0';$('load').hidden=false}
+function loadingShow(m,cancel){$('loadTxt').textContent=m;$('loadBar').firstElementChild.style.width='0';$('load').hidden=false;loadCancel=cancel||null;$('loadX').hidden=!cancel}
 function loadingProg(g,t){$('loadBar').firstElementChild.style.width=t?Math.min(100,g/t*100)+'%':'50%'}
-function loadingHide(){$('load').hidden=true}
+function loadingHide(){$('load').hidden=true;loadCancel=null}
+let loadCancel=null;
+$('loadX').onclick=()=>{const f=loadCancel;loadingHide();f?.()};
 
 const LIBS={
   zip:['https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js','https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js'],
@@ -1738,17 +1741,22 @@ function openEntry(e){
   const bs=folderBooks(e.folder),srcs=bs.map(srcOf);
   openSource(srcOf(e),srcs,bs.findIndex(x=>x.key===e.key));
 }
+// 開書中途按返回或取消：不再打開，也收掉進度條
+let openTok=0;
+const cancelOpen=()=>{openTok++;loadingHide()};
 async function readDriveFolder(s,sibs,si){
-  let imgs;
-  loadingShow('讀取「'+s.name+'」…');
+  let imgs;const tok=++openTok;
+  loadingShow('讀取「'+s.name+'」…',cancelOpen);
   try{imgs=(await inDir(s.id,s.drive)).filter(f=>kindOf(f)==='img').sort(nsort)}
   catch(e){toast(e.message);return}finally{loadingHide()}
+  if(tok!==openTok)return;
   if(!imgs.length){toast('「'+s.name+'」裡沒有圖片');return}
   startReader({...s,pages:imgs.map(g=>({name:g.name,get:()=>dl(g.id)}))},sibs,si);
 }
 async function openSource(s,sibs=null,si=-1){
   if(s.kind==='folder')return readDriveFolder(s,sibs,si);
-  loadingShow('開啟「'+s.name+'」…');
+  const tok=++openTok;
+  loadingShow('開啟「'+s.name+'」…',cancelOpen);
   try{
     let r;
     if(s.kind==='imgs'){
@@ -1758,13 +1766,15 @@ async function openSource(s,sibs=null,si=-1){
     }else{
       const blob=await s.load((g,t)=>loadingProg(g,t));
       if(!blob)throw new Error('找不到檔案，請重新從手機加入');
+      if(tok!==openTok)return;
       r=await parseBook(s,blob,false);
       if(!r)return;
     }
+    if(tok!==openTok){try{r.cleanup?.()}catch{}return}
     if(!r.epub&&!r.pages.length)throw new Error('裡面沒有找到圖片');
     startReader({...s,...r},sibs,si);
-  }catch(e){toast('開啟失敗：'+e.message)}
-  finally{loadingHide()}
+  }catch(e){if(tok===openTok)toast('開啟失敗：'+e.message)}
+  finally{if(tok===openTok)loadingHide()}
 }
 async function parseBook(s,blob,quiet){
   if(s.kind==='zip'){await loadLib('zip');return{pages:zipPages(await JSZip.loadAsync(blob))}}
@@ -2069,11 +2079,12 @@ function teardown(){
   R.cleanup=null;stage.textContent='';
 }
 function closeReader(){
+  if(loadCancel===cancelOpen)cancelOpen();
   teardown();reader.hidden=true;document.body.classList.remove('reading');wake(false);
   if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});
   renderShelf();if(!$('drivePanel').hidden)renderDrive();
 }
-addEventListener('popstate',e=>{if(!reader.hidden){closeReader();return}if(!$('aDlg').hidden)closeAsk(null);const f=e.state&&'f' in e.state?e.state.f:null;if(f!==curF)enterFolder(f,true)});
+addEventListener('popstate',e=>{if(!$('load').hidden&&loadCancel===cancelOpen)cancelOpen();if(!reader.hidden){closeReader();return}if(!$('aDlg').hidden)closeAsk(null);const f=e.state&&'f' in e.state?e.state.f:null;if(f!==curF)enterFolder(f,true)});
 $('rBack').onclick=()=>{if(history.state?.r)history.back();else closeReader()};
 $('fsBtn').onclick=()=>{(document.fullscreenElement?document.exitFullscreen():reader.requestFullscreen()).catch(()=>{})};
 
