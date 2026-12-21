@@ -54,10 +54,6 @@ main{max-width:1240px;margin:0 auto;padding:0 16px 64px}
 #intro h1{font-size:clamp(26px,7vw,40px);line-height:1.05;margin:12px 0 8px;font-weight:700}
 #intro p{color:var(--mute);margin:0 0 4px;max-width:60ch}
 .adds{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 4px}
-.chips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:4px 0}
-.chips button{min-width:0;min-height:40px;padding:0 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px;border-radius:20px;border:1px solid var(--line);background:var(--card);cursor:pointer}
-.chips button small{font-size:12px;opacity:.75;font-variant-numeric:tabular-nums}
-.chips button[aria-pressed=true]{background:var(--ink);color:var(--wall);border-color:var(--ink)}
 .tools{display:flex;gap:8px;margin:8px 0}
 .tools input,.tools select{min-height:44px;font-size:16px;border:1px solid var(--line);border-radius:10px;background:var(--card);padding:0 12px}
 .tools input{flex:1}
@@ -87,12 +83,6 @@ main{max-width:1240px;margin:0 auto;padding:0 16px 64px}
   <div id="shelfTools" hidden>
     <div class="tools">
       <input id="q" type="search" placeholder="搜尋書名或資料夾" aria-label="搜尋書名或資料夾">
-    </div>
-    <div class="chips" id="chips">
-      <button data-f="all" aria-pressed="true">全部</button>
-      <button data-f="reading" aria-pressed="false">閱讀中</button>
-      <button data-f="new" aria-pressed="false">未讀</button>
-      <button data-f="done" aria-pressed="false">已讀完</button>
     </div>
     <div class="bar">
       <nav id="path" aria-label="目前位置"></nav>
@@ -415,8 +405,6 @@ button.si[data-go]::after{content:"";width:8px;height:8px;border:solid var(--mut
 .rtools{display:flex;justify-content:space-around;border-top:1px solid #383838;margin-top:2px;padding-top:2px}
 .rtools button{width:56px;height:50px;border:0;background:none;color:#eee;display:grid;place-items:center;padding:0;cursor:pointer}
 .rtools svg{width:26px;height:26px}
-#markBtn.on svg circle{fill:#f2f2f2}
-#markBtn.on svg path{stroke:#111}
 #endNext{position:absolute;left:0;right:0;margin:0 auto;width:calc(100% - 32px);max-width:440px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:3;display:flex;align-items:center;gap:12px;padding:10px 14px 10px 10px;border:0;border-radius:16px;background:rgba(28,28,28,.9);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:#fff;text-align:left;cursor:pointer;box-shadow:0 6px 24px rgba(0,0,0,.35);transition:bottom .2s}
 #reader:not(.noui) #endNext{bottom:calc(var(--rbh,300px) + 12px)}
 #endNext[hidden]{display:none}
@@ -501,7 +489,6 @@ button.si[data-go]::after{content:"";width:8px;height:8px;border:solid var(--mut
     </div>
     <div class="rtools">
       <button id="tocBtn" aria-label="頁面與集數"></button>
-      <button id="markBtn" aria-label="標記為已讀完"></button>
       <button id="playBtn" aria-label="自動播放"></button>
       <button id="rsBtn" aria-label="完整閱讀設定"></button>
     </div>
@@ -574,7 +561,7 @@ function guessGroup(names){
 }
 
 /* ---------- 小工具 ---------- */
-const BUILD='20261221181717';
+const BUILD='20261221181839';
 const iOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 let tT;
 function toast(m,label,fn){
@@ -631,8 +618,7 @@ function stateOf(key){const p=progOf(key);if(!p)return'new';if(p.done)return'don
 function progRatio(key){const p=progOf(key);if(!p)return 0;if(p.done)return 1;if(p.n)return(p.i+1)/p.n;return p.pct||0}
 function progText(key){
   const p=progOf(key);
-  if(!p)return'未讀';
-  if(p.done)return'已讀完';
+  if(!p||p.done)return'';
   if(p.n)return`讀到 ${p.i+1}/${p.n}`;
   if(p.pct!=null)return`讀到 ${Math.round(p.pct*100)}%`;
   return'看過';
@@ -933,9 +919,7 @@ function itemEl(o){
     nm.textContent=x.name;
     const subs=folders.filter(f=>f.parent===x.id).length,direct=folderBooks(x.id).length;
     mt.textContent=[ymd(Math.max(x.added||0,...under.map(e=>e.added||0))),(subs+direct)+' 項'].filter(Boolean).join('・');
-    const d=under.filter(e=>stateOf(e.key)==='done').length;
     bt.innerHTML=SVG.folder+(under.length&&under.every(e=>e.src==='drive')?SVG.cloudOk:'');
-    if(under.length){const s=document.createElement('span');s.textContent=`讀完 ${d}/${under.length}`;if(d&&d===under.length)s.className='done';bt.append(s)}
     main.setAttribute('aria-label','資料夾：'+x.name);
   }else{
     cv=coverEl([x.key],bare(x.name),fById(x.folder)?.name||x.name);
@@ -944,7 +928,6 @@ function itemEl(o){
     bt.innerHTML=SVG.doc+(x.src==='drive'?SVG.cloudOk:'');
     const st=stateOf(x.key);
     if(st==='reading'){const r=progRatio(x.key),pb=document.createElement('span');pb.className='pb';const i=document.createElement('i');i.style.width=Math.max(2,r*100)+'%';pb.append(i);const pc=document.createElement('span');pc.textContent=Math.round(r*100)+'%';bt.append(pb,pc)}
-    else if(st==='done'){const s=document.createElement('span');s.className='done';s.textContent='已讀完';bt.append(s)}
   }
   tx.append(nm,mt,bt);main.append(cv,tx);
   // 長按（約 0.5 秒）跳出選單，放開後不會打開
@@ -987,7 +970,6 @@ function renderShelf(){
   $('intro').hidden=!empty;$('introAdd').hidden=!empty;$('shelfTools').hidden=empty;
   $('rescan').hidden=!LS.get('libs',[]).some(l=>l.sync!==false);
   const scope=curF?booksUnder(curF):shelf;
-  for(const b of $('chips').children){const f=b.dataset.f;const n=f==='all'?scope.length:scope.filter(e=>stateOf(e.key)===f).length;b.textContent=({all:'全部',reading:'閱讀中',new:'未讀',done:'已讀完'})[f]+' ';const sm=document.createElement('small');sm.textContent=n;b.append(sm)}
   const{fs,bs,under,q}=itemsHere();
   renderHero(!!q);renderPath(fs.length+bs.length);
   const box=$('items');box.className='items '+view+(selecting?' selecting':'');box.textContent='';
@@ -997,7 +979,7 @@ function renderShelf(){
   box.append(frag);
   for(const e of bs.slice(0,30).reverse())queueCover(e,true);
   const nm=$('noMatch');nm.hidden=empty||fs.length+bs.length>0;
-  nm.textContent=q||filter!=='all'?'沒有符合的書':'這個資料夾是空的。可以用上面的按鈕加入書、建立子資料夾，或把其他書搬進來。';
+  nm.textContent=q?'沒有符合的書':'這個資料夾是空的。可以用上面的按鈕加入書、建立子資料夾，或把其他書搬進來。';
   $('viewBtn').innerHTML=view==='list'?SVG.grid:SVG.list;$('viewBtn').setAttribute('aria-label',view==='list'?'切換成網格':'切換成清單');
   updSel();
 }
@@ -1022,7 +1004,6 @@ function enterFolder(id,noHist){
   // 不寫入瀏覽紀錄：iPhone 才不會被滑一下就回到上一頁
   renderShelf();scrollTo({top:0});
 }
-$('chips').onclick=e=>{const f=e.target.closest('button')?.dataset.f;if(!f)return;filter=f;for(const b of $('chips').children)b.setAttribute('aria-pressed',b.dataset.f===f);renderShelf()};
 $('q').oninput=renderShelfSoon;
 $('sortSel').value=LS.get('sort2','name');
 $('sortSel').onchange=e=>{LS.set('sort2',e.target.value);renderShelf()};
@@ -1105,7 +1086,6 @@ async function bookMenu(e){
   const r=await ask({title:bare(e.name),note:[fById(e.folder)?.name,KLABEL[e.kind],e.size?fmtSize(e.size):'',e.src==='drive'?'雲端硬碟':'手機',progText(e.key)].filter(Boolean).join('・'),buttons:[
     {k:'open',label:st==='reading'?'繼續閱讀':'開始閱讀',cls:'pri'},
     st!=='new'&&{k:'restart',label:'從頭開始讀'},
-    {k:'mark',label:st==='done'?'標記為未讀':'標記為已讀完'},
     {k:'rename',label:'改名',kb:true},
     {k:'move',label:'搬移到…'},
     {k:'rs',label:'閱讀設定（只套用這本）'+(e.rs?'・已自訂':'')},
@@ -2458,7 +2438,7 @@ function buildPanel(){
   }
   $('rBack').innerHTML=ic(RI.back);$('fsBtn').innerHTML=ic(RI.full);$('tocX').innerHTML=ic(RI.x);
   $('prevCh').innerHTML=ic(RI.prev);$('nextCh').innerHTML=ic(RI.next);
-  $('tocBtn').innerHTML=ic(RI.list);$('markBtn').innerHTML=ic(RI.done);$('playBtn').innerHTML=ic(RI.play);$('rsBtn').innerHTML=ic(RI.gear);
+  $('tocBtn').innerHTML=ic(RI.list);$('playBtn').innerHTML=ic(RI.play);$('rsBtn').innerHTML=ic(RI.gear);
   $('endNext').querySelector('i').innerHTML=ic('<path d="M7 5l12 7-12 7z" fill="currentColor"/>');
 }
 buildPanel();
@@ -2520,7 +2500,6 @@ function startReader(b,sibs,si){
   R.ppd=b.ppd==='rtl'||b.ppd==='ltr'?b.ppd:null;
   const saved=progOf(R.key);
   if(!R.epub&&saved&&saved.n===R.pages.length&&saved.i>0&&saved.i<R.pages.length&&!saved.done){R.i=saved.i;toast(`從上次的第 ${saved.i+1} 頁繼續`,'從頭開始',()=>jump(0))}
-  else if(saved?.done&&!R.epub)toast('這本已經讀完了','跳到最後',()=>jump(R.pages.length-1));
   $('rTitle').textContent=bare(R.name);
   reader.hidden=false;document.body.classList.add('reading');
   addToShelf(b);applyRS();setUi(true);build();save();updCh();
@@ -2663,10 +2642,8 @@ function save(){
 function markDone(v,quiet){
   const p=progOf(R.key)||{};if(!!p.done===v)return;
   p.done=v;p.t=Date.now();LS.set('p:'+R.key,p);updMark();syncSoon();
-  if(!quiet&&v)toast('已標記為讀完');
 }
-function updMark(){const p=progOf(R.key),b=$('markBtn');b.classList.toggle('on',!!p?.done);b.setAttribute('aria-label',p?.done?'已讀完（點一下改回未讀完）':'標記為已讀完')}
-$('markBtn').onclick=()=>{const p=progOf(R.key);markDone(!p?.done);if(p?.done)toast('已改回未讀完')};
+function updMark(){}
 function jump(i){
   if(R.epub)return;
   if(R.mode==='page')show(i);
@@ -2683,7 +2660,7 @@ function go(d){
 }
 function atEnd(){
   markDone(true,true);
-  if(R.sibs&&R.si<R.sibs.length-1)toast('這本讀完了','下一本：'+R.sibs[R.si+1].name.slice(0,16),()=>openSib(1));
+  if(R.sibs&&R.si<R.sibs.length-1)updEnd(true);
   else toast('已經是最後一頁');
 }
 function updCh(){$('prevCh').disabled=!R.sibs||R.si<=0;$('nextCh').disabled=!R.sibs||R.si>=R.sibs.length-1}
@@ -2770,7 +2747,7 @@ function openToc(tab){
     R.sibs.forEach((s,j)=>{
       const b=document.createElement('button');if(j===R.si){b.className='cur';cur=b}
       const im=document.createElement('img');im.alt='';const t=document.createElement('span');t.textContent=bare(s.name);
-      const st=stateOf(moved[s.key]||s.key),m=document.createElement('small');m.textContent=j===R.si?'正在看':st==='done'?'已讀完':st==='reading'?'讀到一半':'';m.style.color='#888';
+      const st=stateOf(moved[s.key]||s.key),m=document.createElement('small');m.textContent=j===R.si?'正在看':'';m.style.color='#888';
       b.append(im,t,m);coverUrl(moved[s.key]||s.key).then(u=>{if(u)im.src=u});
       b.onclick=()=>{closeToc();if(j!==R.si)openSib(j-R.si)};l.append(b);
     });
