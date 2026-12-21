@@ -388,13 +388,66 @@ button.si[data-go]::after{content:"";width:8px;height:8px;border:solid var(--mut
 #rBot{bottom:0;padding-bottom:calc(8px + env(safe-area-inset-bottom))}
 #reader.noui #rTop{transform:translateY(-100%);opacity:0;pointer-events:none}
 #reader.noui #rBot{transform:translateY(100%);opacity:0;pointer-events:none}
+#rTop{background:rgba(22,22,22,.94)}
+#rTop .ib,.tch .ib{width:44px;min-width:44px;height:44px;padding:0;border:0;background:none;color:#eee;display:grid;place-items:center;flex:none}
+#rTop .ib svg,.tch .ib svg{width:26px;height:26px}
+#rTop .sp{visibility:hidden}
+#fsBtn:not([hidden])+.sp{display:none}
+#rTitle{text-align:center;font-size:15px}
+#rBot{position:absolute;left:0;right:0;bottom:0;z-index:2;max-width:640px;margin:0 auto;background:rgba(40,40,40,.97);border-radius:18px 18px 0 0;padding:8px 16px calc(2px + env(safe-area-inset-bottom));color:#eee;transition:transform .2s,opacity .2s}
+.rrow{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:50px}
+.rrow>span{font-size:15px;flex:none}
+.rrow[hidden]{display:none}
+.seg{display:flex;gap:8px}
+.seg button{position:relative;width:46px;height:40px;border:0;border-radius:10px;background:#3b3b3b;color:#eee;display:grid;place-items:center;padding:0;cursor:pointer;font-size:15px}
+.seg button[hidden]{display:none}
+.seg button.on{background:#f2f2f2;color:#111}
+.seg svg{width:22px;height:22px}
+.seg input[type=color]{position:absolute;inset:0;width:100%;height:100%;opacity:0;border:0;padding:0;cursor:pointer}
+#rBright{flex:1;max-width:260px;accent-color:#f2f2f2;min-height:40px}
+.srow{display:flex;align-items:center;gap:6px;min-height:52px}
+.srow .ib{width:36px;min-width:36px;height:40px;padding:0;border:0;background:none;color:#eee;display:grid;place-items:center}
+.srow .ib svg{width:22px;height:22px}
+.srow .ib:disabled{opacity:.3}
+#rCount{min-width:58px;text-align:center;color:#bbb;font-size:13px;font-variant-numeric:tabular-nums}
+.rtools{display:flex;justify-content:space-around;border-top:1px solid #383838;margin-top:2px;padding-top:2px}
+.rtools button{width:56px;height:50px;border:0;background:none;color:#eee;display:grid;place-items:center;padding:0;cursor:pointer}
+.rtools svg{width:26px;height:26px}
+#markBtn.on svg circle{fill:#f2f2f2}
+#markBtn.on svg path{stroke:#111}
+#endNext{position:absolute;left:0;right:0;margin:0 auto;width:calc(100% - 32px);max-width:440px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:3;display:flex;align-items:center;gap:12px;padding:10px 14px 10px 10px;border:0;border-radius:16px;background:rgba(28,28,28,.9);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:#fff;text-align:left;cursor:pointer;box-shadow:0 6px 24px rgba(0,0,0,.35);transition:bottom .2s}
+#reader:not(.noui) #endNext{bottom:calc(var(--rbh,300px) + 12px)}
+#endNext[hidden]{display:none}
+#endNext img{width:46px;height:62px;border-radius:6px;object-fit:cover;background:#444;flex:none}
+#endNext .en{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+#endNext small{color:#aaa;font-size:12px}
+#endNext b{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#endNext i svg{width:26px;height:26px;display:block}
+#toc{position:absolute;inset:0;z-index:5;background:#111;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top)}
+#toc[hidden]{display:none}
+.tch{display:flex;align-items:center;gap:6px;padding:6px 8px}
+#tocTabs{flex:1;display:flex;justify-content:center;gap:6px}
+#tocTabs button{border:0;background:#2a2a2a;color:#ccc;border-radius:16px;padding:7px 14px;font-size:14px;cursor:pointer}
+#tocTabs button.on{background:#f2f2f2;color:#111}
+#tocBody{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:8px 12px calc(16px + env(safe-area-inset-bottom))}
+.tg{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:10px}
+.tp{border:0;background:none;padding:0;color:#aaa;font-size:12px;cursor:pointer;display:flex;flex-direction:column;gap:4px;align-items:center}
+.tp i{display:block;width:100%;aspect-ratio:3/4;border-radius:6px;background:#222 center top/cover no-repeat;border:2px solid transparent}
+.tp.cur i{border-color:#f2f2f2}
+.tp.cur{color:#fff;font-weight:700}
+.tl{display:flex;flex-direction:column}
+.tl button{display:flex;align-items:center;gap:12px;border:0;border-bottom:1px solid #222;background:none;color:#ddd;text-align:left;padding:10px 4px;font-size:15px;cursor:pointer;min-height:48px}
+.tl button.cur{color:#fff;font-weight:700}
+.tl img,.tl .ph{width:40px;height:54px;border-radius:5px;object-fit:cover;background:#2a2a2a;flex:none}
+.tl span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tl .lv1{padding-left:20px}.tl .lv2{padding-left:36px}
+.reading #setPanel{z-index:30}
+#pwrap.af{animation:pfade .28s ease-out}
+@keyframes pfade{from{opacity:0}to{opacity:1}}
 .rbar button,.rbar select{min-height:44px;min-width:44px;padding:0 12px;border-radius:8px;border:1px solid #333;background:#1c1c1c;color:#eee;cursor:pointer}
 .rbar button:disabled{opacity:.35}
 #rTitle{flex:1;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#rCount{font-variant-numeric:tabular-nums;color:#bbb;font-size:13px}
-.srow{display:flex;align-items:center;gap:8px;width:100%}
-#slider{flex:1;accent-color:var(--acc);min-height:44px}
-.opts{display:flex;gap:6px;flex-wrap:wrap;width:100%}
+#slider{flex:1;min-width:0;accent-color:var(--acc);min-height:44px}
 #load{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.7);display:grid;place-items:center;color:#fff}
 #load div{width:min(320px,80vw);text-align:center}
 #loadX{margin-top:18px;background:rgba(255,255,255,.12);color:#fff;border-color:rgba(255,255,255,.25)}
@@ -424,26 +477,36 @@ button.si[data-go]::after{content:"";width:8px;height:8px;border:solid var(--mut
   <div id="dim"></div>
   <div id="pnum" hidden></div>
   <div id="rTop" class="rbar">
-    <button id="rBack" aria-label="返回">‹ 返回</button>
+    <button id="rBack" class="ib" aria-label="返回"></button>
     <span id="rTitle"></span>
-    <span id="rCount"></span>
-    <button id="fsBtn" hidden>全螢幕</button>
+    <button id="fsBtn" class="ib" aria-label="全螢幕" hidden></button>
+    <span class="ib sp" aria-hidden="true"></span>
   </div>
-  <div id="rBot" class="rbar">
+  <button id="endNext" hidden><img alt=""><span class="en"><small>看下一本</small><b></b></span><i></i></button>
+  <div id="rBot">
+    <div class="rrow"><span>方向</span><div class="seg" data-k="dir3"></div></div>
+    <div class="rrow" id="rowAnim"><span>動畫</span><div class="seg" data-k="anim"></div></div>
+    <div class="rrow"><span>背景</span><div class="seg" data-k="bg"></div></div>
+    <div class="rrow" id="rowFit"><span>縮放</span><div class="seg" data-k="fit"></div></div>
+    <div class="rrow" id="rowSpread"><span>雙頁</span><div class="seg" data-k="spread"></div></div>
+    <div class="rrow" id="rowFs" hidden><span>字級</span><div class="seg"><button id="fsDown" aria-label="字變小">A−</button><button id="fsUp" aria-label="字變大">A＋</button></div></div>
+    <div class="rrow"><span>亮度</span><input id="rBright" type="range" min="30" max="100" aria-label="亮度"></div>
     <div class="srow">
-      <button id="prevCh">上一本</button>
+      <button id="prevCh" class="ib" aria-label="上一本"></button>
+      <span id="rCount"></span>
       <input id="slider" type="range" min="1" max="1" value="1" aria-label="頁數">
-      <button id="nextCh">下一本</button>
+      <button id="nextCh" class="ib" aria-label="下一本"></button>
     </div>
-    <div class="opts">
-      <select id="mode" aria-label="閱讀方式"><option value="page">單頁翻頁</option><option value="scroll">上下捲動（條漫）</option></select>
-      <select id="dir" aria-label="翻頁方向"><option value="rtl">右翻（日漫）</option><option value="ltr">左翻（美漫）</option></select>
-      <select id="fit" aria-label="縮放"><option value="contain">整頁</option><option value="width">符合寬度</option></select>
-      <select id="spread" aria-label="雙頁"><option value="off">單頁顯示</option><option value="land">橫向時雙頁</option><option value="on">雙頁並排</option></select>
-      <button id="fsDown" hidden>A−</button>
-      <button id="fsUp" hidden>A＋</button>
-      <button id="markBtn"></button>
+    <div class="rtools">
+      <button id="tocBtn" aria-label="頁面與集數"></button>
+      <button id="markBtn" aria-label="標記為已讀完"></button>
+      <button id="playBtn" aria-label="自動播放"></button>
+      <button id="rsBtn" aria-label="完整閱讀設定"></button>
     </div>
+  </div>
+  <div id="toc" hidden>
+    <div class="tch"><button id="tocX" class="ib" aria-label="關閉"></button><div id="tocTabs" role="tablist"></div><span class="ib sp" aria-hidden="true"></span></div>
+    <div id="tocBody"></div>
   </div>
 </div>
 
@@ -509,7 +572,7 @@ function guessGroup(names){
 }
 
 /* ---------- 小工具 ---------- */
-const BUILD='20261221174911';
+const BUILD='20261221180057';
 const iOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 let tT;
 function toast(m,label,fn){
@@ -954,7 +1017,7 @@ function enterFolder(id,noHist){
   id=id&&fById(id)?id:null;
   if(selecting){selecting=false;sel.clear()}
   curF=id;LS.set('curF',id);
-  if(!noHist)history.pushState({f:id},'');
+  // 不寫入瀏覽紀錄：iPhone 才不會被滑一下就回到上一頁
   renderShelf();scrollTo({top:0});
 }
 $('chips').onclick=e=>{const f=e.target.closest('button')?.dataset.f;if(!f)return;filter=f;for(const b of $('chips').children)b.setAttribute('aria-pressed',b.dataset.f===f);renderShelf()};
@@ -1792,8 +1855,8 @@ function openEntry(e){
 let openTok=0;
 const cancelOpen=()=>{openTok++;loadingHide()};
 const cancelBtn=()=>{cancelOpen();openBack()};
-function openPush(){if(reader.hidden&&!history.state?.r)history.pushState({r:1},'')}
-function openBack(){if(reader.hidden&&history.state?.r)history.back()}
+function openPush(){}
+function openBack(){}
 async function readDriveFolder(s,sibs,si){
   let imgs;const tok=++openTok;openPush();
   loadingShow('讀取「'+s.name+'」…',cancelBtn);
@@ -1869,20 +1932,27 @@ async function pdfOpen(blob,s,quiet){
   try{doc=await task.promise}catch(e){if(cancelled)return null;throw e}
   if(used&&remember){LS.set('pw:'+s.key,used);const all=LS.get('pws',[]);if(!all.includes(used)){all.unshift(used);LS.set('pws',all.slice(0,20))}}
   const pages=[];
-  for(let i=1;i<=doc.numPages;i++)pages.push({name:'p'+i,get:()=>pdfRender(doc,i)});
+  for(let i=1;i<=doc.numPages;i++)pages.push({name:'p'+i,get:()=>pdfRender(doc,i),thumb:()=>pdfThumb(doc,i)});
   return{pages,cleanup:()=>doc.destroy()};
 }
 // 依螢幕實際解析度畫 PDF；超長的條漫頁切成好幾段，不必為了塞進上限而縮小（縮小就會糊）
 // 手機記憶體有限：一次只畫一頁，離目前位置最近的先畫
 const pdfQ=[];let pdfBusy=false;
-function pdfRender(doc,n){return new Promise((res,rej)=>{pdfQ.push({doc,n,res,rej});pdfRun()})}
+function pdfRender(doc,n){return new Promise((res,rej)=>{pdfQ.push({n,fn:()=>pdfDraw(doc,n),res,rej});pdfRun()})}
+function pdfThumb(doc,n){return new Promise((res,rej)=>{pdfQ.push({n,fn:async()=>{
+  const p=await doc.getPage(n),v1=p.getViewport({scale:1}),s=240/v1.width,c=document.createElement('canvas');
+  c.width=240;c.height=Math.ceil(Math.min(v1.height*s,360));
+  const ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,c.height);
+  try{await p.render({canvasContext:ctx,viewport:p.getViewport({scale:s})}).promise}finally{p.cleanup()}
+  const b=await new Promise(r=>c.toBlob(r,'image/jpeg',.8));c.width=c.height=0;return b;
+},res,rej});pdfRun()})}
 async function pdfRun(){
   if(pdfBusy)return;pdfBusy=true;
   while(pdfQ.length){
     const at=R.i||0;
     pdfQ.sort((a,b)=>Math.abs(a.n-1-at)-Math.abs(b.n-1-at));
     const t=pdfQ.shift();
-    try{t.res(await pdfDraw(t.doc,t.n))}catch(e){t.rej(e)}
+    try{t.res(await t.fn())}catch(e){t.rej(e)}
   }
   pdfBusy=false;
 }
@@ -1942,7 +2012,7 @@ async function epubOpen(blob){
 
 /* ---------- 設定 ---------- */
 /* 閱讀設定：全部的預設值存在這台裝置；書或資料夾可以另外設定（存在書櫃資料裡，會一起同步） */
-const RSD={mode:'page',dir:'rtl',fit:'contain',spread:'land',cover:true,tap:true,swipe:true,anim:true,bg:'#000',bright:100,wake:true,pnum:false};
+const RSD={mode:'page',dir:'rtl',fit:'contain',spread:'land',cover:true,tap:true,swipe:true,anim:true,bg:'#000',bright:100,wake:true,pnum:false,autoSec:5,autoSpd:80};
 const RS={...RSD,mode:LS.get('mode','page'),dir:LS.get('dir','rtl'),fit:LS.get('fit','contain'),...LS.get('rs',{})};
 const ON_OFF=[[true,'開'],[false,'關']];
 const RSDEF=[
@@ -1956,12 +2026,15 @@ const RSDEF=[
   {h:'點擊與翻頁',all:1,note:'點畫面中間可以叫出或收起選單。電腦可以用方向鍵、空白鍵翻頁；iPhone 的網頁沒辦法用音量鍵翻頁。',rows:[
     {k:'tap',l:'點畫面左右兩側翻頁',o:ON_OFF},
     {k:'swipe',l:'左右滑動翻頁',o:ON_OFF},
-    {k:'anim',l:'翻頁動畫',o:ON_OFF}]},
+    {k:'anim',l:'翻頁動畫',o:[[false,'無'],[true,'滑動'],['fade','淡入']]}]},
   {h:'畫面',all:1,rows:[
-    {k:'bg',l:'背景顏色',o:[['#000','黑'],['#2a2a2a','深灰'],['#fff','白']]},
+    {k:'bg',l:'背景顏色',o:[['auto','跟隨外觀'],['#000','黑'],['#2a2a2a','深灰'],['#fff','白']]},
     {k:'bright',l:'亮度',r:[30,100]},
     {k:'wake',l:'閱讀時螢幕不自動關閉',o:ON_OFF},
-    {k:'pnum',l:'收起選單時顯示頁碼',o:ON_OFF}]}];
+    {k:'pnum',l:'收起選單時顯示頁碼',o:ON_OFF}]},
+  {h:'自動播放',all:1,note:'在閱讀畫面按下方的播放鍵開始，點一下畫面就停止。',rows:[
+    {k:'autoSec',l:'翻頁間隔',o:[[3,'3 秒'],[5,'5 秒'],[8,'8 秒'],[12,'12 秒'],[20,'20 秒']]},
+    {k:'autoSpd',l:'捲動速度（條漫）',o:[[30,'很慢'],[50,'慢'],[80,'中'],[130,'快'],[200,'很快']]}]}];
 const ITEM_KEYS=['mode','dir','fit','spread','cover'];
 const rsLabel=(k,v)=>{for(const g of RSDEF)for(const r of g.rows)if(r.k===k)return(r.o?.find(x=>x[0]===v)||[,''])[1];return ''};
 function fChain(f){const o=[];while(f){o.push(f);f=fById(f.parent)}return o}
@@ -2000,7 +2073,10 @@ function openSet(page='main',ctx){
   setFromMain=page==='main';setPage(page,ctx);
 }
 $('setBtn').onclick=()=>openSet();
-function closeSet(){$('setPanel').hidden=true;document.body.classList.remove('sheeted');setCtx=null}
+function closeSet(){
+  $('setPanel').hidden=true;document.body.classList.remove('sheeted');setCtx=null;
+  if(!reader.hidden&&R.key){applyRS();if(!R.epub&&(stage.classList.contains('scroll')!==(R.mode==='scroll')||R.mode==='page'))build()}
+}
 $('setBack').onclick=()=>{if(setCur==='main'||!setFromMain)closeSet();else setPage('main')};
 for(const b of document.querySelectorAll('#setPanel .si[data-go]'))b.onclick=()=>setPage(b.dataset.go);
 
@@ -2036,6 +2112,7 @@ function renderRS(){
         const sel=document.createElement('select');sel.setAttribute('aria-label',r.l);
         const opts=r.o.map(([v,l])=>[JSON.stringify(v),l]);
         if(ctx)opts.unshift(['','跟隨（'+rsLabel(r.k,rsGet(r.k,up)).replace(/（.*/,'')+'）']);
+        if(!ctx&&cur!==undefined&&!r.o.some(x=>x[0]===cur))opts.push([JSON.stringify(cur),'自訂']);
         for(const[v,l]of opts){const o=document.createElement('option');o.value=v;o.textContent=l;sel.append(o)}
         sel.value=cur===undefined?'':JSON.stringify(cur);
         sel.onchange=()=>{
@@ -2110,7 +2187,7 @@ $('clrAll').onclick=()=>{
 };
 
 /* ---------- 閱讀器 ---------- */
-const R={gen:0,pages:[],i:0,i2:null,key:'',urls:new Map(),loading:new Map(),ui:true,chain:[],
+const R={gen:0,pages:[],i:0,i2:null,key:'',urls:new Map(),loading:new Map(),thumbs:new Map(),ui:true,chain:[],
   mode:RS.mode,dir:RS.dir,fit:RS.fit,spread:RS.spread,cover:RS.cover,fs:LS.get('fs',100)};
 const stage=$('stage'),reader=$('reader');
 const dir=()=>R.dirOverride||R.dir;
@@ -2119,18 +2196,93 @@ function applyRS(){
   R.chain=rsChain(R.key);
   for(const k of ITEM_KEYS)R[k]=rsGet(k,R.chain);
   R.dirOverride=rsSrc('dir',R.chain)?null:R.ppd;
-  $('mode').value=R.mode;$('dir').value=dir();$('fit').value=R.fit;$('spread').value=R.spread;
-  reader.style.background=RS.bg;
+  reader.style.background=bgVal();
   $('dim').style.opacity=(100-RS.bright)/100;
   $('pnum').hidden=!RS.pnum||!R.key;
-  wake(!reader.hidden);
+  wake(!reader.hidden);updPanel();
 }
+function bgVal(){
+  if(RS.bg!=='auto')return RS.bg;
+  const l=LS.get('look','auto');return l==='light'||(l==='auto'&&matchMedia('(prefers-color-scheme: light)').matches)?'#fff':'#000';
+}
+function isLight(c){const m=/^#?([\da-f]{2})([\da-f]{2})([\da-f]{2})$/i.exec(c.length===4?'#'+[...c.slice(1)].map(x=>x+x).join(''):c);if(!m)return false;const[r,g,b]=m.slice(1).map(x=>parseInt(x,16));return .299*r+.587*g+.114*b>150}
+
+/* 閱讀器下方的面板 */
+const ic=p=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+p+'</svg>';
+const RI={
+  back:'<path d="M15 5l-7 7 7 7"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',full:'<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',
+  arrR:'<path d="M4 12h16M14 6l6 6-6 6"/>',arrL:'<path d="M20 12H4M10 6l-6 6 6 6"/>',arrD:'<path d="M12 4v16M6 14l6 6 6-6"/>',
+  none:'<circle cx="12" cy="12" r="8"/><path d="M6.5 17.5l11-11"/>',slide:'<rect x="9" y="5" width="11" height="14" rx="1.5"/><path d="M5.5 9v6M2.5 10.5v3"/>',fade:'<rect x="5" y="5" width="14" height="14" rx="2" stroke-dasharray="2.2 2.6"/>',
+  auto:'<circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/>',sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/>',moon:'<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>',
+  palette:'<path d="M12 3a9 9 0 0 0 0 18c1.2 0 1.8-.8 1.8-1.7 0-.9-.6-1.3-.6-2.1 0-1 .8-1.7 1.8-1.7H17a4 4 0 0 0 4-4C21 6.9 17 3 12 3z"/><circle cx="7.5" cy="11" r="1" fill="currentColor"/><circle cx="10" cy="7.5" r="1" fill="currentColor"/><circle cx="14.5" cy="7.5" r="1" fill="currentColor"/>',
+  fitC:'<rect x="6.5" y="3" width="11" height="18" rx="1.5"/>',fitW:'<path d="M3 4v16M21 4v16M7 12h10M10 9l-3 3 3 3M14 9l3 3-3 3"/>',
+  sp1:'<rect x="7" y="4" width="10" height="16" rx="1.5"/>',spL:'<rect x="2.5" y="6" width="19" height="12" rx="2"/><path d="M12 9v6"/>',sp2:'<rect x="3" y="5" width="8.5" height="14" rx="1"/><rect x="12.5" y="5" width="8.5" height="14" rx="1"/>',
+  prev:'<path d="M6 5v14"/><path d="M18 5l-9 7 9 7z"/>',next:'<path d="M18 5v14"/><path d="M6 5l9 7-9 7z"/>',
+  list:'<path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r=".8" fill="currentColor"/><circle cx="4.5" cy="12" r=".8" fill="currentColor"/><circle cx="4.5" cy="18" r=".8" fill="currentColor"/>',
+  done:'<circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16 10"/>',play:'<path d="M7 5l12 7-12 7z"/>',pause:'<path d="M8 5v14M16 5v14"/>',
+  gear:'<path d="M12 2.5l8.2 4.75v9.5L12 21.5l-8.2-4.75v-9.5z"/><circle cx="12" cy="12" r="3.2"/>'};
+const SEGS={
+  dir3:[['ltr','arrR','往右翻（美漫）'],['rtl','arrL','往左翻（日漫）'],['scroll','arrD','上下捲動（條漫）']],
+  anim:[[false,'none','沒有翻頁動畫'],[true,'slide','滑動'],['fade','fade','淡入']],
+  bg:[['auto','auto','背景跟隨外觀'],['#fff','sun','白色背景'],['#000','moon','黑色背景'],['custom','palette','自訂背景顏色']],
+  fit:[['contain','fitC','整頁'],['width','fitW','符合寬度']],
+  spread:[['off','sp1','單頁'],['land','spL','手機橫放時雙頁'],['on','sp2','雙頁並排']]};
+function buildPanel(){
+  for(const el of document.querySelectorAll('#rBot .seg[data-k]')){
+    const k=el.dataset.k;
+    for(const[v,i,l]of SEGS[k]){
+      const b=document.createElement('button');b.innerHTML=ic(RI[i]);b.setAttribute('aria-label',l);b.dataset.v=JSON.stringify(v);
+      if(v==='custom'){const c=document.createElement('input');c.type='color';c.setAttribute('aria-label',l);c.oninput=()=>{setGlobal('bg',c.value)};b.append(c)}
+      else b.onclick=()=>segSet(k,v,l);
+      el.append(b);
+    }
+  }
+  $('rBack').innerHTML=ic(RI.back);$('fsBtn').innerHTML=ic(RI.full);$('tocX').innerHTML=ic(RI.x);
+  $('prevCh').innerHTML=ic(RI.prev);$('nextCh').innerHTML=ic(RI.next);
+  $('tocBtn').innerHTML=ic(RI.list);$('markBtn').innerHTML=ic(RI.done);$('playBtn').innerHTML=ic(RI.play);$('rsBtn').innerHTML=ic(RI.gear);
+  $('endNext').querySelector('i').innerHTML=ic('<path d="M7 5l12 7-12 7z" fill="currentColor"/>');
+}
+buildPanel();
+function segCur(k){
+  if(k==='dir3')return!R.epub&&R.mode==='scroll'?'scroll':dir();
+  if(k==='bg')return['auto','#fff','#000'].includes(RS.bg)?RS.bg:'custom';
+  if(k==='anim')return RS.anim;
+  return R[k];
+}
+function updPanel(){
+  for(const el of document.querySelectorAll('#rBot .seg[data-k]')){
+    const c=JSON.stringify(segCur(el.dataset.k));
+    for(const b of el.children){const on=b.dataset.v===c;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)}
+  }
+  const ci=document.querySelector('#rBot input[type=color]');if(ci&&/^#[\da-f]{6}$/i.test(bgVal()))ci.value=bgVal();
+  $('rBright').value=RS.bright;
+  const ep=!!R.epub,pg=R.mode==='page'&&!ep;
+  $('rowAnim').hidden=$('rowFit').hidden=$('rowSpread').hidden=!pg;$('rowFs').hidden=!ep;
+  document.querySelector('#rBot .seg[data-k=dir3]').lastElementChild.hidden=ep;
+}
+function segSet(k,v,l){
+  let o=null;
+  if(k==='dir3'){
+    if(v==='scroll'){if(R.mode!=='scroll'){o=setRd('mode','scroll');build()}}
+    else{
+      const nb=R.mode!=='page'&&!R.epub;if(nb)setRd('mode','page');
+      o=setRd('dir',v,!rsSrc('dir',R.chain)&&R.ppd?R.chain[0]:null);
+      if(nb)build();else if(R.mode==='page'&&!R.epub)show(R.i);else upd();
+    }
+  }
+  else if(k==='anim'||k==='bg'){setGlobal(k,v);if(k==='bg'&&R.epub)build()}
+  else if(k==='fit'){o=setRd('fit',v);stage.className='paged fit-'+R.fit}
+  else if(k==='spread'){o=setRd('spread',v);if(R.mode==='page'&&!R.epub)show(R.i)}
+  if(!o)toast(l);
+  updPanel();
+}
+$('rBright').oninput=e=>setGlobal('bright',+e.target.value);
 // 在閱讀器裡改設定：存回目前生效的那一層（這本書、資料夾，或全部的預設）
 function setRd(k,v,o){
   const s=o||rsSrc(k,R.chain);
   if(s){s.rs={...s.rs,[k]:v};rsSaveObj(s);toast('已套用到「'+rsName(s).slice(0,16)+'」')}
   else setGlobal(k,v);
-  applyRS();
+  applyRS();return s;
 }
 let wl=null;
 async function wake(on){
@@ -2152,12 +2304,13 @@ function startReader(b,sibs,si){
   else if(saved?.done&&!R.epub)toast('這本已經讀完了','跳到最後',()=>jump(R.pages.length-1));
   $('rTitle').textContent=bare(R.name);
   reader.hidden=false;document.body.classList.add('reading');
-  if(!history.state?.r)history.pushState({r:1},'');
   addToShelf(b);applyRS();setUi(true);build();save();updCh();
   if(!coverKeys.has(b.key)){const g=b.coverGet?b.coverGet():R.pages[0]?.get();g?.then(x=>makeCover(b.key,one(x))).catch(()=>{})}
 }
 function teardown(){
   R.gen++;R.io?.disconnect();R.io=null;R.els=null;
+  stopPlay();closeToc();$('endNext').hidden=true;
+  for(const u of R.thumbs.values())URL.revokeObjectURL(u);R.thumbs.clear();
   R.heavy=false;for(const u of R.urls.values())revoke(u);R.urls.clear();R.loading.clear();
   try{R.rend?.destroy();R.book?.destroy()}catch{}
   try{R.cleanup?.()}catch{}
@@ -2170,13 +2323,12 @@ function closeReader(){
   renderShelf();if(!$('drivePanel').hidden)renderDrive();
 }
 addEventListener('popstate',e=>{if(!$('load').hidden&&loadCancel===cancelBtn)cancelOpen();if(!reader.hidden){closeReader();return}if(!$('aDlg').hidden)closeAsk(null);const f=e.state&&'f' in e.state?e.state.f:null;if(f!==curF)enterFolder(f,true)});
-$('rBack').onclick=()=>{if(history.state?.r)history.back();else closeReader()};
+$('rBack').onclick=()=>closeReader();
 $('fsBtn').onclick=()=>{(document.fullscreenElement?document.exitFullscreen():reader.requestFullscreen()).catch(()=>{})};
 
 function setUi(v){if(v)uiShown=Date.now();R.ui=v;reader.classList.toggle('noui',!v);
   requestAnimationFrame(()=>document.documentElement.style.setProperty('--rbh',$('rBot').offsetHeight+'px'));
-  const ep=!!R.epub;$('mode').hidden=ep;$('fit').hidden=ep||R.mode!=='page';$('spread').hidden=ep||R.mode!=='page';$('dir').hidden=!ep&&R.mode!=='page';$('fsDown').hidden=$('fsUp').hidden=!ep;
-  $('dir').value=dir();}
+  updPanel();}
 function build(){
   R.io?.disconnect();R.io=null;R.els=null;
   if(R.epub)return buildEpub();
@@ -2226,7 +2378,7 @@ async function show(i,d=0){
     if(tall){for(const x of[].concat(u1,u2||[]))st.append(stripImg(x));a.removeAttribute('src');b.hidden=true}
     else{a.src=u1;b.hidden=!u2;if(u2)b.src=u2;else b.removeAttribute('src')}
     stage.scrollTop=0;
-    if(d&&RS.anim){w.style.setProperty('--fx',(d>0)===(dir()==='rtl')?-1:1);w.classList.remove('an');void w.offsetWidth;w.classList.add('an')}
+    if(d&&RS.anim){w.style.setProperty('--fx',(d>0)===(dir()==='rtl')?-1:1);w.classList.remove('an','af');void w.offsetWidth;w.classList.add(RS.anim==='fade'?'af':'an')}
   }
   catch(err){if(g===R.gen&&R.i===s)toast('第 '+(s+1)+' 頁載入失敗','重試',()=>show(s))}
   finally{if(g===R.gen&&R.i===s)sp.hidden=true}
@@ -2267,7 +2419,9 @@ stage.addEventListener('scroll',()=>{
     const c=stage.scrollTop+stage.clientHeight/2;let k=0;
     for(let j=0;j<R.els.length;j++){if(R.els[j].offsetTop<=c)k=j;else break}
     if(k!==R.i){R.i=k;upd()}
-    if(stage.scrollTop+stage.clientHeight>=stage.scrollHeight-4&&R.i===R.pages.length-1)markDone(true);
+    const bot=stage.scrollTop+stage.clientHeight>=stage.scrollHeight-4&&R.i===R.pages.length-1;
+    if(bot)markDone(true);
+    updEnd(stage.scrollTop+stage.clientHeight>=stage.scrollHeight-60&&R.i===R.pages.length-1);
   });
 },{passive:true});
 
@@ -2278,6 +2432,7 @@ function upd(){
   s.max=n;s.value=R.i+1;s.disabled=false;
   s.style.direction=(R.mode==='page'&&dir()==='rtl')?'rtl':'ltr';
   if(e===n-1&&R.mode==='page')markDone(true,true);
+  if(R.mode==='page')updEnd(e===n-1);
   save();
 }
 function save(){
@@ -2291,8 +2446,8 @@ function markDone(v,quiet){
   p.done=v;p.t=Date.now();LS.set('p:'+R.key,p);updMark();syncSoon();
   if(!quiet&&v)toast('已標記為讀完');
 }
-function updMark(){const p=progOf(R.key);$('markBtn').textContent=p?.done?'標記為未讀完':'標記為已讀完'}
-$('markBtn').onclick=()=>{const p=progOf(R.key);markDone(!p?.done)};
+function updMark(){const p=progOf(R.key),b=$('markBtn');b.classList.toggle('on',!!p?.done);b.setAttribute('aria-label',p?.done?'已讀完（點一下改回未讀完）':'標記為已讀完')}
+$('markBtn').onclick=()=>{const p=progOf(R.key);markDone(!p?.done);if(p?.done)toast('已改回未讀完')};
 function jump(i){
   if(R.epub)return;
   if(R.mode==='page')show(i);
@@ -2320,11 +2475,97 @@ $('slider').onchange=e=>{
   if(R.epub){if(R.book?.locations.length())R.rend.display(R.book.locations.cfiFromPercentage(e.target.value/1000))}
   else jump(+e.target.value-1);
 };
-$('mode').onchange=e=>{setRd('mode',e.target.value);build()};
-// 電子書自己指定翻頁方向時，改方向就只記在這本書
-$('dir').onchange=e=>{setRd('dir',e.target.value,!rsSrc('dir',R.chain)&&R.ppd?R.chain[0]:null);if(R.mode==='page'&&!R.epub)show(R.i);else upd()};
-$('fit').onchange=e=>{setRd('fit',e.target.value);stage.className='paged fit-'+R.fit};
-$('spread').onchange=e=>{setRd('spread',e.target.value);if(R.mode==='page'&&!R.epub)show(R.i)};
+
+/* 自動播放：單頁模式定時翻頁，條漫模式慢慢往下捲；點一下畫面就停 */
+function startPlay(){
+  stopPlay();R.play=1;$('playBtn').innerHTML=ic(RI.pause);$('playBtn').setAttribute('aria-label','停止自動播放');
+  setUi(false);toast('自動播放中・點一下畫面停止');
+  if(R.mode==='scroll'&&!R.epub){
+    let last=performance.now(),acc=0;
+    const step=t=>{
+      if(!R.play)return;acc+=RS.autoSpd*Math.min(100,t-last)/1000;last=t;
+      const k=Math.floor(acc);if(k){stage.scrollTop+=k;acc-=k}
+      if(stage.scrollTop+stage.clientHeight>=stage.scrollHeight-2&&R.i>=R.pages.length-1){stopPlay();atEnd();return}
+      R.raf=requestAnimationFrame(step);
+    };
+    R.raf=requestAnimationFrame(step);
+  }else R.timer=setInterval(()=>{
+    if(!R.epub&&(R.i2??R.i)>=R.pages.length-1){stopPlay();atEnd();return}
+    if(R.epub&&R.atEnd){stopPlay();atEnd();return}
+    go(1);
+  },RS.autoSec*1000);
+}
+function stopPlay(){
+  if(!R.play)return;R.play=0;cancelAnimationFrame(R.raf);clearInterval(R.timer);
+  $('playBtn').innerHTML=ic(RI.play);$('playBtn').setAttribute('aria-label','自動播放');
+}
+function playTap(){if(!R.play)return false;stopPlay();R.stopT=Date.now();toast('已停止自動播放');return true}
+stage.addEventListener('pointerdown',playTap,true);
+$('playBtn').onclick=()=>R.play?stopPlay():startPlay();
+$('rsBtn').onclick=()=>{stopPlay();openSet('read')};
+
+/* 看到最後一頁：有下一本就浮出「看下一本」 */
+function updEnd(at){
+  const nx=at&&R.sibs?.[R.si+1],el=$('endNext');
+  if(!nx){el.hidden=true;el.dataset.k='';return}
+  if(el.dataset.k===nx.key&&!el.hidden)return;
+  el.dataset.k=nx.key;el.querySelector('b').textContent=bare(nx.name);
+  const im=el.querySelector('img');im.removeAttribute('src');
+  coverUrl(moved[nx.key]||nx.key).then(u=>{if(u&&el.dataset.k===nx.key)im.src=u});
+  el.hidden=false;
+}
+$('endNext').onclick=()=>{$('endNext').hidden=true;openSib(1)};
+
+/* 頁面縮圖、電子書目錄、同系列的集數 */
+function openToc(tab){
+  stopPlay();
+  const tabs=[];
+  if(R.epub)tabs.push(['toc','目錄']);else tabs.push(['pages','頁面']);
+  if(R.sibs)tabs.push(['sibs','集數']);
+  tab=tab||tabs[0][0];
+  const tb=$('tocTabs');tb.textContent='';
+  for(const[k,l]of tabs){const b=document.createElement('button');b.textContent=l;b.setAttribute('role','tab');b.classList.toggle('on',k===tab);b.setAttribute('aria-selected',k===tab);b.onclick=()=>openToc(k);tb.append(b)}
+  const body=$('tocBody');body.textContent='';R.tio?.disconnect();R.tio=null;
+  $('toc').hidden=false;
+  if(tab==='pages'){
+    const g=document.createElement('div');g.className='tg';let cur=null;
+    R.pages.forEach((p,i)=>{
+      const b=document.createElement('button');b.className='tp'+(i===R.i?' cur':'');b.dataset.i=i;
+      b.innerHTML='<i></i><span>'+(i+1)+'</span>';b.setAttribute('aria-label','第 '+(i+1)+' 頁');
+      b.onclick=()=>{closeToc();jump(i)};g.append(b);if(i===R.i)cur=b;
+    });
+    body.append(g);
+    const gen=R.gen;
+    R.tio=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){R.tio.unobserve(e.target);const i=+e.target.dataset.i;
+      thumbOf(i).then(u=>{if(gen===R.gen&&u)e.target.firstChild.style.backgroundImage='url("'+u+'")'}).catch(()=>{})}},{root:body,rootMargin:'300px 0px'});
+    for(const b of g.children)R.tio.observe(b);
+    requestAnimationFrame(()=>cur?.scrollIntoView({block:'center'}));
+  }else if(tab==='toc'){
+    const l=document.createElement('div');l.className='tl';
+    const walk=(items,d)=>{for(const it of items||[]){const b=document.createElement('button');b.className='lv'+Math.min(d,2);const s=document.createElement('span');s.textContent=(it.label||'').trim();b.append(s);b.onclick=()=>{closeToc();R.rend?.display(it.href)};l.append(b);walk(it.subitems,d+1)}};
+    walk(R.book?.navigation?.toc,0);
+    if(!l.children.length){const p=document.createElement('p');p.className='note';p.textContent='這本書沒有目錄';l.append(p)}
+    body.append(l);
+  }else{
+    const l=document.createElement('div');l.className='tl';let cur=null;
+    R.sibs.forEach((s,j)=>{
+      const b=document.createElement('button');if(j===R.si){b.className='cur';cur=b}
+      const im=document.createElement('img');im.alt='';const t=document.createElement('span');t.textContent=bare(s.name);
+      const st=stateOf(moved[s.key]||s.key),m=document.createElement('small');m.textContent=j===R.si?'正在看':st==='done'?'已讀完':st==='reading'?'讀到一半':'';m.style.color='#888';
+      b.append(im,t,m);coverUrl(moved[s.key]||s.key).then(u=>{if(u)im.src=u});
+      b.onclick=()=>{closeToc();if(j!==R.si)openSib(j-R.si)};l.append(b);
+    });
+    body.append(l);requestAnimationFrame(()=>cur?.scrollIntoView({block:'center'}));
+  }
+}
+function closeToc(){$('toc').hidden=true;R.tio?.disconnect();R.tio=null;$('tocBody').textContent=''}
+async function thumbOf(i){
+  if(R.thumbs.has(i))return R.thumbs.get(i);
+  const p=R.pages[i];const b=p.thumb?await p.thumb():one(await p.get());if(!b)return null;
+  const u=URL.createObjectURL(b);R.thumbs.set(i,u);return u;
+}
+$('tocBtn').onclick=()=>openToc();
+$('tocX').onclick=closeToc;
 
 /* 點擊、滑動、鍵盤 */
 function tapAt(x,w){
@@ -2335,7 +2576,7 @@ function tapAt(x,w){
   else setUi(!R.ui);
 }
 stage.addEventListener('click',e=>{
-  if(R.epub)return;
+  if(R.epub||Date.now()-(R.stopT||0)<600)return;
   if(R.mode==='page')return tapAt(e.clientX,innerWidth);
   const vp=e.target.closest('.vp');
   if(vp&&!vp.dataset.ok&&!vp.classList.contains('ok')){loadV(+vp.dataset.i);return}
@@ -2344,6 +2585,7 @@ stage.addEventListener('click',e=>{
 let tx=0,ty=0,tt=0;
 function tStart(e){const t=e.changedTouches[0];tx=t.clientX;ty=t.clientY;tt=Date.now()}
 function tEnd(e){
+  if(Date.now()-(R.stopT||0)<600)return;
   if(!RS.swipe||(R.mode!=='page'&&!R.epub))return;
   if(window.visualViewport&&visualViewport.scale>1.05)return;
   const t=e.changedTouches[0],dx=t.clientX-tx,dy=t.clientY-ty;
@@ -2369,7 +2611,7 @@ function buildEpub(){
   stage.className='';stage.innerHTML='<div id="epv"></div>';
   const book=ePub(R.epub),g=R.gen;R.book=book;
   const rend=book.renderTo('epv',{width:'100%',height:'100%',spread:'none',flow:'paginated',allowScriptedContent:false});R.rend=rend;
-  rend.themes.default({body:{color:(RS.bg==='#fff'?'#111':'#e6e6e6')+' !important',background:RS.bg+' !important','line-height':'1.8 !important'},a:{color:'#ff8a84 !important'},'img':{'max-width':'100% !important'}});
+  rend.themes.default({body:{color:(isLight(bgVal())?'#111':'#e6e6e6')+' !important',background:bgVal()+' !important','line-height':'1.8 !important'},a:{color:'#ff8a84 !important'},'img':{'max-width':'100% !important'}});
   rend.themes.fontSize(R.fs+'%');
   const saved=progOf(R.key);
   rend.display(saved?.cfi||undefined).catch(()=>rend.display());
@@ -2380,13 +2622,14 @@ function buildEpub(){
     R.cfi=loc.start.cfi;R.atEnd=!!loc.atEnd;
     if(book.locations.length()){R.pct=epPct(book,R.cfi);s.value=Math.round(R.pct*1000);$('rCount').textContent=$('pnum').textContent=Math.round(R.pct*100)+'%'}
     if(R.atEnd)markDone(true,true);
-    save();
+    updEnd(R.atEnd);save();
   });
   book.ready.then(()=>book.locations.generate(1200)).then(()=>{
     if(g!==R.gen)return;s.disabled=false;
     if(R.cfi){R.pct=epPct(book,R.cfi);s.value=Math.round(R.pct*1000);$('rCount').textContent=Math.round(R.pct*100)+'%';save()}
   }).catch(()=>{});
   rend.on('click',e=>{
+    if(playTap())return;
     if(Date.now()-(R.swiped||0)<400)return;
     const fr=e.view?.frameElement;const x=(fr?fr.getBoundingClientRect().left:0)+e.clientX;
     tapAt(x,innerWidth);
