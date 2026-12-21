@@ -92,6 +92,7 @@ main{max-width:1240px;margin:0 auto;padding:0 16px 64px}
 .sh{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
 .sh h2{font-size:19px;margin:0;line-height:1.3;overflow-wrap:anywhere}
 .sh small{color:var(--mute);font-size:13px}
+.sh .link{margin-left:auto;min-height:36px;font-size:13px}
 .books{--w:clamp(92px,25vw,128px);display:flex;gap:14px;overflow-x:auto;padding:10px 10px 4px;scroll-snap-type:x proximity;
   background:linear-gradient(var(--w1),var(--w2)) no-repeat 0 calc(10px + var(--w)*1.5)/100% 14px;scrollbar-width:thin}
 .book{flex:none;width:var(--w);scroll-snap-align:start;position:relative;background:none;border:0;padding:0;cursor:pointer;text-align:left;color:var(--ink)}
@@ -168,7 +169,7 @@ main{max-width:1240px;margin:0 auto;padding:0 16px 64px}
     <div class="box">
       <h3>雲端書櫃資料夾</h3>
       <div id="libList" class="libs"></div>
-      <p class="note">每次打開會自動檢查有沒有新書，也可以按主畫面的「重新掃描」。</p>
+      <p class="note">每次打開會自動檢查有沒有新書，也可以按主畫面的「重新掃描」。要移除書，請在主畫面系列標題旁按「移除」。</p>
     </div>
     <div class="box">
       <h3>Google 登入設定（只需做一次）</h3>
@@ -220,6 +221,17 @@ main{max-width:1240px;margin:0 auto;padding:0 16px 64px}
       <div id="bdSerBox" hidden><input type="text" id="bdSerIn" aria-label="系列名稱"><button id="bdSerOk" class="btn pri" style="width:100%">儲存系列名稱</button></div>
       <button id="bdDel" class="btn danger">從書櫃移除</button>
       <button id="bdClose" class="btn">取消</button>
+    </div>
+  </div>
+</div>
+
+<div id="serDlg" class="dlg" hidden>
+  <div class="pane">
+    <h3 id="sdName"></h3>
+    <div id="sdInfo" class="note"></div>
+    <div class="acts">
+      <button id="sdDel" class="btn danger">移除整個系列</button>
+      <button id="sdClose" class="btn">取消</button>
     </div>
   </div>
 </div>
@@ -410,6 +422,7 @@ function addToShelf(b){
   saveShelf();
 }
 async function removeFromShelf(key){
+  hideKeys(shelf.filter(e=>e.key===key));
   shelf=shelf.filter(e=>e.key!==key);saveShelf();
   LS.del('p:'+key);LS.del('pw:'+key);
   try{await idb.del('files',key);await idb.del('covers',key)}catch{}
@@ -417,6 +430,24 @@ async function removeFromShelf(key){
   renderShelf();
 }
 const seriesBooks=s=>shelf.filter(e=>e.series===s).sort(nsort);
+// 被手動移除的雲端書：{key:libId}，重新掃描時不再加回
+const hidden=()=>LS.get('hide',{});
+function hideKeys(es){const h=hidden();for(const e of es)if(e.lib)h[e.key]=e.lib;LS.set('hide',h)}
+async function removeSeries(bs){
+  const keys=new Set(bs.map(e=>e.key));
+  // 某個雲端書櫃的書全部被移除 → 直接移除該書櫃
+  const libs=LS.get('libs',[]),gone=new Set();
+  for(const l of libs){const mine=shelf.filter(e=>e.lib===l.id);if(mine.length&&mine.every(e=>keys.has(e.key)))gone.add(l.id)}
+  if(gone.size){LS.set('libs',libs.filter(l=>!gone.has(l.id)));const h=hidden();for(const k in h)if(gone.has(h[k]))delete h[k];LS.set('hide',h)}
+  hideKeys(bs.filter(e=>e.lib&&!gone.has(e.lib)));
+  shelf=shelf.filter(e=>!keys.has(e.key));saveShelf();
+  for(const e of bs){
+    if(e.src==='local'){LS.del('p:'+e.key);LS.del('pw:'+e.key);try{await idb.del('files',e.key)}catch{}}
+    try{await idb.del('covers',e.key)}catch{}
+    coverKeys.delete(e.key);const u=coverUrls.get(e.key);if(u){URL.revokeObjectURL(u);coverUrls.delete(e.key)}
+  }
+  renderShelf();renderLibs();
+}
 
 /* ---------- 封面 ---------- */
 const coverKeys=new Set(),coverUrls=new Map();
@@ -507,7 +538,9 @@ function renderShelf(){
     const h=document.createElement('h2');h.textContent=s;
     const all=s==='單行本・其他'?bs:shelf.filter(x=>x.series===s);
     const sm=document.createElement('small');sm.textContent=`${all.length} 本・讀完 ${all.filter(x=>stateOf(x.key)==='done').length}`;
-    hd.append(h,sm);
+    const rm=document.createElement('button');rm.className='link';rm.textContent='移除';rm.setAttribute('aria-label','移除「'+s+'」');
+    rm.onclick=()=>seriesMenu(s,all);
+    hd.append(h,sm,rm);
     const row=document.createElement('div');row.className='books';
     bs.forEach(e=>row.append(bookEl(e)));
     sec.append(hd,row);box.append(sec);
@@ -531,6 +564,19 @@ function renderHero(){
 $('chips').onclick=e=>{const f=e.target.closest('button')?.dataset.f;if(!f)return;filter=f;for(const b of $('chips').children)b.setAttribute('aria-pressed',b.dataset.f===f);renderShelf()};
 $('q').oninput=renderShelfSoon;$('sortSel').onchange=e=>{LS.set('sort',e.target.value);renderShelf()};
 $('sortSel').value=LS.get('sort','recent');
+
+/* 系列選單 */
+let serBs=null;
+function seriesMenu(s,bs){
+  serBs=bs;$('sdName').textContent='移除「'+s+'」';
+  const nl=bs.filter(e=>e.src==='local').length;
+  $('sdInfo').textContent=`共 ${bs.length} 本會從書櫃移除。`+(nl?`其中 ${nl} 本是手機加入的，檔案會一併刪除。`:'')+(nl<bs.length?'雲端硬碟裡的檔案不會被刪，重新掃描也不會再加回來。':'');
+  $('serDlg').hidden=false;
+}
+const closeSer=()=>$('serDlg').hidden=true;
+$('sdClose').onclick=closeSer;
+$('serDlg').onclick=e=>{if(e.target.id==='serDlg')closeSer()};
+$('sdDel').onclick=async()=>{const n=serBs.length;closeSer();await removeSeries(serBs);toast(`已移除 ${n} 本`)};
 
 /* 單本選單 */
 let menuE=null;
@@ -701,7 +747,8 @@ async function scanAll(quiet){
       const keys=new Set(found.map(e=>e.key));
       const before=shelf.length;
       shelf=shelf.filter(e=>e.lib!==lib.id||keys.has(e.key));removed+=before-shelf.length;
-      for(const e of found){if(!inShelf(e.key))added++;addToShelf(e)}
+      const h=hidden();
+      for(const e of found){if(h[e.key])continue;if(!inShelf(e.key))added++;addToShelf(e)}
     }
     LS.set('scanT',Date.now());
   }catch(e){if(!quiet)toast('掃描失敗：'+e.message)}
@@ -715,6 +762,7 @@ $('setLib').onclick=()=>{
   const top=stack.at(-1);if(!top||top.id==='shared'||top.id==='drives'){toast('請先進入一個資料夾');return}
   const libs=LS.get('libs',[]);
   if(!libs.some(l=>l.id===top.id))libs.push({id:top.id,name:top.name,drive:top.drive||null});
+  const h=hidden();for(const k in h)if(h[k]===top.id)delete h[k];LS.set('hide',h);
   LS.set('libs',libs);closeDrive();scanAll(false);
 };
 function renderLibs(){
@@ -722,9 +770,7 @@ function renderLibs(){
   if(!libs.length){box.textContent='還沒有設定。到「雲端硬碟」進入放漫畫的資料夾，按「設為書櫃」。';return}
   for(const l of libs){
     const d=document.createElement('div');const s=document.createElement('span');s.textContent=l.name+'（'+shelf.filter(e=>e.lib===l.id).length+' 本）';
-    const b=document.createElement('button');b.className='link';b.textContent='移除';
-    b.onclick=()=>{LS.set('libs',LS.get('libs',[]).filter(x=>x.id!==l.id));shelf=shelf.filter(e=>e.lib!==l.id);saveShelf();renderLibs();renderShelf();toast('已移除這個雲端書櫃（閱讀紀錄保留）')};
-    d.append(s,b);box.append(d);
+    d.append(s);box.append(d);
   }
 }
 
