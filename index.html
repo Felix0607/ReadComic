@@ -468,6 +468,18 @@ function guessSeries(name,folder){
   return folder||base;
 }
 
+// 一次選了多本：都是同一系列就用系列名稱，否則用檔名共同的開頭，都對不上就叫「新資料夾」
+function guessGroup(names){
+  if(!names.length)return'新資料夾';
+  const ser=names.map(n=>guessSeries(n,'')),bases=names.map(n=>n.replace(/\.[a-z0-9]{2,4}$/i,'').trim());
+  if(names.length>1&&ser.every(x=>x&&x===ser[0])&&ser[0]!==bases[0])return ser[0];
+  if(names.length===1)return ser[0]||'新資料夾';
+  const strip=x=>x.replace(/^[\s\d.、:：\-_()（）\[\]【】#]+/,'');
+  let p=strip(bases[0]);for(const b of bases.slice(1).map(strip)){let i=0;while(i<p.length&&p[i]===b[i])i++;p=p.slice(0,i)}
+  p=p.replace(VOL,'').replace(/[\s_\-.・:：、(（\[【第]+$/,'').trim();
+  return [...p].length>=2?p:'新資料夾';
+}
+
 /* ---------- 小工具 ---------- */
 const iOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 let tT;
@@ -1123,7 +1135,7 @@ async function onLocal(files){
   let base=curF;
   // 一次選了多本（沒有資料夾結構）→ 問要不要放進新資料夾
   if(!items.some(x=>x.rel.includes('/'))&&books.length+(g.size?1:0)>1){
-    const guess=guessSeries(books[0]?.f.name||'','')||'新資料夾';
+    const guess=guessGroup(books.map(x=>x.f.name));
     const r=await ask({title:`加入 ${books.length+(g.size?1:0)} 本`,note:'要放進一個新資料夾嗎？可以改名稱。',input:guess,buttons:[{k:'new',label:'放進新資料夾',cls:'pri'},{k:'here',label:curF?'直接放在「'+fById(curF).name+'」':'直接放在最外層'}]});
     if(!r)return;
     if(r.k==='new'&&r.v.trim())base=mkFolder(r.v.trim(),curF).id;
