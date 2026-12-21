@@ -498,7 +498,7 @@ function guessGroup(names){
 }
 
 /* ---------- 小工具 ---------- */
-const BUILD='20261221164715';
+const BUILD='20261221164904';
 const iOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 let tT;
 function toast(m,label,fn){
@@ -1163,9 +1163,9 @@ async function onLocal(files){
   // 一次選了多本（沒有資料夾結構）→ 問要不要放進新資料夾
   if(!items.some(x=>x.rel.includes('/'))&&books.length+(g.size?1:0)>1){
     const guess=guessGroup(books.map(x=>x.f.name));
-    const r=await ask({title:`加入 ${books.length+(g.size?1:0)} 本`,note:'要放進一個新資料夾嗎？可以改名稱。',input:guess,buttons:[{k:'new',label:'放進新資料夾',cls:'pri'},{k:'here',label:curF?'直接放在「'+fById(curF).name+'」':'直接放在最外層'}]});
+    const r=await ask({title:`加入 ${books.length+(g.size?1:0)} 本`,note:'要放進一個新資料夾嗎？可以改名稱。',input:guess==='新資料夾'?'':guess,ph:'新資料夾',buttons:[{k:'new',label:'放進新資料夾',cls:'pri'},{k:'here',label:curF?'直接放在「'+fById(curF).name+'」':'直接放在最外層'}]});
     if(!r)return;
-    if(r.k==='new'&&r.v.trim())base=mkFolder(r.v.trim(),curF).id;
+    if(r.k==='new')base=mkFolder(r.v.trim()||'新資料夾',curF).id;
   }
   const dirF=new Map();
   const ensure=path=>{
