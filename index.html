@@ -493,6 +493,7 @@ function guessGroup(names){
 }
 
 /* ---------- 小工具 ---------- */
+const BUILD='20261221162130';
 const iOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 let tT;
 function toast(m,label,fn){
@@ -2285,6 +2286,18 @@ history.replaceState({f:curF},'');
 renderShelf();renderAuth();renderSync();
 upPill();
 navigator.storage?.persist?.().catch(()=>{});
+// 有新版本時提示更新（加到主畫面的 App 常常會一直用舊版）
+let verAt=0;
+async function checkVer(){
+  if(!hosted||Date.now()-verAt<120000)return;verAt=Date.now();
+  try{
+    const t=await(await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text();
+    const v=/const BUILD='([^']+)'/.exec(t)?.[1];
+    if(v&&v!==BUILD)toast('書櫃有新版本','更新',()=>location.reload());
+  }catch{}
+}
+setTimeout(checkVer,2500);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkVer()});
 if(authed()){(syncOK?syncNow():Promise.resolve()).finally(()=>{autoScan();upPump()})}
 else if(LS.get('signed',0)&&cid()&&hosted)setTimeout(()=>{if(!authed())toast('雲端硬碟連線已過期','重新連接',()=>login())},800);
 }
