@@ -17,16 +17,29 @@ export function srcOf(e){
     return{...e,load:async()=>idb.get('files',e.key)};
   }
   if(e.kind==='folder')return{...e,load:onp=>dl(e.id,onp,e.size)};
-  return{...e,load:async onp=>{
-    if(isCached(e.key)){const b=await localCopy(e.key);if(b)return b}
-    if(lru()[e.key]){const b=await localCopy(e.key);if(b){lruTouch(e.key,b.size);return b}lruDrop(e.key)}
+  return{...e,load:async(onp,fresh)=>{
+    // fresh：手機裡那份讀不出來，丟掉重新下載
+    if(fresh)lruDrop(e.key);
+    else{
+      if(isCached(e.key)){const b=await readable(await localCopy(e.key));if(b)return b}
+      if(lru()[e.key]){const b=await readable(await localCopy(e.key));if(b){lruTouch(e.key,b.size);return b}lruDrop(e.key)}
+    }
     let b=await dl(e.id,onp,e.size);
     // 先存進手機再打開：之後就算閱讀時當掉也已經存好；改讀手機裡那份，下載的那份就能從記憶體放掉
     if(cacheCap()&&b.size>8e6)loadingShow('存到手機…',cancelBtn);
-    if(await lruAdd(e.key,b)){const d=await localCopy(e.key);if(d)b=d}
+    if(fresh&&isCached(e.key)){
+      // 自己上傳、本來就留在手機的那份壞了：換成剛下載的
+      try{await idb.put('files',cacheKey(e.key),b);const d=await readable(await localCopy(e.key));if(d)b=d}catch{}
+    }else if(await lruAdd(e.key,b)){const d=await readable(await localCopy(e.key));if(d)b=d;else lruDrop(e.key)}
     return b;
   }};
 }
+// Safari 有時會把存在手機裡的大檔內容清掉（讀的時候出現「The object can not be found here.」）：先讀頭尾試試看
+export async function readable(b){
+  if(!b)return null;
+  try{await b.slice(0,64).arrayBuffer();if(b.size>64)await b.slice(b.size-64).arrayBuffer();return b}catch{return null}
+}
+export const lostBlob=e=>e&&(e.name==='NotFoundError'||e.name==='NotReadableError'||/can ?not be found|could not be read/i.test(e.message||''));
 /* 雲端書的本地緩存：看過的書存一份在手機，下次直接開；超過上限先清最久沒看的 */
 export const lru=()=>LS.get('lru',{});
 export const cacheCap=()=>LS.get('cacheCap',1024)*1024*1024;
@@ -87,10 +100,17 @@ export async function openSource(s,sibs=null,si=-1){
       if(!fs)throw new Error('手機裡的檔案已不在書櫃中，請重新加入');
       r={pages:fs.map(f=>({name:f.name,get:async()=>f}))};
     }else{
-      const blob=await s.load((g,t)=>loadingProg(g,t));
+      let blob=await s.load((g,t)=>loadingProg(g,t));
       if(!blob)throw new Error('找不到檔案，請重新從手機加入');
       if(tok!==openTok)return;
-      r=await parseBook(s,blob,false);
+      try{r=await parseBook(s,blob,false)}
+      catch(e){
+        // 手機裡那份壞掉了：雲端的書就重新下載一次
+        if(!lostBlob(e)||s.src!=='drive')throw e;
+        loadingShow('「'+bare(s.name)+'」重新下載…',cancelBtn);
+        blob=await s.load((g,t)=>loadingProg(g,t),true);if(tok!==openTok)return;
+        r=await parseBook(s,blob,false);
+      }
       if(!r)return;
     }
     if(tok!==openTok){try{r.cleanup?.()}catch{}return}
