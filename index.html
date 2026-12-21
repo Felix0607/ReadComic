@@ -51,8 +51,9 @@ main{max-width:1240px;margin:0 auto;padding:0 16px 64px}
 #intro h1{font-size:clamp(26px,7vw,40px);line-height:1.05;margin:12px 0 8px;font-weight:700}
 #intro p{color:var(--mute);margin:0 0 4px;max-width:60ch}
 .adds{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 4px}
-.chips{display:flex;gap:6px;overflow-x:auto;padding:4px 0}
-.chips button{flex:none;min-height:40px;padding:0 14px;border-radius:20px;border:1px solid var(--line);background:var(--card);cursor:pointer}
+.chips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:4px 0}
+.chips button{min-width:0;min-height:40px;padding:0 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px;border-radius:20px;border:1px solid var(--line);background:var(--card);cursor:pointer}
+.chips button small{font-size:12px;opacity:.75;font-variant-numeric:tabular-nums}
 .chips button[aria-pressed=true]{background:var(--ink);color:var(--wall);border-color:var(--ink)}
 .tools{display:flex;gap:8px;margin:8px 0}
 .tools input,.tools select{min-height:44px;font-size:16px;border:1px solid var(--line);border-radius:10px;background:var(--card);padding:0 12px}
@@ -498,7 +499,7 @@ function guessGroup(names){
 }
 
 /* ---------- 小工具 ---------- */
-const BUILD='20261221164904';
+const BUILD='20261221165825';
 const iOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 let tT;
 function toast(m,label,fn){
@@ -900,7 +901,7 @@ function renderShelf(){
   $('intro').hidden=!empty;$('introAdd').hidden=!empty;$('shelfTools').hidden=empty;
   $('rescan').hidden=!LS.get('libs',[]).some(l=>l.sync!==false);
   const scope=curF?booksUnder(curF):shelf;
-  for(const b of $('chips').children){const f=b.dataset.f;const n=f==='all'?scope.length:scope.filter(e=>stateOf(e.key)===f).length;b.textContent=({all:'全部',reading:'閱讀中',new:'未讀',done:'已讀完'})[f]+' '+n}
+  for(const b of $('chips').children){const f=b.dataset.f;const n=f==='all'?scope.length:scope.filter(e=>stateOf(e.key)===f).length;b.textContent=({all:'全部',reading:'閱讀中',new:'未讀',done:'已讀完'})[f]+' ';const sm=document.createElement('small');sm.textContent=n;b.append(sm)}
   const{fs,bs,under,q}=itemsHere();
   renderHero(!!q);renderPath(fs.length+bs.length);
   const box=$('items');box.className='items '+view+(selecting?' selecting':'');box.textContent='';
