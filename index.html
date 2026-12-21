@@ -11,12 +11,10 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20aria-hidden%3D%22true%22%20viewBox%3D%220%200%2034%2034%22%20fill%3D%22none%22%20stroke%3D%22%23111%22%20stroke-width%3D%221%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Crect%20x%3D%220%22%20y%3D%220%22%20width%3D%2234%22%20height%3D%2234%22%20rx%3D%228%22%20fill%3D%22%23fff%22%20stroke%3D%22none%22/%3E%3Cpath%20d%3D%22M8.4%2031.2C5.8%2027.4%206.3%2020.6%2011.2%2016.8c1.5-1.1%202.7-2.2%203.3-3.7L14.4%206.3l3.1%202.7c.9-.3%201.9-.3%202.9%200l2.9-2.5-.1%204c.5.8.8%201.6.9%202.5-.6.5-1.3.8-2.1.9-.3%202-.5%204.6-.2%207.4.3%203%20.8%206.1.7%209.8%22/%3E%3Cpath%20d%3D%22M20.7%2031.2h2.2%22/%3E%3Cpath%20d%3D%22M8.4%2031.2h7c-.5-2.6.3-5.1%202.4-6.7%22/%3E%3Cpath%20d%3D%22M8.4%2031.2c-4.2.2-6.3-2.4-5.4-5.4.5-1.7%201.9-2.6%203.3-2.5%22/%3E%3Cpath%20d%3D%22M18.9%2010.9c.5.4%201.2.4%201.7%200%22%20stroke-width%3D%22.6%22/%3E%3Cpath%20d%3D%22M24.4%2030.6c1.3-.8%202.7-.8%204%20.1%201.3-.9%202.7-.9%204-.1l-.3-3.9c-1.3-.7-2.6-.7-3.7.2-1.1-.9-2.4-.9-3.7-.2z%22%20stroke-width%3D%22.9%22/%3E%3Cpath%20d%3D%22M28.4%2026.9v3.8%22%20stroke-width%3D%22.6%22/%3E%3C/svg%3E">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--wall:light-dark(#f4f4f4,#0d0d0d);--card:light-dark(#ffffff,#1a1a1a);--ink:light-dark(#111111,#f2f2f2);--mute:light-dark(#6b6b6b,#9c9c9c);--line:light-dark(#dcdcdc,#2e2e2e);--acc:var(--ink);--on-acc:var(--wall);--danger:light-dark(#c62828,#ff6b6b)}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--wall);color:var(--ink);font:15px/1.55 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+body{margin:0;background:var(--wall);color:var(--ink);font:15px/1.55 -apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang TC","Heiti TC","Microsoft JhengHei",system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 body.reading,body.sheeted{overflow:hidden}
 button,input,select{font:inherit;color:inherit}
 a{color:var(--acc)}
@@ -35,7 +33,7 @@ a{color:var(--acc)}
 
 <style>
 .top{display:flex;align-items:center;gap:8px;padding:12px 16px;max-width:1240px;margin:0 auto}
-.brand{display:flex;align-items:center;gap:10px;font-weight:900;font-size:17px;margin-right:auto}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:17px;margin-right:auto}
 .brand svg{width:34px;height:34px;flex:none}
 .top{gap:4px}
 .brand{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -50,7 +48,7 @@ main{max-width:1240px;margin:0 auto;padding:0 16px 64px}
 #hero b{display:block;font-size:clamp(16px,4.6vw,23px);line-height:1.2;margin:2px 0 6px;overflow-wrap:anywhere}
 #hero .pb{height:5px;background:#3a3a3a;border-radius:3px;overflow:hidden;margin:6px 0 12px}
 #hero .pb i{display:block;height:100%;background:#f2f2f2}
-#intro h1{font-size:clamp(26px,7vw,40px);line-height:1.05;margin:12px 0 8px;font-weight:900}
+#intro h1{font-size:clamp(26px,7vw,40px);line-height:1.05;margin:12px 0 8px;font-weight:700}
 #intro p{color:var(--mute);margin:0 0 4px;max-width:60ch}
 .adds{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 4px}
 .chips{display:flex;gap:6px;overflow-x:auto;padding:4px 0}
@@ -121,7 +119,7 @@ main{max-width:1240px;margin:0 auto;padding:0 16px 64px}
 .list .cv{width:72px}
 .grid .cv{width:100%}
 .cv img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.cv .t{-webkit-line-clamp:3!important;font-weight:900;font-size:10px;line-height:1.25;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}
+.cv .t{-webkit-line-clamp:3!important;font-weight:700;font-size:10px;line-height:1.25;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}
 .cv .ph{display:flex;flex-direction:column;align-items:center;gap:4px;width:100%}
 .cv .ph svg{width:64%;max-width:96px;height:auto;opacity:.9}
 .cv.has .ph{visibility:hidden}
@@ -143,7 +141,7 @@ main{max-width:1240px;margin:0 auto;padding:0 16px 64px}
 .grid .tx .bt svg{display:none}
 .grid .it .more{position:absolute;right:4px;top:4px;width:34px;height:34px;background:rgba(0,0,0,.5);color:#fff;z-index:2}
 .it .ck{display:none}
-.selecting .it .ck{display:grid;place-items:center;position:absolute;left:4px;top:12px;width:26px;height:26px;border-radius:50%;border:2px solid #fff;background:rgba(0,0,0,.35);z-index:2;pointer-events:none;color:#fff;font-size:15px;font-weight:900}
+.selecting .it .ck{display:grid;place-items:center;position:absolute;left:4px;top:12px;width:26px;height:26px;border-radius:50%;border:2px solid #fff;background:rgba(0,0,0,.35);z-index:2;pointer-events:none;color:#fff;font-size:15px;font-weight:700}
 .grid.selecting .it .ck{top:6px;left:6px}
 .selecting .it.on .ck{background:var(--ink);border-color:var(--ink);color:var(--wall)}
 .selecting .it.on{background:color-mix(in srgb,var(--ink) 10%,transparent)}
@@ -164,7 +162,7 @@ main{max-width:1240px;margin:0 auto;padding:0 16px 64px}
 .shd h2{margin:0 auto 0 0;font-size:18px}
 .list{display:grid;gap:8px;margin-top:10px}
 .item{display:grid;grid-template-columns:48px minmax(0,1fr) auto;align-items:center;gap:12px;width:100%;text-align:left;padding:8px 12px 8px 8px;border:1px solid var(--line);border-radius:12px;background:var(--card);cursor:pointer;min-height:60px}
-.ic{display:grid;place-items:center;width:48px;height:44px;border-radius:8px;color:#fff;font-size:11px;font-weight:900;background:#777}
+.ic{display:grid;place-items:center;width:48px;height:44px;border-radius:8px;color:#fff;font-size:11px;font-weight:700;background:#777}
 .k-folder .ic{background:#444}.k-pdf .ic{background:#2a2a2a}.k-epub .ic{background:#555}.k-zip .ic{background:#383838}
 .nm{font-weight:700;overflow-wrap:anywhere;line-height:1.35}
 .sub{font-size:12px;color:var(--mute);white-space:nowrap}
@@ -183,6 +181,34 @@ main{max-width:1240px;margin:0 auto;padding:0 16px 64px}
 .box input[type=text],#cid{width:100%;min-height:44px;font-size:16px;border:1px solid var(--line);border-radius:10px;background:var(--wall);padding:0 12px;margin:6px 0 10px}
 .ckl{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--mute);min-height:44px}
 .ckl input{width:20px;height:20px;flex:none}
+/* 設定頁：分組清單 */
+.sg{background:var(--card);border-radius:14px;margin-top:14px;overflow:hidden}
+.sg.pad{padding:14px 16px}
+.sg ol{padding-left:22px;margin:4px 0 12px}
+.sg li{margin-bottom:6px}
+.sg code{background:var(--wall);padding:2px 6px;border-radius:6px;overflow-wrap:anywhere}
+.sh{margin:22px 4px -6px;font-size:12px;font-weight:600;color:var(--mute)}
+.sn{margin:8px 4px 0}
+.si{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:0 14px;border:0;background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer;position:relative}
+.si+.si::before{content:"";position:absolute;top:0;left:48px;right:0;border-top:1px solid var(--line)}
+.sg.noic .si+.si::before{left:14px}
+.si>svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.si>span:not(.sw){flex:1;min-width:0}
+.si>em{font-style:normal;color:var(--mute);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:55%}
+button.si[data-go]::after{content:"";width:8px;height:8px;border:solid var(--mute);border-width:2px 2px 0 0;transform:rotate(45deg);margin-left:2px;flex:none}
+.si select{appearance:none;-webkit-appearance:none;border:0;background:none;color:var(--mute);font-size:16px;text-align:right;text-align-last:right;padding:0 18px 0 4px;min-height:44px;max-width:60%;cursor:pointer;background-image:linear-gradient(45deg,transparent 50%,var(--mute) 50%),linear-gradient(135deg,var(--mute) 50%,transparent 50%);background-position:right 6px center,right 1px center;background-size:5px 5px;background-repeat:no-repeat}
+.si input[type=range]{flex:1;max-width:55%;accent-color:var(--ink)}
+.sw{position:relative;width:51px;height:31px;flex:none}
+.sw input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer;z-index:1}
+.sw i{position:absolute;inset:0;border-radius:16px;background:var(--line);transition:background .2s}
+.sw i::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.25);transition:transform .2s}
+.sw input:checked+i{background:var(--ink)}
+.sw input:checked+i::after{background:var(--wall)}
+.sw input:checked+i::after{transform:translateX(20px)}
+.sw input:focus-visible+i{outline:2px solid var(--ink);outline-offset:2px}
+.si .ck{width:18px;height:10px;border:solid var(--ink);border-width:0 0 2px 2px;transform:rotate(-45deg) translateY(-3px);visibility:hidden}
+.si[aria-checked=true] .ck{visibility:visible}
+#setBack{margin-left:-8px}
 .libs{display:grid;gap:6px;margin:8px 0}
 .libs div span:first-child{margin-right:auto}
 .libs div{display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--line);padding:4px 0}
@@ -214,40 +240,65 @@ main{max-width:1240px;margin:0 auto;padding:0 16px 64px}
 
 <div id="setPanel" class="sheet" hidden>
   <div class="in">
-    <div class="shd"><h2>設定</h2><button id="setClose" class="btn">完成</button></div>
-    <div class="box">
-      <h3>雲端同步</h3>
-      <p id="syncTxt" class="note"></p>
-      <button id="syncBtn" class="btn">立即同步</button>
-    </div>
-    <div class="box">
-      <h3>從雲端硬碟匯入的資料夾</h3>
-      <div id="libList" class="libs"></div>
-      <p class="note">也可以在書櫃裡該資料夾的「⋯」選單刪除，或開關自動同步新檔案。</p>
-    </div>
-    <div class="box">
-      <h3>Google 登入設定（只需做一次）</h3>
-      <ol>
-        <li>到 <a href="https://console.cloud.google.com/" target="_blank" rel="noopener">Google Cloud Console</a> 建立專案，在「API 和服務 → 程式庫」啟用 <b>Google Drive API</b>。</li>
-        <li>「OAuth 同意畫面」選「外部」，維持「測試」狀態，在「測試使用者」加入自己的 Gmail。</li>
-        <li>「憑證 → 建立憑證 → OAuth 用戶端 ID」，類型選「網頁應用程式」，「已授權的 JavaScript 來源」填：<code id="origin"></code></li>
-        <li>把用戶端 ID 貼在下面，或直接寫進 index.html 最下方的 <code>CLIENT_ID</code>。</li>
-      </ol>
-      <label for="cid"><b>OAuth 用戶端 ID</b></label>
-      <input id="cid" placeholder="123456-xxxx.apps.googleusercontent.com" autocomplete="off" spellcheck="false">
-      <button id="saveCid" class="btn pri">儲存</button>
-      <button id="logoutBtn" class="link" hidden>登出 Google</button>
-    </div>
-    <div class="box">
-      <h3>閱讀紀錄與空間</h3>
-      <p id="usage" class="note"></p>
-      <div class="row">
-        <button id="expBtn" class="btn">匯出紀錄備份</button>
-        <label for="impIn" class="btn">匯入紀錄</label>
-        <input type="file" id="impIn" class="vh" accept=".json,application/json">
+    <div class="shd"><button id="setBack" class="hb" aria-label="返回設定" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button><h2 id="setTitle">設定</h2><button id="setClose" class="btn">完成</button></div>
+
+    <div class="sp" data-p="main">
+      <div class="sg">
+        <button class="si" data-go="read"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.5C10 5 7 4.5 3.5 5v13c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5z"/><path d="M12 6.5v13"/></svg><span>閱讀設定</span><em id="vRead"></em></button>
+        <button class="si" data-go="src"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 14 6 6.5h12l2.5 7.5v3.5a1 1 0 0 1-1 1h-15a1 1 0 0 1-1-1z"/><path d="M3.5 14h17"/><path d="M16.5 16.2h.01"/></svg><span>書源設定</span><em id="vSrc"></em></button>
+        <button class="si" data-go="sync"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18.5h10a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.1 10.6 4 4 0 0 0 7 18.5z"/></svg><span>雲端同步</span><em id="vSync"></em></button>
       </div>
-      <p class="note">紀錄存在這台裝置的瀏覽器。iPhone 請把網頁「加入主畫面」再從主畫面開啟，紀錄才不會被 Safari 清掉。換裝置時可用匯出／匯入。</p>
-      <button id="clrAll" class="link">清空書櫃與所有紀錄</button>
+      <div class="sg">
+        <button class="si" data-go="look"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/></svg><span>外觀</span><em id="vLook"></em></button>
+      </div>
+      <div class="sg">
+        <button class="si" data-go="data"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="5.5" rx="7.5" ry="2.8"/><path d="M4.5 5.5v13c0 1.5 3.4 2.8 7.5 2.8s7.5-1.3 7.5-2.8v-13"/><path d="M4.5 12c0 1.5 3.4 2.8 7.5 2.8s7.5-1.3 7.5-2.8"/></svg><span>紀錄與空間</span><em id="vData"></em></button>
+      </div>
+    </div>
+
+    <div class="sp" data-p="read" hidden><div id="rsBox"></div></div>
+
+    <div class="sp" data-p="src" hidden>
+      <h4 class="sh">從雲端硬碟匯入的資料夾</h4>
+      <div class="sg pad"><div id="libList" class="libs"></div></div>
+      <p class="note sn">在書櫃按右上角＋「從雲端硬碟匯入資料夾」可以加入新的。也可以在書櫃裡該資料夾的「⋯」選單開關自動同步新檔案。</p>
+      <h4 class="sh">Google 登入設定（只需做一次）</h4>
+      <div class="sg pad">
+        <ol>
+          <li>到 <a href="https://console.cloud.google.com/" target="_blank" rel="noopener">Google Cloud Console</a> 建立專案，在「API 和服務 → 程式庫」啟用 <b>Google Drive API</b>。</li>
+          <li>「OAuth 同意畫面」選「外部」，維持「測試」狀態，在「測試使用者」加入自己的 Gmail。</li>
+          <li>「憑證 → 建立憑證 → OAuth 用戶端 ID」，類型選「網頁應用程式」，「已授權的 JavaScript 來源」填：<code id="origin"></code></li>
+          <li>把用戶端 ID 貼在下面，或直接寫進 index.html 最下方的 <code>CLIENT_ID</code>。</li>
+        </ol>
+        <label for="cid"><b>OAuth 用戶端 ID</b></label>
+        <input id="cid" placeholder="123456-xxxx.apps.googleusercontent.com" autocomplete="off" spellcheck="false">
+        <button id="saveCid" class="btn pri">儲存</button>
+        <button id="logoutBtn" class="link" hidden>登出 Google</button>
+      </div>
+    </div>
+
+    <div class="sp" data-p="sync" hidden>
+      <div class="sg pad">
+        <p id="syncTxt" class="note"></p>
+        <button id="syncBtn" class="btn">立即同步</button>
+      </div>
+    </div>
+
+    <div class="sp" data-p="look" hidden>
+      <div class="sg" id="lookBox"></div>
+    </div>
+
+    <div class="sp" data-p="data" hidden>
+      <div class="sg pad">
+        <p id="usage" class="note"></p>
+        <div class="row">
+          <button id="expBtn" class="btn">匯出紀錄備份</button>
+          <label for="impIn" class="btn">匯入紀錄</label>
+          <input type="file" id="impIn" class="vh" accept=".json,application/json">
+        </div>
+        <p class="note">紀錄存在這台裝置的瀏覽器。iPhone 請把網頁「加入主畫面」再從主畫面開啟，紀錄才不會被 Safari 清掉。換裝置時可用匯出／匯入。</p>
+      </div>
+      <div class="sg"><button id="clrAll" class="si danger"><span>清空書櫃與所有紀錄</span></button></div>
     </div>
   </div>
 </div>
@@ -283,6 +334,23 @@ main{max-width:1240px;margin:0 auto;padding:0 16px 64px}
 #stage.paged.fit-width{display:block;overflow-y:auto}
 #stage.paged img{display:block;width:100%;height:100%;object-fit:contain}
 #stage.paged.fit-width img{height:auto;max-width:1000px;margin:0 auto}
+#pwrap{display:flex;width:100%;height:100%;justify-content:center}
+#pwrap.rtl{flex-direction:row-reverse}
+#pwrap img[hidden]{display:none!important}
+#stage.paged #pwrap img{flex:1;min-width:0;width:100%;height:100%;object-fit:contain}
+#pwrap.two img:first-child{object-position:right center}
+#pwrap.two img:last-child{object-position:left center}
+#pwrap.two.rtl img:first-child{object-position:left center}
+#pwrap.two.rtl img:last-child{object-position:right center}
+#stage.paged.fit-width #pwrap{height:auto;max-width:1000px;margin:0 auto;align-items:flex-start}
+#stage.paged.fit-width #pwrap.two{max-width:2000px}
+#stage.paged.fit-width #pwrap img{height:auto;max-width:none;margin:0}
+#pwrap.an{animation:pin .22s ease-out}
+@keyframes pin{from{transform:translateX(calc(var(--fx,1) * 18%));opacity:.2}to{transform:none;opacity:1}}
+#dim{position:absolute;inset:0;background:#000;pointer-events:none;opacity:0;z-index:1}
+#reader .rbar{z-index:2}
+#pnum{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(6px + env(safe-area-inset-bottom));z-index:1;font-size:11px;font-variant-numeric:tabular-nums;color:#999;background:rgba(0,0,0,.45);padding:2px 8px;border-radius:9px;pointer-events:none}
+#reader:not(.noui) #pnum{display:none}
 .vlist{max-width:900px;margin:0 auto}
 .vp{position:relative;min-height:70vh;display:grid;place-items:center}
 .vp.ok{min-height:0;display:block}
@@ -319,6 +387,8 @@ main{max-width:1240px;margin:0 auto;padding:0 16px 64px}
 </style>
 <div id="reader" hidden>
   <div id="stage"></div>
+  <div id="dim"></div>
+  <div id="pnum" hidden></div>
   <div id="rTop" class="rbar">
     <button id="rBack" aria-label="返回">‹ 返回</button>
     <span id="rTitle"></span>
@@ -335,6 +405,7 @@ main{max-width:1240px;margin:0 auto;padding:0 16px 64px}
       <select id="mode" aria-label="閱讀方式"><option value="page">單頁翻頁</option><option value="scroll">上下捲動（條漫）</option></select>
       <select id="dir" aria-label="翻頁方向"><option value="rtl">右翻（日漫）</option><option value="ltr">左翻（美漫）</option></select>
       <select id="fit" aria-label="縮放"><option value="contain">整頁</option><option value="width">符合寬度</option></select>
+      <select id="spread" aria-label="雙頁"><option value="off">單頁顯示</option><option value="land">橫向時雙頁</option><option value="on">雙頁並排</option></select>
       <button id="fsDown" hidden>A−</button>
       <button id="fsUp" hidden>A＋</button>
       <button id="markBtn"></button>
@@ -899,12 +970,14 @@ async function bookMenu(e){
     st!=='new'&&{k:'restart',label:'從頭開始讀'},
     {k:'mark',label:st==='done'?'標記為未讀':'標記為已讀完'},
     {k:'move',label:'搬移到…'},
+    {k:'rs',label:'閱讀設定（只套用這本）'+(e.rs?'・已自訂':'')},
     {k:'del',label:'從書櫃移除',cls:'danger'}]});
   if(!r)return;
   if(r.k==='open')openEntry(e);
   else if(r.k==='restart'){LS.del('p:'+e.key);openEntry(e)}
   else if(r.k==='mark'){const p=progOf(e.key)||{i:0,n:0};p.done=!p.done;if(!p.done){p.i=0;p.pct=0;p.cfi=null}p.t=now();LS.set('p:'+e.key,p);syncSoon();renderShelf()}
   else if(r.k==='move')moveDlg([{t:'b',id:e.key}]);
+  else if(r.k==='rs')openSet('read',e);
   else if(r.k==='del'){
     const c=await ask({title:'移除「'+bare(e.name)+'」？',note:e.src==='local'?'手機加入的檔案也會一併刪除。':'雲端硬碟裡的檔案不會被刪，之後同步也不會再加回來。',buttons:[{k:'y',label:'移除',cls:'danger'}]});
     if(c?.k==='y'){await removeFromShelf(e.key);toast('已移除')}
@@ -969,6 +1042,7 @@ async function folderMenu(f){
     custom&&{k:'uncover',label:'改回自動封面（用第一本書的封面）'},
     {k:'rename',label:'改名'},
     {k:'move',label:'搬移到…'},
+    {k:'rs',label:'閱讀設定（套用到裡面所有的書）'+(f.rs?'・已自訂':'')},
     lib&&{k:'sync',label:lib.sync!==false?'關閉自動同步雲端新檔案':'開啟自動同步雲端新檔案'},
     lib&&{k:'pull',label:'立即從雲端更新'},
     {k:'del',label:'刪除資料夾',cls:'danger'}]});
@@ -980,6 +1054,7 @@ async function folderMenu(f){
     const v=x?.v?.trim();if(v&&v!==f.name){f.name=v;f.mt=now();saveFolders();renderShelf()}
   }
   else if(r.k==='move')moveDlg([{t:'f',id:f.id}]);
+  else if(r.k==='rs')openSet('read',f);
   else if(r.k==='sync'){lib.sync=lib.sync===false;lib.mt=now();saveLibs(libs);renderShelf();renderLibs();toast(lib.sync?'已開啟：雲端新增的檔案會自動加進來':'已關閉自動同步');if(lib.sync)scanAll(false,lib.id)}
   else if(r.k==='pull')scanAll(false,lib.id);
   else if(r.k==='del'){
@@ -1096,7 +1171,7 @@ function initGis(){
 initGis();
 function login(then,consent){
   afterLogin=typeof then==='function'?then:null;
-  if(!cid()){openSet();toast('請先填入 Google 用戶端 ID');return}
+  if(!cid()){openSet('src');toast('請先填入 Google 用戶端 ID');return}
   if(!hosted){toast('預覽模式無法登入 Google，請用 GitHub Pages 的網址打開');return}
   if(!tc){toast('Google 登入程式還在載入，請稍候再按一次');return}
   tc.requestAccessToken({prompt:consent===true?'consent':''});
@@ -1515,10 +1590,138 @@ async function epubOpen(blob){
 }
 
 /* ---------- 設定 ---------- */
-function openSet(){$('setPanel').hidden=false;document.body.classList.add('sheeted');renderLibs();renderSync();
-  navigator.storage?.estimate?.().then(e=>{$('usage').textContent=`書櫃共 ${shelf.length} 本，手機加入的書佔用約 ${fmtSize(e.usage||0)}`+(e.quota?`（可用上限約 ${fmtSize(e.quota)}）`:'')}).catch(()=>{$('usage').textContent=`書櫃共 ${shelf.length} 本`})}
-$('setBtn').onclick=openSet;
-$('setClose').onclick=()=>{$('setPanel').hidden=true;document.body.classList.remove('sheeted')};
+/* 閱讀設定：全部的預設值存在這台裝置；書或資料夾可以另外設定（存在書櫃資料裡，會一起同步） */
+const RSD={mode:'page',dir:'rtl',fit:'contain',spread:'land',cover:true,tap:true,swipe:true,anim:true,bg:'#000',bright:100,wake:true,pnum:false};
+const RS={...RSD,mode:LS.get('mode','page'),dir:LS.get('dir','rtl'),fit:LS.get('fit','contain'),...LS.get('rs',{})};
+const ON_OFF=[[true,'開'],[false,'關']];
+const RSDEF=[
+  {h:'預設閱讀方式',rows:[
+    {k:'mode',l:'翻頁方式',o:[['page','單頁翻頁'],['scroll','上下捲動（條漫）']]},
+    {k:'dir',l:'翻頁方向',o:[['rtl','右翻（日漫）'],['ltr','左翻（美漫）']]},
+    {k:'fit',l:'縮放',o:[['contain','整頁'],['width','符合寬度']]}]},
+  {h:'雙頁並排',note:'只用在「單頁翻頁」。第一頁單獨顯示可以讓之後的左右頁對齊原本的跨頁。',rows:[
+    {k:'spread',l:'雙頁顯示',o:[['off','關閉'],['land','手機橫放時'],['on','總是']]},
+    {k:'cover',l:'第一頁單獨顯示（封面）',o:ON_OFF}]},
+  {h:'點擊與翻頁',all:1,note:'點畫面中間可以叫出或收起選單。電腦可以用方向鍵、空白鍵翻頁；iPhone 的網頁沒辦法用音量鍵翻頁。',rows:[
+    {k:'tap',l:'點畫面左右兩側翻頁',o:ON_OFF},
+    {k:'swipe',l:'左右滑動翻頁',o:ON_OFF},
+    {k:'anim',l:'翻頁動畫',o:ON_OFF}]},
+  {h:'畫面',all:1,rows:[
+    {k:'bg',l:'背景顏色',o:[['#000','黑'],['#2a2a2a','深灰'],['#fff','白']]},
+    {k:'bright',l:'亮度',r:[30,100]},
+    {k:'wake',l:'閱讀時螢幕不自動關閉',o:ON_OFF},
+    {k:'pnum',l:'收起選單時顯示頁碼',o:ON_OFF}]}];
+const ITEM_KEYS=['mode','dir','fit','spread','cover'];
+const rsLabel=(k,v)=>{for(const g of RSDEF)for(const r of g.rows)if(r.k===k)return(r.o?.find(x=>x[0]===v)||[,''])[1];return ''};
+function fChain(f){const o=[];while(f){o.push(f);f=fById(f.parent)}return o}
+function rsChain(key){const e=shelf.find(x=>x.key===key);return e?[e,...fChain(fById(e.folder))]:[]}
+const rsSrc=(k,ch)=>ch.find(o=>o.rs&&k in o.rs)||null;
+const rsGet=(k,ch)=>{const s=rsSrc(k,ch);return s?s.rs[k]:RS[k]};
+const rsName=o=>'key' in o?bare(o.name):o.name;
+function rsSaveObj(o){o.mt=now();if('key' in o)saveShelf();else saveFolders()}
+function setGlobal(k,v){RS[k]=v;LS.set('rs',RS);if(!reader.hidden)applyRS()}
+
+let setCtx=null,setFromMain=true;
+const PAGES={main:'設定',read:'閱讀設定',src:'書源設定',sync:'雲端同步',look:'外觀',data:'紀錄與空間'};
+function setPage(p,ctx){
+  setCtx=ctx||null;
+  for(const d of document.querySelectorAll('#setPanel .sp'))d.hidden=d.dataset.p!==p;
+  $('setTitle').textContent=ctx?'「'+rsName(ctx).slice(0,14)+'」的閱讀設定':PAGES[p];
+  $('setBack').hidden=p==='main'||!setFromMain;
+  if(p==='main')renderSetMain();
+  if(p==='read')renderRS();
+  if(p==='src')renderLibs();
+  if(p==='sync')renderSync();
+  if(p==='look')renderLook();
+  if(p==='data')navigator.storage?.estimate?.().then(e=>{$('usage').textContent=`書櫃共 ${shelf.length} 本，手機加入的書佔用約 ${fmtSize(e.usage||0)}`+(e.quota?`（可用上限約 ${fmtSize(e.quota)}）`:'')}).catch(()=>{$('usage').textContent=`書櫃共 ${shelf.length} 本`});
+  $('setPanel').scrollTop=0;
+}
+function renderSetMain(){
+  $('vRead').textContent=rsLabel('dir',RS.dir).replace(/（.*/,'')+'・'+rsLabel('mode',RS.mode).replace(/（.*/,'');
+  const n=LS.get('libs',[]).length;$('vSrc').textContent=n?n+' 個資料夾':'';
+  $('vSync').textContent=!authed()?'未連接':syncOK?'已開啟':'需要重新連接';
+  $('vLook').textContent=LOOKS.find(x=>x[0]===LS.get('look','auto'))[1];
+  $('vData').textContent=shelf.length+' 本';
+}
+function openSet(page='main',ctx){
+  $('setPanel').hidden=false;document.body.classList.add('sheeted');
+  setFromMain=page==='main';setPage(page,ctx);
+}
+$('setBtn').onclick=()=>openSet();
+$('setBack').onclick=()=>setPage('main');
+$('setClose').onclick=()=>{$('setPanel').hidden=true;document.body.classList.remove('sheeted');setCtx=null};
+for(const b of document.querySelectorAll('#setPanel .si[data-go]'))b.onclick=()=>setPage(b.dataset.go);
+
+/* 閱讀設定頁（全部的預設，或某本書／資料夾自己的設定） */
+function renderRS(){
+  const box=$('rsBox');box.textContent='';
+  const ctx=setCtx,up=ctx?('key' in ctx?fChain(fById(ctx.folder)):fChain(fById(ctx.parent))):null;
+  if(ctx){
+    const p=document.createElement('p');p.className='note sn';
+    p.textContent=('key' in ctx?'只套用在這本書。':'套用在這個資料夾裡所有的書和子資料夾。')+'選「跟隨」會使用'+(up.length?'上層資料夾「'+up[0].name+'」或':'')+'「設定 › 閱讀設定」的預設。';
+    box.append(p);
+  }
+  for(const g of RSDEF){
+    if(ctx&&g.all)continue;
+    const h=document.createElement('h4');h.className='sh';h.textContent=g.h;box.append(h);
+    const sg=document.createElement('div');sg.className='sg noic';
+    for(const r of g.rows){
+      if(ctx&&!ITEM_KEYS.includes(r.k))continue;
+      const row=document.createElement('label');row.className='si';
+      const t=document.createElement('span');t.textContent=r.l;row.append(t);
+      const cur=ctx?(ctx.rs&&r.k in ctx.rs?ctx.rs[r.k]:undefined):RS[r.k];
+      if(r.r){
+        const inp=document.createElement('input');inp.type='range';inp.min=r.r[0];inp.max=r.r[1];inp.value=cur;inp.setAttribute('aria-label',r.l);
+        const v=document.createElement('em');v.textContent=cur+'%';
+        inp.oninput=()=>{v.textContent=inp.value+'%';setGlobal(r.k,+inp.value)};
+        row.append(inp,v);
+      }else if(!ctx&&r.o===ON_OFF){
+        const sw=document.createElement('span');sw.className='sw';
+        const inp=document.createElement('input');inp.type='checkbox';inp.setAttribute('role','switch');inp.checked=!!cur;inp.setAttribute('aria-label',r.l);
+        inp.onchange=()=>setGlobal(r.k,inp.checked);
+        sw.append(inp,document.createElement('i'));row.append(sw);
+      }else{
+        const sel=document.createElement('select');sel.setAttribute('aria-label',r.l);
+        const opts=r.o.map(([v,l])=>[JSON.stringify(v),l]);
+        if(ctx)opts.unshift(['','跟隨（'+rsLabel(r.k,rsGet(r.k,up)).replace(/（.*/,'')+'）']);
+        for(const[v,l]of opts){const o=document.createElement('option');o.value=v;o.textContent=l;sel.append(o)}
+        sel.value=cur===undefined?'':JSON.stringify(cur);
+        sel.onchange=()=>{
+          const v=sel.value===''?undefined:JSON.parse(sel.value);
+          if(!ctx){setGlobal(r.k,v);return}
+          ctx.rs={...ctx.rs};if(v===undefined)delete ctx.rs[r.k];else ctx.rs[r.k]=v;
+          if(!Object.keys(ctx.rs).length)delete ctx.rs;
+          rsSaveObj(ctx);
+        };
+        row.append(sel);
+      }
+      sg.append(row);
+    }
+    box.append(sg);
+    if(g.note&&!ctx){const n=document.createElement('p');n.className='note sn';n.textContent=g.note;box.append(n)}
+  }
+  if(ctx){
+    const sg=document.createElement('div');sg.className='sg';
+    const b=document.createElement('button');b.className='si';b.innerHTML='<span>全部改回「跟隨」</span>';
+    b.onclick=()=>{delete ctx.rs;rsSaveObj(ctx);renderRS();toast('已改回跟隨')};
+    sg.append(b);box.append(sg);
+  }else{
+    const n=document.createElement('p');n.className='note sn';n.textContent='某本書或某個資料夾想用不同的方式看（例如美漫左翻、條漫上下捲動），在書櫃按它的「⋯」→「閱讀設定」。';box.append(n);
+  }
+}
+
+/* 外觀 */
+const LOOKS=[['auto','跟隨系統'],['light','淺色'],['dark','深色']];
+function applyLook(){const v=LS.get('look','auto');document.documentElement.style.colorScheme=v==='auto'?'light dark':v}
+function renderLook(){
+  const box=$('lookBox');box.textContent='';box.className='sg noic';
+  for(const[v,l]of LOOKS){
+    const b=document.createElement('button');b.className='si';b.setAttribute('role','radio');b.setAttribute('aria-checked',LS.get('look','auto')===v);
+    b.innerHTML='<span></span><i class="ck"></i>';b.firstChild.textContent=l;
+    b.onclick=()=>{LS.set('look',v);applyLook();renderLook()};box.append(b);
+  }
+}
+applyLook();
 $('expBtn').onclick=()=>{
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(snapshot())],{type:'application/json'}));
   a.download='漫畫書櫃紀錄.json';document.body.append(a);a.click();a.remove();
@@ -1546,25 +1749,50 @@ $('clrAll').onclick=()=>{
 };
 
 /* ---------- 閱讀器 ---------- */
-const R={gen:0,pages:[],i:0,key:'',urls:new Map(),loading:new Map(),ui:true,
-  mode:LS.get('mode','page'),dir:LS.get('dir','rtl'),fit:LS.get('fit','contain'),fs:LS.get('fs',100)};
+const R={gen:0,pages:[],i:0,i2:null,key:'',urls:new Map(),loading:new Map(),ui:true,chain:[],
+  mode:RS.mode,dir:RS.dir,fit:RS.fit,spread:RS.spread,cover:RS.cover,fs:LS.get('fs',100)};
 const stage=$('stage'),reader=$('reader');
 const dir=()=>R.dirOverride||R.dir;
-$('mode').value=R.mode;$('dir').value=R.dir;$('fit').value=R.fit;
+// 套用閱讀設定：這本書 → 所在資料夾（往上找）→ 全部的預設
+function applyRS(){
+  R.chain=rsChain(R.key);
+  for(const k of ITEM_KEYS)R[k]=rsGet(k,R.chain);
+  R.dirOverride=rsSrc('dir',R.chain)?null:R.ppd;
+  $('mode').value=R.mode;$('dir').value=dir();$('fit').value=R.fit;$('spread').value=R.spread;
+  reader.style.background=RS.bg;
+  $('dim').style.opacity=(100-RS.bright)/100;
+  $('pnum').hidden=!RS.pnum||!R.key;
+  wake(!reader.hidden);
+}
+// 在閱讀器裡改設定：存回目前生效的那一層（這本書、資料夾，或全部的預設）
+function setRd(k,v,o){
+  const s=o||rsSrc(k,R.chain);
+  if(s){s.rs={...s.rs,[k]:v};rsSaveObj(s);toast('已套用到「'+rsName(s).slice(0,16)+'」')}
+  else setGlobal(k,v);
+  applyRS();
+}
+let wl=null;
+async function wake(on){
+  try{
+    if(on&&RS.wake&&!wl&&navigator.wakeLock&&document.visibilityState==='visible'){wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>{wl=null})}
+    else if((!on||!RS.wake)&&wl){const w=wl;wl=null;await w.release()}
+  }catch{}
+}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&!reader.hidden)wake(true)});
 if(document.fullscreenEnabled)$('fsBtn').hidden=false;
 
 function startReader(b,sibs,si){
   teardown();
   R.gen++;
   Object.assign(R,{b,key:b.key,name:b.name,pages:b.pages||[],epub:b.epub||null,sibs:sibs&&sibs.length>1?sibs:null,si,i:0,cleanup:b.cleanup||null,cfi:null,pct:null,atEnd:false,book:null,rend:null});
-  R.dirOverride=b.ppd==='rtl'||b.ppd==='ltr'?b.ppd:null;
+  R.ppd=b.ppd==='rtl'||b.ppd==='ltr'?b.ppd:null;
   const saved=progOf(R.key);
   if(!R.epub&&saved&&saved.n===R.pages.length&&saved.i>0&&saved.i<R.pages.length&&!saved.done){R.i=saved.i;toast(`從上次的第 ${saved.i+1} 頁繼續`,'從頭開始',()=>jump(0))}
   else if(saved?.done&&!R.epub)toast('這本已經讀完了','跳到最後',()=>jump(R.pages.length-1));
   $('rTitle').textContent=R.name;
   reader.hidden=false;document.body.classList.add('reading');
   if(!history.state?.r)history.pushState({r:1},'');
-  setUi(true);addToShelf(b);build();save();updCh();
+  addToShelf(b);applyRS();setUi(true);build();save();updCh();
   if(!coverKeys.has(b.key)){const g=b.coverGet?b.coverGet():R.pages[0]?.get();g?.then(x=>makeCover(b.key,x)).catch(()=>{})}
 }
 function teardown(){
@@ -1575,7 +1803,7 @@ function teardown(){
   R.cleanup=null;stage.textContent='';
 }
 function closeReader(){
-  teardown();reader.hidden=true;document.body.classList.remove('reading');
+  teardown();reader.hidden=true;document.body.classList.remove('reading');wake(false);
   if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});
   renderShelf();if(!$('drivePanel').hidden)renderDrive();
 }
@@ -1584,12 +1812,13 @@ $('rBack').onclick=()=>{if(history.state?.r)history.back();else closeReader()};
 $('fsBtn').onclick=()=>{(document.fullscreenElement?document.exitFullscreen():reader.requestFullscreen()).catch(()=>{})};
 
 function setUi(v){R.ui=v;reader.classList.toggle('noui',!v);
-  const ep=!!R.epub;$('mode').hidden=ep;$('fit').hidden=ep||R.mode!=='page';$('dir').hidden=!ep&&R.mode!=='page';$('fsDown').hidden=$('fsUp').hidden=!ep;
+  const ep=!!R.epub;$('mode').hidden=ep;$('fit').hidden=ep||R.mode!=='page';$('spread').hidden=ep||R.mode!=='page';$('dir').hidden=!ep&&R.mode!=='page';$('fsDown').hidden=$('fsUp').hidden=!ep;
   $('dir').value=dir();}
 function build(){
   R.io?.disconnect();R.io=null;R.els=null;
   if(R.epub)return buildEpub();
-  if(R.mode==='page'){stage.className='paged fit-'+R.fit;stage.innerHTML='<img id="pimg" alt="" draggable="false"><div id="spin" class="spin" hidden></div>';show(R.i)}
+  R.i2=null;
+  if(R.mode==='page'){stage.className='paged fit-'+R.fit;stage.innerHTML='<div id="pwrap"><img id="pimg" alt="" draggable="false"><img id="pimg2" alt="" draggable="false" hidden></div><div id="spin" class="spin" hidden></div>';show(R.i)}
   else buildScroll();
   setUi(R.ui);
 }
@@ -1610,15 +1839,34 @@ function evict(){
     URL.revokeObjectURL(u);R.urls.delete(k);
   }
 }
-async function show(i){
-  i=Math.max(0,Math.min(R.pages.length-1,i));R.i=i;upd();
-  const g=R.gen,img=$('pimg'),sp=$('spin');if(!img)return;
-  sp.hidden=R.urls.has(i);
-  try{const u=await url(i);if(g!==R.gen||R.i!==i)return;img.src=u;stage.scrollTop=0}
-  catch(e){if(g===R.gen&&R.i===i)toast('第 '+(i+1)+' 頁載入失敗','重試',()=>show(i))}
-  finally{if(g===R.gen&&R.i===i)sp.hidden=true}
-  for(const k of[1,2,3,-1])if(i+k>=0&&i+k<R.pages.length)url(i+k).catch(()=>{});
+// 雙頁並排：手機橫放（或設定成總是）時一次顯示兩頁
+function spreadOn(){return R.mode==='page'&&!R.epub&&(R.spread==='on'||(R.spread==='land'&&innerWidth>innerHeight))}
+function pairOf(i){
+  if(!spreadOn())return[i,i];
+  const n=R.pages.length,s=R.cover?(i===0?0:i-((i-1)%2)):i-i%2;
+  return[s,R.cover&&s===0?0:Math.min(s+1,n-1)];
 }
+async function show(i,d=0){
+  i=Math.max(0,Math.min(R.pages.length-1,i));
+  const[s,e]=pairOf(i);R.i=s;R.i2=e;upd();
+  const g=R.gen,w=$('pwrap'),a=$('pimg'),b=$('pimg2'),sp=$('spin');if(!a)return;
+  w.classList.toggle('two',e>s);w.classList.toggle('rtl',dir()==='rtl');
+  sp.hidden=R.urls.has(s)&&(e===s||R.urls.has(e));
+  try{
+    const[u1,u2]=await Promise.all([url(s),e>s?url(e):null]);
+    if(g!==R.gen||R.i!==s)return;
+    a.src=u1;b.hidden=!u2;if(u2)b.src=u2;else b.removeAttribute('src');stage.scrollTop=0;
+    if(d&&RS.anim){w.style.setProperty('--fx',(d>0)===(dir()==='rtl')?-1:1);w.classList.remove('an');void w.offsetWidth;w.classList.add('an')}
+  }
+  catch(err){if(g===R.gen&&R.i===s)toast('第 '+(s+1)+' 頁載入失敗','重試',()=>show(s))}
+  finally{if(g===R.gen&&R.i===s)sp.hidden=true}
+  for(const k of[1,2,3,4])if(e+k<R.pages.length)url(e+k).catch(()=>{});
+  for(const k of[1,2])if(s-k>=0)url(s-k).catch(()=>{});
+}
+addEventListener('resize',()=>{
+  if(reader.hidden||R.epub||R.mode!=='page'||R.spread!=='land')return;
+  const[s,e]=pairOf(R.i);if(s!==R.i||e!==R.i2)show(R.i);
+});
 function buildScroll(){
   stage.className='scroll';stage.textContent='';
   const box=document.createElement('div');box.className='vlist';
@@ -1646,11 +1894,12 @@ stage.addEventListener('scroll',()=>{
 },{passive:true});
 
 function upd(){
-  const n=R.pages.length,s=$('slider');
-  $('rCount').textContent=`${R.i+1} / ${n}`;
+  const n=R.pages.length,s=$('slider'),e=R.mode==='page'&&R.i2!=null?R.i2:R.i;
+  const txt=(e>R.i?`${R.i+1}-${e+1}`:`${R.i+1}`)+' / '+n;
+  $('rCount').textContent=txt;$('pnum').textContent=txt;
   s.max=n;s.value=R.i+1;s.disabled=false;
   s.style.direction=(R.mode==='page'&&dir()==='rtl')?'rtl':'ltr';
-  if(R.i===n-1&&R.mode==='page')markDone(true,true);
+  if(e===n-1&&R.mode==='page')markDone(true,true);
   save();
 }
 function save(){
@@ -1674,10 +1923,10 @@ function jump(i){
 function go(d){
   if(R.epub)return epNav(d);
   if(R.mode!=='page'){stage.scrollBy({top:d*stage.clientHeight*.85,behavior:'smooth'});return}
-  const n=R.i+d;
+  const n=d>0?(R.i2??R.i)+1:R.i-1;
   if(n>=R.pages.length){atEnd();return}
   if(n<0){toast('已經是第一頁');return}
-  show(n);
+  show(n,d);
 }
 function atEnd(){
   markDone(true,true);
@@ -1692,12 +1941,15 @@ $('slider').onchange=e=>{
   if(R.epub){if(R.book?.locations.length())R.rend.display(R.book.locations.cfiFromPercentage(e.target.value/1000))}
   else jump(+e.target.value-1);
 };
-$('mode').onchange=e=>{R.mode=e.target.value;LS.set('mode',R.mode);build()};
-$('dir').onchange=e=>{R.dir=e.target.value;R.dirOverride=null;LS.set('dir',R.dir);upd()};
-$('fit').onchange=e=>{R.fit=e.target.value;LS.set('fit',R.fit);stage.className='paged fit-'+R.fit};
+$('mode').onchange=e=>{setRd('mode',e.target.value);build()};
+// 電子書自己指定翻頁方向時，改方向就只記在這本書
+$('dir').onchange=e=>{setRd('dir',e.target.value,!rsSrc('dir',R.chain)&&R.ppd?R.chain[0]:null);if(R.mode==='page'&&!R.epub)show(R.i);else upd()};
+$('fit').onchange=e=>{setRd('fit',e.target.value);stage.className='paged fit-'+R.fit};
+$('spread').onchange=e=>{setRd('spread',e.target.value);if(R.mode==='page'&&!R.epub)show(R.i)};
 
 /* 點擊、滑動、鍵盤 */
 function tapAt(x,w){
+  if(!RS.tap){setUi(!R.ui);return}
   const r=x/w;
   if(r<.3)go(dir()==='rtl'?1:-1);
   else if(r>.7)go(dir()==='rtl'?-1:1);
@@ -1713,7 +1965,7 @@ stage.addEventListener('click',e=>{
 let tx=0,ty=0,tt=0;
 function tStart(e){const t=e.changedTouches[0];tx=t.clientX;ty=t.clientY;tt=Date.now()}
 function tEnd(e){
-  if(R.mode!=='page'&&!R.epub)return;
+  if(!RS.swipe||(R.mode!=='page'&&!R.epub))return;
   if(window.visualViewport&&visualViewport.scale>1.05)return;
   const t=e.changedTouches[0],dx=t.clientX-tx,dy=t.clientY-ty;
   if(Math.abs(dx)>60&&Math.abs(dy)<70&&Date.now()-tt<700){let d=dx<0?1:-1;if(dir()==='rtl')d=-d;go(d);R.swiped=Date.now()}
@@ -1737,7 +1989,7 @@ function buildEpub(){
   stage.className='';stage.innerHTML='<div id="epv"></div>';
   const book=ePub(R.epub),g=R.gen;R.book=book;
   const rend=book.renderTo('epv',{width:'100%',height:'100%',spread:'none',flow:'paginated',allowScriptedContent:false});R.rend=rend;
-  rend.themes.default({body:{color:'#e6e6e6 !important',background:'#000 !important','line-height':'1.8 !important'},a:{color:'#ff8a84 !important'},'img':{'max-width':'100% !important'}});
+  rend.themes.default({body:{color:(RS.bg==='#fff'?'#111':'#e6e6e6')+' !important',background:RS.bg+' !important','line-height':'1.8 !important'},a:{color:'#ff8a84 !important'},'img':{'max-width':'100% !important'}});
   rend.themes.fontSize(R.fs+'%');
   const saved=progOf(R.key);
   rend.display(saved?.cfi||undefined).catch(()=>rend.display());
@@ -1746,7 +1998,7 @@ function buildEpub(){
   rend.on('relocated',loc=>{
     if(g!==R.gen)return;
     R.cfi=loc.start.cfi;R.atEnd=!!loc.atEnd;
-    if(book.locations.length()){R.pct=epPct(book,R.cfi);s.value=Math.round(R.pct*1000);$('rCount').textContent=Math.round(R.pct*100)+'%'}
+    if(book.locations.length()){R.pct=epPct(book,R.cfi);s.value=Math.round(R.pct*1000);$('rCount').textContent=$('pnum').textContent=Math.round(R.pct*100)+'%'}
     if(R.atEnd)markDone(true,true);
     save();
   });
