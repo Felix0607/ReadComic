@@ -5,7 +5,7 @@ import {VitePWA} from 'vite-plugin-pwa';
 export default defineConfig({
   root:'app',
   base:'./',
-  build:{outDir:'../dist',emptyOutDir:true,target:'es2020',chunkSizeWarningLimit:2000},
+  build:{outDir:'../dist',emptyOutDir:true,target:'es2020',cssTarget:['safari17.5','chrome123','firefox120'],chunkSizeWarningLimit:2000},
   plugins:[VitePWA({
     registerType:'prompt',
     injectRegister:false,

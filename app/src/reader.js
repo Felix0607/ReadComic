@@ -202,6 +202,7 @@ export async function show(i,d=0){
   const g=R.gen,w=$('pwrap'),a=$('pimg'),b=$('pimg2'),sp=$('spin');if(!a)return;
   w.classList.toggle('two',e>s);w.classList.toggle('rtl',dir()==='rtl');
   sp.hidden=R.urls.has(s)&&(e===s||R.urls.has(e));
+  {const t=$('ptxt');if(t&&!pst.has(s+1))t.textContent=sp.hidden?'':'載入中…'}
   try{
     const[u1,u2]=await Promise.all([url(s),e>s?url(e):null]);
     if(g!==R.gen||R.i!==s)return;
@@ -213,7 +214,7 @@ export async function show(i,d=0){
     if(d&&RS.anim){w.style.setProperty('--fx',(d>0)===(dir()==='rtl')?-1:1);w.classList.remove('an','af');void w.offsetWidth;w.classList.add(RS.anim==='fade'?'af':'an')}
   }
   catch(err){if(g===R.gen&&R.i===s)toast('第 '+(s+1)+' 頁載入失敗','重試',()=>show(s))}
-  finally{if(g===R.gen&&R.i===s)sp.hidden=true}
+  finally{if(g===R.gen&&R.i===s){sp.hidden=true;const t=$('ptxt');if(t)t.textContent=''}}
   for(const k of[1,2,3,4])if(e+k<R.pages.length)url(e+k).catch(()=>{});
   for(const k of[1,2])if(s-k>=0)url(s-k).catch(()=>{});
 }

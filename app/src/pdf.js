@@ -64,7 +64,7 @@ export async function hash6(pw,salt,ud){
   }
   return K.slice(0,32);
 }
-export async function pdfCrypt(enc,id0){
+export async function pdfCrypt(enc,id0,pws){
   const S=x=>x&&x.str!=null?bstr(x.str):new Uint8Array(0);
   if(enc.Filter!=='/Standard')throw new Error('不支援的加密方式');
   const V=enc.V||0,Rv=enc.R||2;
@@ -75,25 +75,37 @@ export async function pdfCrypt(enc,id0){
     if(sm==='/Identity')alg='none';else{const m=cf(sm);alg=m==='/AESV2'?'aes':m==='/AESV3'?'aes256':m==='/V2'?'rc4':m==='/None'?'none':null}
     if(!alg)throw new Error('不支援的加密方式');
   }
-  const O=S(enc.O),U=S(enc.U);
-  if(Rv>=5){
-    const pw=new Uint8Array(0);
-    const chk=Rv===6?await hash6(pw,U.slice(32,40),new Uint8Array(0)):await sha('SHA-256',cat(pw,U.slice(32,40)));
-    if(chk.some((x,i)=>x!==U[i]))throw new Error('需要密碼才能打開');
-    const ik=Rv===6?await hash6(pw,U.slice(40,48),new Uint8Array(0)):await sha('SHA-256',cat(pw,U.slice(40,48)));
-    key=await aesDec(ik,S(enc.UE).slice(0,32),new Uint8Array(16),true);
-    alg='aes256';
-  }else{
-    const n=Rv===2?5:(enc.Length||40)/8,P=(enc.P|0)>>>0;
-    let h=md5(cat(PDFPAD,O,Uint8Array.from([P&255,(P>>8)&255,(P>>16)&255,P>>>24]),id0,Rv>=4&&enc.EncryptMetadata===false?Uint8Array.from([255,255,255,255]):new Uint8Array(0)));
+  const O=S(enc.O),U=S(enc.U),E0=new Uint8Array(0);
+  // 先試不用密碼，再試這本／之前輸入過的密碼（開啟密碼或擁有者密碼都可以）
+  const tries=['',...(pws||[])].filter((x,i,a)=>a.indexOf(x)===i);
+  const utf8=p=>new TextEncoder().encode(p).slice(0,127);
+  const pad=p=>{const b=new Uint8Array(32),x=bstr(unescape(encodeURIComponent(p))).slice(0,32);b.set(x);b.set(PDFPAD.slice(0,32-x.length),x.length);return b};
+  const eq=(a,b,n)=>{for(let i=0;i<n;i++)if(a[i]!==b[i])return false;return true};
+  const n=Rv===2?5:(enc.Length||40)/8,P=(enc.P|0)>>>0;
+  const userKey=pp=>{
+    let h=md5(cat(pp,O,Uint8Array.from([P&255,(P>>8)&255,(P>>16)&255,P>>>24]),id0,Rv>=4&&enc.EncryptMetadata===false?Uint8Array.from([255,255,255,255]):E0));
     if(Rv>=3)for(let i=0;i<50;i++)h=md5(h.slice(0,n));
-    key=h.slice(0,n);
-    // 驗證「不用密碼」是否正確
-    let ok;
-    if(Rv===2)ok=rc4(key,PDFPAD).every((x,i)=>x===U[i]);
-    else{let x=rc4(key,md5(cat(PDFPAD,id0)));for(let i=1;i<=19;i++)x=rc4(key.map(b=>b^i),x);ok=x.every((v,i)=>v===U[i])}
-    if(!ok)throw new Error('需要密碼才能打開');
+    const k=h.slice(0,n);let ok;
+    if(Rv===2)ok=eq(rc4(k,PDFPAD),U,32);
+    else{let x=rc4(k,md5(cat(PDFPAD,id0)));for(let i=1;i<=19;i++)x=rc4(k.map(b=>b^i),x);ok=eq(x,U,16)}
+    return ok?k:null;
+  };
+  for(const p of tries){
+    if(Rv>=5){
+      const pw=utf8(p),H=(x,salt,ud)=>Rv===6?hash6(x,salt,ud):sha('SHA-256',cat(x,salt,ud));
+      if(eq(await H(pw,U.slice(32,40),E0),U,32)){key=await aesDec(await H(pw,U.slice(40,48),E0),S(enc.UE).slice(0,32),new Uint8Array(16),true);break}
+      const U48=U.slice(0,48);
+      if(enc.OE&&eq(await H(pw,O.slice(32,40),U48),O,32)){key=await aesDec(await H(pw,O.slice(40,48),U48),S(enc.OE).slice(0,32),new Uint8Array(16),true);break}
+    }else{
+      key=userKey(pad(p));if(key)break;
+      // 擁有者密碼：從 O 算回開啟密碼
+      if(p){let h=md5(pad(p));if(Rv>=3)for(let i=0;i<50;i++)h=md5(h);const k=h.slice(0,n);
+        let x=O;if(Rv===2)x=rc4(k,x);else for(let i=19;i>=0;i--)x=rc4(k.map(b=>b^i),x);
+        key=userKey(x.slice(0,32));if(key)break}
+    }
   }
+  if(!key)throw new Error('需要密碼才能打開');
+  if(Rv>=5)alg='aes256';
   return{alg,async dec(data,num,gen){
     if(alg==='none')return data;
     let k=key;
@@ -106,7 +118,7 @@ export async function pdfCrypt(enc,id0){
 /* PDF 直接取圖：條漫／掃描的 PDF 每頁通常就是一張 JPEG。
    直接把那張 JPEG 從檔案裡切出來交給手機顯示（硬體解碼），不必用 pdf.js 慢慢重畫。
    看不懂或不是整頁圖片的頁面，再交給 pdf.js 畫。 */
-export async function pdfDirect(blob){
+export async function pdfDirect(blob,pws){
   const td=new TextDecoder('latin1');
   const rd=async(a,n)=>td.decode(new Uint8Array(await blob.slice(a,Math.min(blob.size,a+n)).arrayBuffer()));
   const rdb=async(a,n)=>new Uint8Array(await blob.slice(a,a+n).arrayBuffer());
@@ -220,7 +232,7 @@ export async function pdfDirect(blob){
   }
   for(let off=+sx[1];off;){const tr=await readXref(off);if(!tr)break;trailer=trailer||tr;off=tr.Prev||0}
   if(!trailer)throw new Error('讀不到目錄表（xref）');
-  if(trailer.Encrypt){const id=await res(trailer.ID);crypt=await pdfCrypt(await res(trailer.Encrypt),id?.[0]?.str!=null?bstr(id[0].str):new Uint8Array(0))}
+  if(trailer.Encrypt){const id=await res(trailer.ID);crypt=await pdfCrypt(await res(trailer.Encrypt),id?.[0]?.str!=null?bstr(id[0].str):new Uint8Array(0),pws)}
   // ---- 頁面 ----
   const pages=[];
   async function walk(node,inh,depth){
@@ -235,7 +247,7 @@ export async function pdfDirect(blob){
   async function img(i){
     const pg=pages[i];if(!pg)return F('找不到這頁');if((await res(pg.rot))%360)return F('頁面有旋轉');
     const xo=await res((await res(pg.r))?.XObject);if(!xo)return F('這頁沒有圖片（文字或向量）');
-    const names=Object.keys(xo);if(!names.length||names.length>60)return F('圖片數量 '+names.length);
+    const names=Object.keys(xo);if(!names.length||names.length>3000)return F('圖片數量 '+names.length);
     const ims=[];
     for(const nm of names){
       const ref=xo[nm];if(!ref||ref.r==null)return F('圖片參照異常');
@@ -249,16 +261,25 @@ export async function pdfDirect(blob){
       else if(cs==='/DeviceCMYK'||(Array.isArray(cs)&&cs[0]!=='/ICCBased'))return F('色彩格式 '+(Array.isArray(cs)?cs[0]:cs));
       ims.push({nm,start:o.start,len:await res(d.Length),w:await res(d.Width),h:await res(d.Height),num:o.num,gen:o.gen,fl});
     }
-    if(ims.length>1){
-      // 多張圖：照內容裡畫出來的順序，由上往下接
-      let cs='';for(const c of [].concat(pg.c||[])){const e=c.r!=null?xr.get(c.r):null;if(!e||e.o==null)return F('頁面內容異常');cs+=td.decode(await streamData(await objAt(e.o)))+'\n'}
-      const ord=[];const re=/\/([^\s\/\[\]<>(){}%]+)\s+Do\b/g;let m;while((m=re.exec(cs)))ord.push(m[1]);
-      ims.sort((a,b)=>ord.indexOf(a.nm.slice?a.nm:a.nm)-ord.indexOf(b.nm));
-      if(ims.some(x=>!ord.includes(x.nm))||ims.some(x=>x.w!==ims[0].w))return F('多張圖片排列不規則');
-    }
     const mb=(await res(pg.mb))||[0,0,612,792],pw=Math.abs(mb[2]-mb[0]),ph=Math.abs(mb[3]-mb[1]);
-    const H=ims.reduce((a,x)=>a+x.h,0);
-    if(!pw||!ph||Math.abs((ims[0].w/H)/(pw/ph)-1)>.03)return F('圖片沒有填滿整頁');
+    if(!pw||!ph)return F('頁面大小異常');
+    if(ims.length>1){
+      // 多張圖（例如整話條漫放在同一頁）：讀頁面內容算出每張圖的位置，由上往下接
+      let cs='';let cl=[].concat(pg.c||[]);if(pg.c&&pg.c.r!=null){const v=await res(pg.c);if(Array.isArray(v))cl=v}
+      for(const c of cl){const e=c.r!=null?xr.get(c.r):null;if(!e||e.o==null)return F('頁面內容異常');cs+=td.decode(await streamData(await objAt(e.o)))+'\n'}
+      const pl=placements(cs);if(!pl)return F('頁面內容無法解析');
+      const by=new Map(ims.map(x=>[x.nm,x])),out=[];
+      for(const p of pl){const x=by.get(p.nm);if(!x)continue;
+        if(Math.abs(p.m[1])>1e-3||Math.abs(p.m[2])>1e-3||p.m[0]<=0)return F('多張圖片有旋轉或翻轉');
+        const h=Math.abs(p.m[3]),top=p.m[3]>0?p.m[5]+p.m[3]:p.m[5];
+        if(Math.abs(p.m[0]-pw)>pw*.03||Math.abs(p.m[4]-mb[0])>pw*.03)return F('多張圖片沒有填滿寬度');
+        out.push({x,top,h})}
+      if(!out.length)return F('找不到圖片位置');
+      out.sort((a,b)=>b.top-a.top);
+      for(let k=1;k<out.length;k++){const gap=out[k-1].top-out[k-1].h-out[k].top;if(Math.abs(gap)>Math.max(2,ph*.01))return F('多張圖片排列不規則')}
+      return out.map(o=>o.x);
+    }
+    if(Math.abs((ims[0].w/ims[0].h)/(pw/ph)-1)>.03)return F('圖片沒有填滿整頁');
     return ims;
   }
   async function jpeg(x){
@@ -273,22 +294,45 @@ export async function pdfDirect(blob){
   }
   return{n:pages.length,img,jpeg,enc:!!crypt};
 }
+// 解析頁面內容：找出每個「畫圖片」(Do) 當時的座標轉換矩陣
+function placements(cs){
+  const mul=(m,n)=>[m[0]*n[0]+m[1]*n[2],m[0]*n[1]+m[1]*n[3],m[2]*n[0]+m[3]*n[2],m[2]*n[1]+m[3]*n[3],m[4]*n[0]+m[5]*n[2]+n[4],m[4]*n[1]+m[5]*n[3]+n[5]];
+  let ctm=[1,0,0,1,0,0];const st=[],nums=[],out=[];let name=null;
+  const re=/\s+|%[^\n\r]*|\/([^\s\/\[\]<>(){}%]+)|([-+]?(?:\d+\.?\d*|\.\d+))|(\()|(<<|>>|<[^>]*>|\[|\])|([A-Za-z'"*0-9]+)/y;
+  let i=0,n=cs.length,guard=0;
+  while(i<n){if(++guard>5e6)return null;
+    re.lastIndex=i;const m=re.exec(cs);if(!m){i++;continue}i=re.lastIndex;
+    if(m[1]!=null){name=m[1];continue}
+    if(m[2]!=null){nums.push(+m[2]);continue}
+    if(m[3]){let d=1;while(i<n&&d){const ch=cs[i++];if(ch==='\\')i++;else if(ch==='(')d++;else if(ch===')')d--}continue}
+    if(m[4])continue;
+    const op=m[5];if(!op)continue;
+    if(op==='q')st.push(ctm);
+    else if(op==='Q')ctm=st.pop()||[1,0,0,1,0,0];
+    else if(op==='cm'&&nums.length>=6)ctm=mul(nums.slice(-6),ctm);
+    else if(op==='Do'&&name)out.push({nm:name,m:ctm});
+    else if(op==='BI'){const e=cs.indexOf('EI',i);if(e<0)return null;i=e+2}
+    nums.length=0;name=null;
+  }
+  return out;
+}
 // 把直接取出的 JPEG 變成可以顯示的圖片：太大張的（iPhone 會縮小顯示而變糊）用手機內建解碼切成幾段
 export const BIGPX=16e6;
 // 載入狀態：寫在頁面的佔位文字上（條漫）或轉圈圈下面（單頁），方便知道卡在哪一步
-export const pst=new Map();export let pstT=0;
-export function pstat(n,m,t0){
-  if(!m){pst.delete(n)}else pst.set(n,{m,t0:t0||pst.get(n)?.t0||Date.now()});
-  pdraw();if(pst.size&&!pstT)pstT=setInterval(()=>{if(!pst.size){clearInterval(pstT);pstT=0}pdraw()},1000);
+// 頁面載入狀態：只顯示「載入中…」，分段畫的長頁加上百分比
+export const pst=new Map();
+export function pstat(n,on,pct){
+  if(!on)pst.delete(n);else pst.set(n,pct||0);
+  pdraw();
 }
 export function pdraw(){
   if(typeof R==='undefined')return;
-  for(const[n,{m,t0}]of pst){
-    const txt=n+'：'+m+'（'+Math.round((Date.now()-t0)/1000)+' 秒）';
+  for(const[n,p]of pst){
+    const txt='載入中…'+(p>0?' '+Math.round(p*100)+'%':'');
     const d=R.els?.[n-1];if(d&&!d.classList.contains('ok'))d.querySelector('span').textContent=txt;
-    if(R.mode==='page'&&R.i===n-1){const p=$('ptxt');if(p)p.textContent=txt}
+    if(R.mode==='page'&&R.i===n-1){const e=$('ptxt');if(e)e.textContent=txt}
   }
-  const p=$('ptxt');if(p&&R.mode==='page'&&!pst.has(R.i+1))p.textContent='';
+  const e=$('ptxt');if(e&&R.mode==='page'&&!pst.has(R.i+1))e.textContent=$('spin')?.hidden?'':'載入中…';
 }
 export async function directPage(dir,ims){
   // 原圖直接顯示，超長的也不切段
@@ -334,24 +378,27 @@ export async function pdfOpen(blob,s,quiet){
   // 先試直接取圖：成功的話完全不用載入 pdf.js，開書快很多
   let dir=null,dwhy='';
   if(typeof DecompressionStream==='undefined')dwhy='這個 iOS 版本不支援直接取圖';
-  else try{dir=await pdfDirect(blob)}catch(e){dwhy=e?.message||'結構讀取失敗';dir=null}
+  else try{dir=await pdfDirect(blob,[LS.get('pw:'+s.key,null),...LS.get('pws',[])].filter(Boolean))}catch(e){dwhy=e?.message||'結構讀取失敗';dir=null}
   let docP=null,doc=null;
   const getDoc=()=>docP||(docP=pdfDoc(blob,s,!!dir||quiet).then(r=>{if(!r)throw new Error('PDF 無法開啟');doc=r.doc;return r}));
-  if(!dir){const r=await pdfDoc(blob,s,quiet);if(!r)return null;docP=Promise.resolve(r);doc=r.doc;if(r.used)dwhy='PDF 有密碼'}
+  if(!dir){const r=await pdfDoc(blob,s,quiet);if(!r)return null;docP=Promise.resolve(r);doc=r.doc;
+    // 剛輸入密碼打開的：用這個密碼再試一次直接取圖
+    if(r.used&&typeof DecompressionStream!=='undefined')try{dir=await pdfDirect(blob,[r.used])}catch{}}
   const n=dir?dir.n:doc.numPages;
   const dget=async i=>{if(!dir)return{why:dwhy};try{return await dir.img(i-1)}catch(e){return{why:'讀取失敗：'+(e?.message||e)}}};
-  const sz=ims=>ims.map(x=>x.w+'×'+x.h).join('+');
   const pages=[];
   for(let i=1;i<=n;i++)pages.push({name:'p'+i,
     get:async()=>{
-      const t0=Date.now();pstat(i,'讀取頁面結構…');
+      pstat(i,1);
+      try{
       const r=await dget(i);
       if(!r.why){
-        pstat(i,'JPEG '+sz(r)+'，直接顯示中…');
-        try{const b=await pdfQueue(i,()=>directPage(dir,r));pstat(i,'');return b}
-        catch(e){pstat(i,'JPEG '+sz(r)+' 直接顯示失敗（'+(e?.message||e)+'），改用 PDF 元件畫（較慢）…',t0)}
-      }else pstat(i,'無法直接顯示：'+r.why+'。改用 PDF 元件畫（較慢）…',t0);
-      return pdfRender((await getDoc()).doc,i);
+        try{return await pdfQueue(i,()=>directPage(dir,r))}
+        catch(e){console.warn('PDF 直接取圖失敗，改用 pdf.js',e)}
+      }
+      console.info('PDF 第 '+i+' 頁改用 pdf.js：'+(r.why||'直接取圖失敗'));
+      return await pdfRender((await getDoc()).doc,i);
+      }finally{pstat(i,0)}
     },
     thumb:async()=>{const r=await dget(i);if(!r.why)try{return await pdfQueue(i,()=>directThumb(dir,r))}catch{}return pdfThumb((await getDoc()).doc,i)}});
   return{pages,cleanup:()=>{docP?.then(r=>r.doc.destroy()).catch(()=>{})}};
@@ -384,17 +431,17 @@ export async function pdfDraw(doc,n){
   let s=tw/v1.width;
   const MAX=40e6;if(v1.width*v1.height*s*s>MAX)s=Math.sqrt(MAX/(v1.width*v1.height));
   const W=Math.ceil(v1.width*s),H=Math.ceil(v1.height*s);
-  const SH=Math.max(256,Math.floor(4e6/W)),out=[],N=Math.ceil(H/SH),base=(pst.get(n)?.m||'PDF 元件畫').replace(/…$/,'');
+  const SH=Math.max(256,Math.floor(4e6/W)),out=[],N=Math.ceil(H/SH);
   try{
     for(let y=0;y<H;y+=SH){
-      pstat(n,base+'：第 '+(out.length+1)+'/'+N+' 段…');
+      pstat(n,1,out.length/N);
       const h=Math.min(SH,H-y),c=document.createElement('canvas');c.width=W;c.height=h;
       const ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,W,h);
       await p.render({canvasContext:ctx,viewport:p.getViewport({scale:s,offsetY:-y})}).promise;
       const b=await new Promise(r=>c.toBlob(r,'image/jpeg',.9));c.width=c.height=0;
       b.w=W;b.h=h;out.push(b);
     }
-  }finally{p.cleanup();pstat(n,'')}
+  }finally{p.cleanup();pstat(n,0)}
   return out.length===1?out[0]:out;
 }
 export const one=x=>Array.isArray(x)?x[0]:x;
