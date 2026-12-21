@@ -498,7 +498,7 @@ function guessGroup(names){
 }
 
 /* ---------- 小工具 ---------- */
-const BUILD='20261221164344';
+const BUILD='20261221164715';
 const iOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 let tT;
 function toast(m,label,fn){
@@ -1742,21 +1742,25 @@ function openEntry(e){
   openSource(srcOf(e),srcs,bs.findIndex(x=>x.key===e.key));
 }
 // 開書中途按返回或取消：不再打開，也收掉進度條
+// iPhone 滑回上一頁時會顯示換頁那一刻的截圖：所以一按書就先換頁（那時書櫃上還沒有進度條）
 let openTok=0;
 const cancelOpen=()=>{openTok++;loadingHide()};
+const cancelBtn=()=>{cancelOpen();openBack()};
+function openPush(){if(reader.hidden&&!history.state?.r)history.pushState({r:1},'')}
+function openBack(){if(reader.hidden&&history.state?.r)history.back()}
 async function readDriveFolder(s,sibs,si){
-  let imgs;const tok=++openTok;
-  loadingShow('讀取「'+s.name+'」…',cancelOpen);
+  let imgs;const tok=++openTok;openPush();
+  loadingShow('讀取「'+s.name+'」…',cancelBtn);
   try{imgs=(await inDir(s.id,s.drive)).filter(f=>kindOf(f)==='img').sort(nsort)}
-  catch(e){toast(e.message);return}finally{loadingHide()}
+  catch(e){if(tok===openTok){toast(e.message);openBack()}return}finally{if(tok===openTok)loadingHide()}
   if(tok!==openTok)return;
-  if(!imgs.length){toast('「'+s.name+'」裡沒有圖片');return}
+  if(!imgs.length){toast('「'+s.name+'」裡沒有圖片');openBack();return}
   startReader({...s,pages:imgs.map(g=>({name:g.name,get:()=>dl(g.id)}))},sibs,si);
 }
 async function openSource(s,sibs=null,si=-1){
   if(s.kind==='folder')return readDriveFolder(s,sibs,si);
-  const tok=++openTok;
-  loadingShow('開啟「'+s.name+'」…',cancelOpen);
+  const tok=++openTok;openPush();
+  loadingShow('開啟「'+s.name+'」…',cancelBtn);
   try{
     let r;
     if(s.kind==='imgs'){
@@ -1774,7 +1778,7 @@ async function openSource(s,sibs=null,si=-1){
     if(!r.epub&&!r.pages.length)throw new Error('裡面沒有找到圖片');
     startReader({...s,...r},sibs,si);
   }catch(e){if(tok===openTok)toast('開啟失敗：'+e.message)}
-  finally{if(tok===openTok)loadingHide()}
+  finally{if(tok===openTok){loadingHide();openBack()}}
 }
 async function parseBook(s,blob,quiet){
   if(s.kind==='zip'){await loadLib('zip');return{pages:zipPages(await JSZip.loadAsync(blob))}}
@@ -2079,12 +2083,12 @@ function teardown(){
   R.cleanup=null;stage.textContent='';
 }
 function closeReader(){
-  if(loadCancel===cancelOpen)cancelOpen();
+  if(loadCancel===cancelBtn)cancelOpen();
   teardown();reader.hidden=true;document.body.classList.remove('reading');wake(false);
   if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});
   renderShelf();if(!$('drivePanel').hidden)renderDrive();
 }
-addEventListener('popstate',e=>{if(!$('load').hidden&&loadCancel===cancelOpen)cancelOpen();if(!reader.hidden){closeReader();return}if(!$('aDlg').hidden)closeAsk(null);const f=e.state&&'f' in e.state?e.state.f:null;if(f!==curF)enterFolder(f,true)});
+addEventListener('popstate',e=>{if(!$('load').hidden&&loadCancel===cancelBtn)cancelOpen();if(!reader.hidden){closeReader();return}if(!$('aDlg').hidden)closeAsk(null);const f=e.state&&'f' in e.state?e.state.f:null;if(f!==curF)enterFolder(f,true)});
 $('rBack').onclick=()=>{if(history.state?.r)history.back();else closeReader()};
 $('fsBtn').onclick=()=>{(document.fullscreenElement?document.exitFullscreen():reader.requestFullscreen()).catch(()=>{})};
 
