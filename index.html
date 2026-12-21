@@ -102,10 +102,10 @@ main{max-width:1240px;margin:0 auto;padding:0 16px 64px}
 
 <style>
 .bar{display:flex;align-items:center;gap:2px;margin:8px 0 2px}
-#path{display:flex;align-items:center;flex-wrap:wrap;gap:2px 4px;margin-right:auto;font-size:15px;min-height:44px}
+#path{display:flex;align-items:center;flex-wrap:wrap;gap:2px 4px;margin-right:auto;flex:1;min-width:0;font-size:15px;min-height:44px}
 #path button{background:none;border:0;color:var(--mute);text-decoration:underline;text-underline-offset:3px;cursor:pointer;min-height:40px;padding:0 2px;font-size:inherit}
 #path .sep{color:var(--mute)}
-#path b{padding:2px 2px 4px;border-bottom:3px solid currentColor;overflow-wrap:anywhere}
+#path b{padding:2px 2px 4px;border-bottom:3px solid currentColor;min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #path .n{color:var(--mute);font-size:12px;font-weight:400}
 .ib{display:grid;place-items:center;flex:none;width:44px;height:44px;border-radius:50%;border:0;background:none;color:var(--ink);cursor:pointer;position:relative;padding:0}
 .ib svg{width:22px;height:22px}
@@ -324,6 +324,7 @@ button.si[data-go]::after{content:"";width:8px;height:8px;border:solid var(--mut
     <h3 id="aT"></h3>
     <div id="aN" class="note"></div>
     <input type="text" id="aIn" hidden aria-label="輸入">
+    <input type="text" id="kbP" class="vh" tabindex="-1" aria-hidden="true" style="font-size:16px;left:0;top:0">
     <div id="aActs" class="acts"></div>
   </div>
 </div>
@@ -468,6 +469,7 @@ function guessSeries(name,folder){
 }
 
 /* ---------- 小工具 ---------- */
+const iOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 let tT;
 function toast(m,label,fn){
   const t=$('toast');t.textContent='';
@@ -911,7 +913,7 @@ $('addBtn').onclick=async()=>{
     {k:'drive',label:'從雲端硬碟匯入資料夾'},
     {k:'file',label:'從手機加入檔案',now:()=>$('fileIn').click()},
     canDir&&{k:'dir',label:'加入手機資料夾',now:()=>$('dirIn').click()},
-    {k:'folder',label:'新增資料夾'}]});
+    {k:'folder',label:'新增資料夾',kb:true}]});
   if(r?.k==='drive')openDrive();else if(r?.k==='folder')newFolderDlg();
 };
 
@@ -942,14 +944,17 @@ function ask({title,note='',input,buttons,left,ph=''}){
   const box=$('aActs');box.textContent='';
   for(const b of buttons.filter(Boolean)){
     const el=document.createElement('button');el.className='btn'+(b.cls?' '+b.cls:'')+(left?' left':'');el.textContent=b.label;
-    el.onclick=()=>{if(b.now)b.now();closeAsk({k:b.k,v:inp.value})};box.append(el);
+    el.onclick=()=>{if(b.now)b.now();if(b.kb)$('kbP').focus();closeAsk({k:b.k,v:inp.value})};box.append(el);
   }
   const c=document.createElement('button');c.className='btn';c.textContent='取消';c.onclick=()=>closeAsk(null);box.append(c);
   $('aDlg').hidden=false;
-  if(input!=null)setTimeout(()=>{inp.focus();inp.select()},50);
+  // iPhone 只有在點按的當下叫出鍵盤：前一個按鈕先把鍵盤叫出來（kbP），這裡再接手
+  const kb=document.activeElement===$('kbP');
+  if(input!=null&&(kb||!iOS)){inp.focus();try{inp.setSelectionRange(0,inp.value.length)}catch{}}
+  else if(kb)$('kbP').blur();
   return new Promise(r=>{aRes?.(null);aRes=r});
 }
-function closeAsk(v){$('aDlg').hidden=true;const r=aRes;aRes=null;r?.(v)}
+function closeAsk(v){if(document.activeElement===$('aIn'))$('aIn').blur();$('aDlg').hidden=true;const r=aRes;aRes=null;r?.(v)}
 $('aDlg').onclick=e=>{if(e.target.id==='aDlg')closeAsk(null)};
 $('aIn').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('aActs').firstElementChild?.click()}};
 
@@ -957,7 +962,7 @@ async function moveDlg(items){
   const block=new Set(items.filter(x=>x.t==='f').flatMap(x=>subFolders(x.id)));
   const opts=[{k:'__root',label:'全部（最外層）'}];
   (function walk(pid,d){for(const f of folders.filter(x=>(x.parent||null)===pid).sort(nsort)){if(block.has(f.id))continue;opts.push({k:f.id,label:'　'.repeat(d)+'▸ '+f.name});walk(f.id,d+1)}})(null,0);
-  opts.push({k:'__new',label:'＋ 新資料夾…'});
+  opts.push({k:'__new',label:'＋ 新資料夾…',kb:true});
   const r=await ask({title:`搬移 ${items.length} 項到…`,buttons:opts,left:true});
   if(!r)return false;
   let dest=r.k==='__root'?null:r.k;
@@ -1051,7 +1056,7 @@ async function folderMenu(f){
     {k:'cover',label:custom?'更換封面（從手機選圖片）':'上傳封面（從手機選圖片）',cls:'pri',now:()=>pickCover('f:'+f.id)},
     {k:'google',label:'到 Google 找封面圖片',now:()=>window.open('https://www.google.com/search?tbm=isch&q='+encodeURIComponent(f.name+' 漫畫 封面'),'_blank')},
     custom&&{k:'uncover',label:'改回自動封面（用第一本書的封面）'},
-    {k:'rename',label:'改名'},
+    {k:'rename',label:'改名',kb:true},
     {k:'move',label:'搬移到…'},
     {k:'rs',label:'閱讀設定（套用到裡面所有的書）'+(f.rs?'・已自訂':'')},
     nl&&{k:'up',label:`上傳到雲端硬碟（${nl} 本只在手機）`},
@@ -1077,7 +1082,7 @@ async function folderMenu(f){
 }
 
 /* ---------- 手機檔案加入書櫃（放進目前所在的資料夾） ---------- */
-const canDir='webkitdirectory' in document.createElement('input')&&!/iPhone|iPad|iPod/.test(navigator.userAgent);
+const canDir='webkitdirectory' in document.createElement('input')&&!iOS;
 const localKey=f=>'l:'+f.name+':'+f.size;
 // 一般的 .zip（不是 .cbz）裡如果有多本書或多個圖片資料夾，就照裡面的資料夾結構展開
 async function expandZip(f){
