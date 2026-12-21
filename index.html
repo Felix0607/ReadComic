@@ -3,10 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-title" content="書櫃">
 <meta name="theme-color" content="#2a1d14">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<title>我的漫畫書櫃</title>
+<title>書櫃</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2034%2034%22%20aria-hidden%3D%22true%22%3E%3Cpath%20d%3D%22M8.3%204.5l4.6%205.3h8.2l4.6-5.3%201%2010H7.3z%22%20fill%3D%22%23e2a53a%22/%3E%3Cpath%20d%3D%22M9.6%207.2l2.3%202.9-2.7.8zM24.4%207.2l-2.3%202.9%202.7.8z%22%20fill%3D%22%23f4c6a5%22/%3E%3Cellipse%20cx%3D%2217%22%20cy%3D%2215.2%22%20rx%3D%229.8%22%20ry%3D%228%22%20fill%3D%22%23e2a53a%22/%3E%3Cpath%20d%3D%22M14.2%207.6l.7%202.6M17%207.2v2.8M19.8%207.6l-.7%202.6%22%20stroke%3D%22%23c07a22%22%20stroke-width%3D%221.2%22%20stroke-linecap%3D%22round%22/%3E%3Cpath%20d%3D%22M12.2%2015.3q1.6%201.4%203.2%200M18.6%2015.3q1.6%201.4%203.2%200%22%20stroke%3D%22%232a1d14%22%20stroke-width%3D%221.4%22%20fill%3D%22none%22%20stroke-linecap%3D%22round%22/%3E%3Cpath%20d%3D%22M16.1%2017.6h1.8l-.9%201z%22%20fill%3D%22%232a1d14%22/%3E%3Cpath%20d%3D%22M2.5%2021.2L17%2023.8l14.5-2.6v9.4L17%2033.2%202.5%2030.6z%22%20fill%3D%22%23d9372b%22/%3E%3Cpath%20d%3D%22M4%2020.6l13%202.3v8.7L4%2029.3zM30%2020.6l-13%202.3v8.7l13-2.3z%22%20fill%3D%22%23fffdf9%22/%3E%3Cpath%20d%3D%22M6.5%2024l8%201.4M6.5%2026.6l8%201.4M27.5%2024l-8%201.4M27.5%2026.6l-8%201.4%22%20stroke%3D%22%23c9b8a5%22%20stroke-width%3D%22.9%22%20stroke-linecap%3D%22round%22/%3E%3Cpath%20d%3D%22M17%2022.9v8.7%22%20stroke%3D%22%23b02a20%22%20stroke-width%3D%221%22/%3E%3Cellipse%20cx%3D%226.8%22%20cy%3D%2221.1%22%20rx%3D%222.4%22%20ry%3D%221.9%22%20fill%3D%22%23e2a53a%22/%3E%3Cellipse%20cx%3D%2227.2%22%20cy%3D%2221.1%22%20rx%3D%222.4%22%20ry%3D%221.9%22%20fill%3D%22%23e2a53a%22/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&display=swap" rel="stylesheet">
 <style>
@@ -33,6 +35,11 @@ a{color:var(--acc)}
 .top{display:flex;align-items:center;gap:8px;padding:12px 16px;max-width:1240px;margin:0 auto}
 .brand{display:flex;align-items:center;gap:10px;font-weight:900;font-size:19px;margin-right:auto}
 .brand svg{width:34px;height:34px;flex:none}
+.top{gap:4px}
+.brand{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hb{display:grid;place-items:center;flex:none;width:44px;height:44px;border-radius:12px;border:0;background:none;color:var(--ink);cursor:pointer;padding:0}
+.hb svg{width:24px;height:24px}
+.hb.pri{background:var(--ink);color:var(--wall)}
 main{max-width:1240px;margin:0 auto;padding:0 16px 64px}
 #hero{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center;background:#2a1d14;color:#f3ebe1;border-radius:16px;padding:16px;margin-top:4px}
 #hero .cv{width:96px}
@@ -52,26 +59,22 @@ main{max-width:1240px;margin:0 auto;padding:0 16px 64px}
 </style>
 <header class="top">
   <div class="brand">
-    <svg viewBox="0 0 34 34" aria-hidden="true"><rect x="2" y="29" width="30" height="4" rx="1" fill="#8a5a30"/><rect x="5" y="8" width="6" height="21" rx="1" fill="#d9372b"/><rect x="12" y="4" width="6" height="25" rx="1" fill="currentColor"/><rect x="19" y="10" width="5" height="19" rx="1" fill="#3b6fd4"/><rect x="25" y="7" width="5" height="22" rx="1" transform="rotate(8 27 18)" fill="#e2a53a"/></svg>
-    我的漫畫書櫃
+    <svg viewBox="0 0 34 34" aria-hidden="true"><path d="M8.3 4.5l4.6 5.3h8.2l4.6-5.3 1 10H7.3z" fill="#e2a53a"/><path d="M9.6 7.2l2.3 2.9-2.7.8zM24.4 7.2l-2.3 2.9 2.7.8z" fill="#f4c6a5"/><ellipse cx="17" cy="15.2" rx="9.8" ry="8" fill="#e2a53a"/><path d="M14.2 7.6l.7 2.6M17 7.2v2.8M19.8 7.6l-.7 2.6" stroke="#c07a22" stroke-width="1.2" stroke-linecap="round"/><path d="M12.2 15.3q1.6 1.4 3.2 0M18.6 15.3q1.6 1.4 3.2 0" stroke="#2a1d14" stroke-width="1.4" fill="none" stroke-linecap="round"/><path d="M16.1 17.6h1.8l-.9 1z" fill="#2a1d14"/><path d="M2.5 21.2L17 23.8l14.5-2.6v9.4L17 33.2 2.5 30.6z" fill="#d9372b"/><path d="M4 20.6l13 2.3v8.7L4 29.3zM30 20.6l-13 2.3v8.7l13-2.3z" fill="#fffdf9"/><path d="M6.5 24l8 1.4M6.5 26.6l8 1.4M27.5 24l-8 1.4M27.5 26.6l-8 1.4" stroke="#c9b8a5" stroke-width=".9" stroke-linecap="round"/><path d="M17 22.9v8.7" stroke="#b02a20" stroke-width="1"/><ellipse cx="6.8" cy="21.1" rx="2.4" ry="1.9" fill="#e2a53a"/><ellipse cx="27.2" cy="21.1" rx="2.4" ry="1.9" fill="#e2a53a"/></svg>
+    書櫃
   </div>
-  <button id="driveBtn" class="btn">雲端硬碟</button>
-  <button id="setBtn" class="btn" aria-label="設定">設定</button>
+  <button id="rescan" class="hb" aria-label="同步雲端資料夾" title="同步雲端資料夾" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.5-4.5L4 8M4 4v4h4M4 13a8 8 0 0 0 14.5 4.5L20 16M20 20v-4h-4"/></svg></button>
+  <button id="driveBtn" class="hb" aria-label="雲端硬碟" title="雲端硬碟"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18a4.5 4.5 0 0 1-.5-8.97A6 6 0 0 1 18 8.5a4.5 4.5 0 0 1-.5 9.5z"/></svg></button>
+  <button id="addBtn" class="hb pri" aria-label="加入" title="加入"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+  <button id="setBtn" class="hb" aria-label="設定" title="設定"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
 </header>
 
 <main>
   <section id="hero" hidden></section>
   <section id="intro" hidden>
     <h1>把整套漫畫放上書櫃</h1>
-    <p>自己建立資料夾整理漫畫：可以從手機加入檔案，也可以從雲端硬碟匯入整個資料夾（含子資料夾）。支援 CBZ、ZIP、PDF、EPUB 和圖片資料夾。</p>
+    <p>按右上角的＋可以加入書或建立資料夾。自己建立資料夾整理漫畫：可以從手機加入檔案，也可以從雲端硬碟匯入整個資料夾（含子資料夾）。支援 CBZ、ZIP、PDF、EPUB 和圖片資料夾。</p>
   </section>
-  <div class="adds">
-    <button id="addDrive" class="btn pri">從雲端硬碟匯入</button>
-    <label class="btn" for="fileIn">從手機加入</label>
-    <label class="btn" for="dirIn" id="dirLbl">加入手機資料夾</label>
-    <button id="newFolder" class="btn">新增資料夾</button>
-    <button id="rescan" class="btn" hidden>同步雲端資料夾</button>
-  </div>
+  <div id="introAdd" class="adds" hidden><button id="addDrive" class="btn pri">從雲端硬碟匯入</button><label class="btn" for="fileIn">從手機加入</label></div>
   <input type="file" id="fileIn" class="vh" multiple>
   <input type="file" id="dirIn" class="vh" webkitdirectory multiple>
   <input type="file" id="cvIn" class="vh" accept="image/*">
@@ -769,7 +772,7 @@ function renderPath(n){
 function renderShelf(){
   repair();
   const empty=!shelf.length&&!folders.length;
-  $('intro').hidden=!empty;$('shelfTools').hidden=empty;
+  $('intro').hidden=!empty;$('introAdd').hidden=!empty;$('shelfTools').hidden=empty;
   $('rescan').hidden=!LS.get('libs',[]).some(l=>l.sync!==false);
   const scope=curF?booksUnder(curF):shelf;
   for(const b of $('chips').children){const f=b.dataset.f;const n=f==='all'?scope.length:scope.filter(e=>stateOf(e.key)===f).length;b.textContent=({all:'全部',reading:'閱讀中',new:'未讀',done:'已讀完'})[f]+' '+n}
@@ -813,10 +816,19 @@ $('sortSel').value=LS.get('sort2','name');
 $('sortSel').onchange=e=>{LS.set('sort2',e.target.value);renderShelf()};
 $('viewBtn').onclick=()=>{view=view==='list'?'grid':'list';LS.set('view',view);renderShelf()};
 $('fMore').onclick=()=>{const f=fById(curF);if(f)folderMenu(f)};
-$('newFolder').onclick=async()=>{
+async function newFolderDlg(){
   const r=await ask({title:'新增資料夾',note:curF?'建立在「'+fById(curF).name+'」裡面':'建立在最外層',input:'',buttons:[{k:'ok',label:'建立',cls:'pri'}]});
   const v=r?.v?.trim();if(!v)return;
   mkFolder(v,curF);saveFolders();renderShelf();toast('已建立「'+v+'」');
+}
+$('addBtn').onclick=async()=>{
+  const where=curF?'放進「'+fById(curF).name+'」':'放在最外層';
+  const r=await ask({title:'加入',note:'新加入的東西會'+where,buttons:[
+    {k:'drive',label:'從雲端硬碟匯入資料夾'},
+    {k:'file',label:'從手機加入檔案',now:()=>$('fileIn').click()},
+    canDir&&{k:'dir',label:'加入手機資料夾',now:()=>$('dirIn').click()},
+    {k:'folder',label:'新增資料夾'}]});
+  if(r?.k==='drive')openDrive();else if(r?.k==='folder')newFolderDlg();
 };
 
 /* 多選 */
@@ -926,7 +938,7 @@ async function folderMenu(f){
 }
 
 /* ---------- 手機檔案加入書櫃（放進目前所在的資料夾） ---------- */
-if(!('webkitdirectory' in document.createElement('input'))||/iPhone|iPad|iPod/.test(navigator.userAgent))$('dirLbl').hidden=true;
+const canDir='webkitdirectory' in document.createElement('input')&&!/iPhone|iPad|iPod/.test(navigator.userAgent);
 const localKey=f=>'l:'+f.name+':'+f.size;
 async function onLocal(files){
   files=[...files];
