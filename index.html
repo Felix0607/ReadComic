@@ -509,7 +509,7 @@ function guessGroup(names){
 }
 
 /* ---------- 小工具 ---------- */
-const BUILD='20261221174548';
+const BUILD='20261221174911';
 const iOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 let tT;
 function toast(m,label,fn){
@@ -869,7 +869,7 @@ function itemEl(o){
     const subs=folders.filter(f=>f.parent===x.id).length,direct=folderBooks(x.id).length;
     mt.textContent=[ymd(Math.max(x.added||0,...under.map(e=>e.added||0))),(subs+direct)+' 項'].filter(Boolean).join('・');
     const d=under.filter(e=>stateOf(e.key)==='done').length;
-    bt.innerHTML=SVG.folder;
+    bt.innerHTML=SVG.folder+(under.length&&under.every(e=>e.src==='drive')?SVG.cloudOk:'');
     if(under.length){const s=document.createElement('span');s.textContent=`讀完 ${d}/${under.length}`;if(d&&d===under.length)s.className='done';bt.append(s)}
     main.setAttribute('aria-label','資料夾：'+x.name);
   }else{
