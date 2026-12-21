@@ -1,5 +1,5 @@
 import {authed,dl,inDir,login} from './auth.js';
-import {idb} from './db.js';
+import {fileDel,fileGet,idb} from './db.js';
 import {epubOpen} from './epub.js';
 import {pdfOpen} from './pdf.js';
 import {bgVal,closeReader,outAnim,reader,set_outAnim,startReader,teardown} from './reader.js';
@@ -10,11 +10,12 @@ import {$,IMG,LS,kindOf,loadLib,loadingHide,loadingProg,loadingShow,nsort,toast}
 
 /* ---------- 開書 ---------- */
 // 手機裡的那份讀不出來就改從雲端讀
-export async function localCopy(k){try{const b=await idb.get('files',cacheKey(k));if(!b)return null;await b.slice(0,16).arrayBuffer();return b}catch{return null}}
+export async function localCopy(k){try{const b=await fileGet(cacheKey(k));if(!b)return null;await b.slice(0,16).arrayBuffer();return b}catch{return null}}
+export const TMPKEY='tmp:dl';
 export function srcOf(e){
   if(e.src==='local'){
     if(e.kind==='imgs')return{...e,loadFiles:()=>idb.get('files',e.key)};
-    return{...e,load:async()=>idb.get('files',e.key)};
+    return{...e,load:async()=>fileGet(e.key)};
   }
   if(e.kind==='folder')return{...e,load:onp=>dl(e.id,onp,e.size)};
   return{...e,load:async(onp,fresh)=>{
@@ -24,13 +25,19 @@ export function srcOf(e){
       if(isCached(e.key)){const b=await readable(await localCopy(e.key));if(b)return b}
       if(lru()[e.key]){const b=await readable(await localCopy(e.key));if(b){lruTouch(e.key,b.size);return b}lruDrop(e.key)}
     }
-    let b=await dl(e.id,onp,e.size);
-    // 先存進手機再打開：之後就算閱讀時當掉也已經存好；改讀手機裡那份，下載的那份就能從記憶體放掉
-    if(cacheCap()&&b.size>8e6)loadingShow('存到手機…',cancelBtn);
-    if(fresh&&isCached(e.key)){
-      // 自己上傳、本來就留在手機的那份壞了：換成剛下載的
-      try{await idb.put('files',cacheKey(e.key),b);const d=await readable(await localCopy(e.key));if(d)b=d}catch{}
-    }else if(await lruAdd(e.key,b)){const d=await readable(await localCopy(e.key));if(d)b=d;else lruDrop(e.key)}
+    // 一邊下載一邊存進手機（整本不放記憶體）：存成緩存，或只是暫存（緩存關閉、檔案比上限大時）
+    await fileDel(TMPKEY).catch(()=>{});
+    let key=TMPKEY;
+    if(fresh&&isCached(e.key))key=cacheKey(e.key);
+    else if(cacheCap()&&!isCached(e.key)&&(e.size||0)<=cacheCap()){lruTouch(e.key,e.size||0);lruTrim(e.key);key=e.key}
+    let b;
+    try{b=await dl(e.id,onp,e.size,key)}
+    catch(err){
+      if(key===e.key)lruDrop(e.key);
+      if(err?.name==='QuotaExceededError'||/quota|space/i.test(err?.message||''))throw new Error('手機空間不夠存這本，請到設定清掉一些緩存');
+      throw err;
+    }
+    if(key===e.key)lruTouch(e.key,b.size);
     return b;
   }};
 }
@@ -44,7 +51,7 @@ export const lostBlob=e=>e&&(e.name==='NotFoundError'||e.name==='NotReadableErro
 export const lru=()=>LS.get('lru',{});
 export const cacheCap=()=>LS.get('cacheCap',1024)*1024*1024;
 export function lruTouch(k,size){const m=lru();m[k]={t:now(),s:size||m[k]?.s||0};LS.set('lru',m)}
-export function lruDrop(k){const m=lru();if(!(k in m))return;delete m[k];LS.set('lru',m);if(!isCached(k))idb.del('files',k).catch(()=>{})}
+export function lruDrop(k){const m=lru();if(!(k in m))return;delete m[k];LS.set('lru',m);if(!isCached(k))fileDel(k).catch(()=>{})}
 export async function lruAdd(k,b){
   if(!cacheCap()||isCached(k)||b.size>cacheCap())return false;
   lruTouch(k,b.size);lruTrim(k);

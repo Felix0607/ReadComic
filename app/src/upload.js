@@ -1,6 +1,6 @@
 import {API,api,authFetch,authed,dl,login,upOK} from './auth.js';
 import {coverKeys,dropCover} from './covers.js';
-import {idb,progOf} from './db.js';
+import {fileDel,fileGet,idb,progOf} from './db.js';
 import {openDrive} from './library.js';
 import {lru} from './open.js';
 import {R,reader} from './reader.js';
@@ -78,7 +78,7 @@ export async function upFile(blob,name,parent,onp,st={}){
   }
 }
 export async function localBlob(e){
-  const v=await idb.get('files',e.key);
+  const v=e.kind==='imgs'?await idb.get('files',e.key):await fileGet(e.key);
   if(!v)throw new Error('手機裡找不到「'+e.name+'」的檔案');
   if(e.kind!=='imgs')return{blob:v,name:e.name,kind:e.kind};
   // 圖片資料夾打包成 CBZ 再上傳（不壓縮，速度快）
@@ -97,7 +97,7 @@ export async function toCloud(e,id,parent,info,keep){
   if(!reader.hidden&&R.key===old){R.key=nk;R.b={...R.b,key:nk};R.chain=rsChain(nk)}
   // 兩邊都留：手機的檔案留在原本的位置，只記下對應
   if(keep&&e.kind!=='imgs')setCached(nk,old);
-  else{if(keep){await idb.put('files',nk,info.blob);setCached(nk,true)}try{await idb.del('files',old)}catch{}}
+  else{if(keep){await idb.put('files',nk,info.blob);setCached(nk,true)}try{await fileDel(old)}catch{}}
   Object.assign(e,{key:nk,src:'drive',id,parent,kind:info.kind,name:info.name,size:info.blob.size,drive:null,lib:null,mt:now()});
   saveShelf();
 }
@@ -181,7 +181,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 export async function keepOffline(e){
   if(!authed()){toast('要先連接 Google 雲端硬碟','連接',()=>login(()=>keepOffline(e)));return}
   loadingShow('下載「'+bare(e.name)+'」到手機…');
-  try{const b=await dl(e.id,(g,t)=>loadingProg(g,t),e.size);const m=lru();delete m[e.key];LS.set('lru',m);await idb.put('files',e.key,b);setCached(e.key,true);toast('已存到手機，離線也能看')}
+  try{const m=lru();delete m[e.key];LS.set('lru',m);await dl(e.id,(g,t)=>loadingProg(g,t),e.size,e.key);setCached(e.key,true);toast('已存到手機，離線也能看')}
   catch(err){toast('下載失敗：'+err.message)}finally{loadingHide()}
 }
-export async function dropOffline(e){try{await idb.del('files',cacheKey(e.key))}catch{}setCached(e.key,false);toast('已刪除手機裡的那份，之後從雲端讀')}
+export async function dropOffline(e){try{await fileDel(cacheKey(e.key))}catch{}setCached(e.key,false);toast('已刪除手機裡的那份，之後從雲端讀')}

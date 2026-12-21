@@ -1,5 +1,5 @@
 import {dropCover} from './covers.js';
-import {idb} from './db.js';
+import {fileDel,idb} from './db.js';
 import {lruDrop} from './open.js';
 import {renderShelf} from './shelf.js';
 import {syncSoon} from './sync.js';
@@ -62,7 +62,7 @@ export async function dropBooks(es){
   hideKeys(es);
   shelf=shelf.filter(e=>!keys.has(e.key));
   for(const e of es){
-    if(e.src==='drive'){delMark('b',e.key);if(isCached(e.key)){const ck=cacheKey(e.key);setCached(e.key,false);try{await idb.del('files',ck)}catch{}}lruDrop(e.key);}
+    if(e.src==='drive'){delMark('b',e.key);if(isCached(e.key)){const ck=cacheKey(e.key);setCached(e.key,false);try{await fileDel(ck)}catch{}}lruDrop(e.key);}
     else{LS.del('p:'+e.key);LS.del('pw:'+e.key);try{await idb.del('files',e.key)}catch{}}
     dropCover(e.key);
   }

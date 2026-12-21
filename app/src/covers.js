@@ -1,6 +1,6 @@
 import {API,api,authFetch,authed,dl,token} from './auth.js';
-import {idb} from './db.js';
-import {parseBook} from './open.js';
+import {fileGet,idb} from './db.js';
+import {localCopy,parseBook} from './open.js';
 import {one} from './pdf.js';
 import {renderShelf,renderShelfSoon} from './shelf.js';
 import {inShelf,shelf} from './store.js';
@@ -70,16 +70,19 @@ export async function firstPage(e,blob){
 export async function coverBlob(e){
   if(e.src==='local'){
     if(e.kind==='imgs'){const fs=await idb.get('files',e.key);return fs?.[0]||null}
-    return firstPage(e,await idb.get('files',e.key));
+    return firstPage(e,await fileGet(e.key));
   }
   if(await cloudCover(e.key))return null;
   if(e.kind==='folder')return e.coverId?dl(e.coverId):null;
+  {const lc=await localCopy(e.key);if(lc)return firstPage(e,lc)}
   if(e.kind==='pdf'){
     const t=await driveThumb(e.id);if(t)return t;
     try{const b=await pdfFirstRemote(e);if(b)return b}catch{}
   }else{
     try{const b=await zipCoverRemote(e);if(b)return b}catch{}
   }
+  // 太大的書不整本下載（iPhone 記憶體會不夠）
+  if((e.size||0)>64e6)return null;
   return firstPage(e,await dl(e.id));
 }
 // PDF：先試雲端硬碟自己產生的縮圖

@@ -1,3 +1,4 @@
+import {fileStream} from './db.js';
 import {CLIENT_ID} from './config.js';
 import {queueMissingCovers} from './covers.js';
 import {autoScan,openRoot,stack} from './library.js';
@@ -63,9 +64,11 @@ export async function authFetch(u,o={}){
   return r;
 }
 export async function api(path,params={}){const u=new URL(API+path);for(const[k,v]of Object.entries(params))u.searchParams.set(k,v);return(await authFetch(u)).json()}
-export async function dl(id,onp,total=0){
+export async function dl(id,onp,total=0,storeKey=null){
   const r=await authFetch(API+'files/'+encodeURIComponent(id)+'?alt=media&supportsAllDrives=true');
   total=+r.headers.get('Content-Length')||total;
+  // 指定 storeKey：一邊下載一邊分段存進手機，不把整本放在記憶體（大檔才不會閃退）
+  if(storeKey&&r.body)return fileStream(storeKey,r.body,onp,total,r.headers.get('Content-Type'));
   if(!onp||!r.body)return r.blob();
   const rd=r.body.getReader(),ch=[];let got=0;
   for(;;){const{done,value}=await rd.read();if(done)break;ch.push(value);got+=value.length;onp(got,total)}
