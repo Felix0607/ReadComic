@@ -1,5 +1,5 @@
 import {R} from './reader.js';
-import {$,LS,loadLib,loadingHide,loadingShow} from './util.js';
+import {$,LS,loadLib,loadingHide,loadingShow,toast} from './util.js';
 
 /* PDF（含密碼，輸入一次就記住） */
 export let pwResolve=null;
@@ -272,11 +272,13 @@ export async function pdfDirect(blob,pws){
       for(const p of pl){const x=by.get(p.nm);if(!x)continue;
         if(Math.abs(p.m[1])>1e-3||Math.abs(p.m[2])>1e-3||p.m[0]<=0)return F('多張圖片有旋轉或翻轉');
         const h=Math.abs(p.m[3]),top=p.m[3]>0?p.m[5]+p.m[3]:p.m[5];
-        if(Math.abs(p.m[0]-pw)>pw*.03||Math.abs(p.m[4]-mb[0])>pw*.03)return F('多張圖片沒有填滿寬度');
-        out.push({x,top,h})}
+        out.push({x,top,h,l:p.m[4],w:p.m[0]})}
       if(!out.length)return F('找不到圖片位置');
       out.sort((a,b)=>b.top-a.top);
-      for(let k=1;k<out.length;k++){const gap=out[k-1].top-out[k-1].h-out[k].top;if(Math.abs(gap)>Math.max(2,ph*.01))return F('多張圖片排列不規則')}
+      // 要排成一欄：每張圖左右位置、寬度都差不多（左右留白沒關係），而且至少佔頁面一半寬
+      const o0=out[0];
+      if(o0.w<pw*.5||out.some(o=>Math.abs(o.l-o0.l)>o0.w*.03||Math.abs(o.w-o0.w)>o0.w*.03))return F('多張圖片不是排成一欄');
+      for(let k=1;k<out.length;k++){const gap=out[k-1].top-out[k-1].h-out[k].top;if(Math.abs(gap)>Math.max(2,Math.min(out[k-1].h,out[k].h)*.5))return F('多張圖片排列不規則')}
       return out.map(o=>o.x);
     }
     if(Math.abs((ims[0].w/ims[0].h)/(pw/ph)-1)>.03)return F('圖片沒有填滿整頁');
@@ -386,19 +388,20 @@ export async function pdfOpen(blob,s,quiet){
     if(r.used&&typeof DecompressionStream!=='undefined')try{dir=await pdfDirect(blob,[r.used])}catch{}}
   const n=dir?dir.n:doc.numPages;
   const dget=async i=>{if(!dir)return{why:dwhy};try{return await dir.img(i-1)}catch(e){return{why:'讀取失敗：'+(e?.message||e)}}};
-  const pages=[];
+  const pages=[];let slowShown=false;
   for(let i=1;i<=n;i++)pages.push({name:'p'+i,
     get:async()=>{
       pstat(i,1);
+      let why='';const slow=setTimeout(()=>{if(!slowShown){slowShown=true;toast('這本 PDF 要用比較慢的方式畫'+(why?'（'+why+'）':''))}},8000);
       try{
-      const r=await dget(i);
+      const r=await dget(i);why=r.why||'';
       if(!r.why){
         try{return await pdfQueue(i,()=>directPage(dir,r))}
-        catch(e){console.warn('PDF 直接取圖失敗，改用 pdf.js',e)}
+        catch(e){why='直接取圖失敗：'+(e?.message||e);console.warn(why,e)}
       }
-      console.info('PDF 第 '+i+' 頁改用 pdf.js：'+(r.why||'直接取圖失敗'));
+      if(!why)why='直接取圖失敗';console.info('PDF 第 '+i+' 頁改用 pdf.js：'+why);
       return await pdfRender((await getDoc()).doc,i);
-      }finally{pstat(i,0)}
+      }finally{clearTimeout(slow);pstat(i,0)}
     },
     thumb:async()=>{const r=await dget(i);if(!r.why)try{return await pdfQueue(i,()=>directThumb(dir,r))}catch{}return pdfThumb((await getDoc()).doc,i)}});
   return{pages,cleanup:()=>{docP?.then(r=>r.doc.destroy()).catch(()=>{})}};
