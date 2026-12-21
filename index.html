@@ -501,8 +501,9 @@ function toast(m,label,fn){
   if(label){const b=document.createElement('button');b.textContent=label;b.onclick=()=>{t.hidden=true;fn()};t.append(b)}
   t.hidden=false;tShown=Date.now();clearTimeout(tT);tT=setTimeout(()=>t.hidden=true,label?7000:3200);
 }
-// 看書時一捲動或翻頁，提示就收起來
-let tShown=0;
+// 看書時一捲動或翻頁，提示和上下的選單就收起來（點畫面中間再叫出來）
+let tShown=0,uiShown=0;
+function readMove(){toastAway();if(!reader.hidden&&R.ui&&Date.now()-uiShown>700)setUi(false)}
 function toastAway(){if(!$('toast').hidden&&Date.now()-tShown>900){$('toast').hidden=true;clearTimeout(tT)}}
 function loadingShow(m){$('loadTxt').textContent=m;$('loadBar').firstElementChild.style.width='0';$('load').hidden=false}
 function loadingProg(g,t){$('loadBar').firstElementChild.style.width=t?Math.min(100,g/t*100)+'%':'50%'}
@@ -2065,7 +2066,7 @@ addEventListener('popstate',e=>{if(!reader.hidden){closeReader();return}if(!$('a
 $('rBack').onclick=()=>{if(history.state?.r)history.back();else closeReader()};
 $('fsBtn').onclick=()=>{(document.fullscreenElement?document.exitFullscreen():reader.requestFullscreen()).catch(()=>{})};
 
-function setUi(v){R.ui=v;reader.classList.toggle('noui',!v);
+function setUi(v){if(v)uiShown=Date.now();R.ui=v;reader.classList.toggle('noui',!v);
   requestAnimationFrame(()=>document.documentElement.style.setProperty('--rbh',$('rBot').offsetHeight+'px'));
   const ep=!!R.epub;$('mode').hidden=ep;$('fit').hidden=ep||R.mode!=='page';$('spread').hidden=ep||R.mode!=='page';$('dir').hidden=!ep&&R.mode!=='page';$('fsDown').hidden=$('fsUp').hidden=!ep;
   $('dir').value=dir();}
@@ -2139,7 +2140,7 @@ async function loadV(i){
 }
 let scT=0;
 stage.addEventListener('scroll',()=>{
-  toastAway();
+  readMove();
   if(!R.els||scT)return;
   scT=requestAnimationFrame(()=>{scT=0;if(!R.els)return;
     const c=stage.scrollTop+stage.clientHeight/2;let k=0;
@@ -2177,7 +2178,7 @@ function jump(i){
   else{R.i=i;R.els?.[i]?.scrollIntoView();upd()}
 }
 function go(d){
-  toastAway();
+  readMove();
   if(R.epub)return epNav(d);
   if(R.mode!=='page'){stage.scrollBy({top:d*stage.clientHeight*.85,behavior:'smooth'});return}
   const n=d>0?(R.i2??R.i)+1:R.i-1;
@@ -2228,7 +2229,7 @@ function tEnd(e){
   if(Math.abs(dx)>60&&Math.abs(dy)<70&&Date.now()-tt<700){let d=dx<0?1:-1;if(dir()==='rtl')d=-d;go(d);R.swiped=Date.now()}
 }
 stage.addEventListener('touchstart',tStart,{passive:true});
-stage.addEventListener('touchmove',toastAway,{passive:true});
+stage.addEventListener('touchmove',readMove,{passive:true});
 stage.addEventListener('touchend',tEnd,{passive:true});
 function key(k){
   if(k==='Escape'){$('rBack').click();return true}
