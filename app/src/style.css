@@ -88,10 +88,10 @@ main{max-width:1240px;margin:0 auto;padding:0 16px 64px}
 /* 右下角愛心（加入我的最愛） */
 .it .fav{position:absolute;right:0;bottom:0;width:44px;height:44px;border:0;background:none;color:var(--mute);cursor:pointer;display:grid;place-items:center;padding:0;border-radius:50%}
 .it .fav svg{width:22px;height:22px}
-.it .fav.on{color:rgba(255,120,120,.65)}
+.it .fav.on{color:rgba(255,140,140,.4)}
 .grid .it .fav{right:2px;bottom:2px;width:40px;height:40px;color:#fff;z-index:2;filter:drop-shadow(0 1px 2px rgba(0,0,0,.8))}
 .grid .it .fav svg{width:24px;height:24px}
-.grid .it .fav.on{color:rgba(255,120,120,.65)}
+.grid .it .fav.on{color:rgba(255,140,140,.4)}
 .selecting .fav{visibility:hidden}
 #selBar{position:fixed;left:0;right:0;bottom:0;z-index:12;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:var(--card);border-top:1px solid var(--line);box-shadow:0 -4px 16px rgba(0,0,0,.2)}
 #selN{margin-right:auto;font-weight:700}
