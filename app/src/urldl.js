@@ -36,9 +36,17 @@ async function readAll(r,onp,sig){
   return new Blob(ch);
 }
 export async function fromUrl(pre=''){
-  const r=await ask({title:'從網址下載',note:'貼上下載連結：Google 雲端硬碟的分享連結，或直接下載 PDF、CBZ、ZIP、EPUB 的網址。下載好會直接放進書櫃。',
-    input:pre,ph:'https://…',buttons:[{k:'ok',label:'下載',cls:'pri'},{k:'g',label:'開 Google 找',now:()=>open('https://www.google.com/','_blank')}]});
-  if(!r||r.k!=='ok')return;
+  const inp=$('aIn');let clipP=null,r;
+  // 系統的「貼上」如果帶著檔案（電腦、iPad、部分 App）就直接加入
+  inp.onpaste=e=>{const fs=filesOf(e.clipboardData);if(fs.length){e.preventDefault();closeAsk({k:'files',fs})}};
+  try{r=await ask({title:'貼上網址或檔案',note:'貼上下載網址（Google 雲端硬碟的分享連結也可以），下載好會直接放進書櫃。長按框框選「貼上」，或按「貼上」按鈕。',
+    input:pre,ph:'長按這裡貼上網址',buttons:[{k:'ok',label:'下載',cls:'pri'},{k:'clip',label:'貼上',now:()=>{clipP=readClipFiles()}},{k:'g',label:'開 Google 找',now:()=>open('https://www.google.com/','_blank')}]})}
+  finally{inp.onpaste=null}
+  if(!r||r.k==='g')return;
+  if(r.k==='files')return addPasted(r.fs);
+  if(r.k==='clip'){const c=await clipP;if(c?.fs?.length)return addPasted(c.fs);
+    const t=(c?.text||'').trim();if(!t){toast('剪貼簿是空的，或 iPhone 不讓讀取。請長按框框選「貼上」');return fromUrl(r.v||'')}
+    r={k:'ok',v:t}}
   let s=(r.v||'').trim();if(!s)return;
   if(!/^https?:\/\//i.test(s))s='https://'+s;
   let u;try{u=new URL(s)}catch{toast('這不是網址');return}
@@ -94,22 +102,6 @@ async function readClipFiles(){
     }
     return{fs,text};
   }catch{try{return{fs:[],text:await navigator.clipboard.readText()}}catch{return null}}
-}
-export async function pasteFiles(){
-  const inp=$('aIn');let clipP=null;
-  inp.onpaste=e=>{const fs=filesOf(e.clipboardData);if(fs.length){e.preventDefault();closeAsk({k:'files',fs})}
-    else{const t=e.clipboardData?.getData('text/plain')?.trim();if(/^https?:\/\//i.test(t||'')){e.preventDefault();closeAsk({k:'url',v:t})}}};
-  try{
-    const r=await ask({title:'貼上檔案',note:'在「檔案」App 長按書，選「拷貝」，回到這裡長按下面的框框選「貼上」。也可以貼上下載網址。',input:'',ph:'長按這裡，選「貼上」',
-      buttons:[{k:'clip',label:'貼上',cls:'pri',now:()=>{clipP=readClipFiles()}}]});
-    if(!r)return;
-    if(r.k==='files')return addPasted(r.fs);
-    let text=r.v||'';
-    if(r.k==='clip'){const c=await clipP;if(c?.fs?.length)return addPasted(c.fs);text=c?.text||text}
-    text=(text||'').trim();
-    if(/^(https?:\/\/)?[\w-]+(\.[\w-]+)+\S*$/i.test(text))return fromUrl(text);
-    toast(r.k==='clip'?'剪貼簿裡沒有檔案。請長按框框，選「貼上」':'沒有貼上檔案');
-  }finally{inp.onpaste=null}
 }
 // 電腦或 iPad 鍵盤：在書櫃直接按 ⌘V／Ctrl+V 貼上檔案
 document.addEventListener('paste',e=>{
