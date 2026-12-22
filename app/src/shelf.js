@@ -103,10 +103,13 @@ export function itemEl(o){
   const mo=document.createElement('button');mo.className='more';mo.innerHTML=SVG.more;mo.setAttribute('aria-label','更多：'+x.name);
   mo.onclick=ev=>{ev.stopPropagation();isF?folderMenu(x):bookMenu(x)};
   // 右下角愛心：加入／移出我的最愛
-  const hv=document.createElement('button');hv.className='fav'+(x.fav?' on':'');hv.innerHTML=x.fav?SVG.heartOn:SVG.heart;
+  // 網格：放在封面右下角（封面在按鈕裡，所以用 span 當按鈕）；列表：放在這一列右下角
+  const g=view==='grid',hv=document.createElement(g?'span':'button');hv.className='fav'+(x.fav?' on':'');hv.innerHTML=x.fav?SVG.heartOn:SVG.heart;
   hv.setAttribute('aria-label',(x.fav?'移出我的最愛：':'加入我的最愛：')+(isF?x.name:bare(x.name)));hv.setAttribute('aria-pressed',!!x.fav);
-  hv.onclick=ev=>{ev.stopPropagation();toggleFav(o.t,x)};
-  it.append(ck,main,mo,hv);return it;
+  if(g){hv.setAttribute('role','button');hv.tabIndex=0;for(const t of['touchstart','touchend','contextmenu'])hv.addEventListener(t,ev=>ev.stopPropagation())}
+  hv.onclick=ev=>{ev.stopPropagation();ev.preventDefault();if(!selecting)toggleFav(o.t,x)};
+  if(g)cv.append(hv);
+  it.append(ck,main,mo);if(!g)it.append(hv);return it;
 }
 export function toggleFav(t,x){
   if(x.fav)delete x.fav;else x.fav=1;
