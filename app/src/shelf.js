@@ -322,7 +322,7 @@ export async function pasteCover(key,name){
   const inp=$('aIn');
   inp.onpaste=e=>{const d=pasteData(e.clipboardData);if(d?.blob){e.preventDefault();closeAsk({k:'img',blob:d.blob})}else if(d?.text&&imgUrlOf(d.text)){e.preventDefault();closeAsk({k:'url',v:d.text})}};
   try{for(;;){
-    const r=await ask({title:'貼上「'+name+'」的封面',note:'在 Google 圖片長按喜歡的圖，選「拷貝」，回到這裡按「貼上」。如果不行，就長按下面的輸入框選「貼上」。',input:'',ph:'長按這裡貼上圖片或圖片網址',buttons:[
+    const r=await ask({title:'貼上「'+name+'」的封面',note:'在 Google 圖片長按喜歡的圖，選「拷貝」，回到這裡按「貼上」，再點一下 iPhone 跳出的「貼上」小泡泡（這是 iPhone 規定的確認）。',input:'',ph:'長按這裡貼上圖片或圖片網址',buttons:[
       {k:'clip',label:'貼上',cls:'pri',now:()=>{clipP=readClip()}},
       {k:'url',label:'使用上面的網址'}]});
     if(!r)return;
