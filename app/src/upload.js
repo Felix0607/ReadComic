@@ -152,8 +152,7 @@ export function autoUpAll(ask){
   if(!LS.get('autoUp',false)||!authed()||!upOK)return;
   const es=shelf.filter(e=>e.src==='local'&&!upQ.some(x=>x.key===e.key)&&!(Date.now()-(upSkip.get(e.key)||0)<10*60e3));
   if(!es.length)return;
-  // 開關剛打開時問一次「手機那份要刪還是留」；之後照那次的選擇（沒問過就兩邊都留）
-  if(ask)return uploadBooks(es);
+  // 自動上傳不再問：手機那份預設留著（兩邊都有，離線也能看）
   const keep=LS.get('autoUpKeep',true);
   for(const e of es)upQ.push({key:e.key,keep});
   upSave();upPill();toast(`自動上傳 ${es.length} 本還沒上傳的書`);

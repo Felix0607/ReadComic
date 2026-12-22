@@ -79,7 +79,7 @@ export async function onLocal(files){
   finally{loadingHide()}
   for(const[e,fid]of entries)addToShelf(e,fid);
   saveFolders();renderShelf();entries.forEach(([e])=>queueCover(shelf.find(x=>x.key===e.key)));
-  if(entries.length&&LS.get('autoUp',false)){const es=entries.map(([e])=>shelf.find(x=>x.key===e.key)).filter(Boolean);if(authed()&&upOK)uploadBooks(es,LS.get('autoUpKeep',undefined)??undefined);else toast('自動上傳需要先連接 Google 雲端硬碟','連接',()=>login(()=>uploadBooks(es),authed()))}
+  if(entries.length&&LS.get('autoUp',false)){const es=entries.map(([e])=>shelf.find(x=>x.key===e.key)).filter(Boolean);if(authed()&&upOK)uploadBooks(es,LS.get('autoUpKeep',true));else toast('自動上傳需要先連接 Google 雲端硬碟','連接',()=>login(()=>uploadBooks(es),authed()))}
   else if(entries.length===1&&!dirF.size&&base===curF)openEntry(shelf.find(x=>x.key===entries[0][0].key));
   else if(entries.length){if(base!==curF&&!dirF.size)enterFolder(base);toast(`已放上書櫃 ${entries.length} 本`)}
 }
