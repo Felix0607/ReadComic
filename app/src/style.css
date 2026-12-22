@@ -91,7 +91,8 @@ main{max-width:1240px;margin:0 auto;padding:0 16px 64px}
 .it .fav.on{color:var(--ink)}
 .grid .it .fav{right:4px;bottom:4px;width:34px;height:34px;background:rgba(0,0,0,.5);color:#fff;z-index:2}
 .grid .it .fav svg{width:20px;height:20px}
-.grid .it .fav.on{color:#fff}
+.grid .it .fav.on{color:#fff;background:none;filter:drop-shadow(0 1px 2px rgba(0,0,0,.7))}
+.grid .it .fav.on svg{width:24px;height:24px}
 .selecting .fav{visibility:hidden}
 #selBar{position:fixed;left:0;right:0;bottom:0;z-index:12;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:var(--card);border-top:1px solid var(--line);box-shadow:0 -4px 16px rgba(0,0,0,.2)}
 #selN{margin-right:auto;font-weight:700}
