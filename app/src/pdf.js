@@ -81,7 +81,9 @@ export async function pdfCrypt(enc,id0,pws){
   const utf8=p=>new TextEncoder().encode(p).slice(0,127);
   const pad=p=>{const b=new Uint8Array(32),x=bstr(unescape(encodeURIComponent(p))).slice(0,32);b.set(x);b.set(PDFPAD.slice(0,32-x.length),x.length);return b};
   const eq=(a,b,n)=>{for(let i=0;i<n;i++)if(a[i]!==b[i])return false;return true};
-  const n=Rv===2?5:(enc.Length||40)/8,P=(enc.P|0)>>>0;
+  // 金鑰長度：V4 固定 128 位元（很多檔案不寫 /Length）；有些檔案把 /Length 寫成位元組數
+  let L=enc.Length||(V>=4?128:40);if(L<=16)L*=8;
+  const n=Rv===2?5:Math.min(16,L/8),P=(enc.P|0)>>>0;
   const userKey=pp=>{
     let h=md5(cat(pp,O,Uint8Array.from([P&255,(P>>8)&255,(P>>16)&255,P>>>24]),id0,Rv>=4&&enc.EncryptMetadata===false?Uint8Array.from([255,255,255,255]):E0));
     if(Rv>=3)for(let i=0;i<50;i++)h=md5(h.slice(0,n));
