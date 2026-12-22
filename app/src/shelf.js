@@ -239,7 +239,7 @@ export async function bookMenu(e){
     {k:'rename',label:'改名',kb:true},
     {k:'move',label:'搬移到…'},
     {k:'cover',label:'更換封面（從手機選圖片）',now:()=>pickCover(e.key)},
-    {k:'google',label:'到 Google 找封面圖片'},
+    {k:'google',label:'到 Google 找封面圖片',now:()=>window.open('https://www.google.com/search?tbm=isch&q='+encodeURIComponent(bare(e.name)+' 漫畫 封面'),'_blank')},
     customCov(e.key)&&{k:'uncover',label:'改回自動封面（用書的第一頁）'},
     {k:'rs',label:'閱讀設定（只套用這本）'+(e.rs?'・已自訂':'')},
     e.src==='local'&&{k:'up',label:'上傳到雲端硬碟'},
