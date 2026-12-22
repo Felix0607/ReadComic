@@ -238,6 +238,9 @@ export async function bookMenu(e){
     st!=='new'&&{k:'restart',label:'從頭開始讀'},
     {k:'rename',label:'改名',kb:true},
     {k:'move',label:'搬移到…'},
+    {k:'cover',label:'更換封面（從手機選圖片）',now:()=>pickCover(e.key)},
+    {k:'google',label:'到 Google 找封面圖片'},
+    customCov(e.key)&&{k:'uncover',label:'改回自動封面（用書的第一頁）'},
     {k:'rs',label:'閱讀設定（只套用這本）'+(e.rs?'・已自訂':'')},
     e.src==='local'&&{k:'up',label:'上傳到雲端硬碟'},
     e.src==='drive'&&(isCached(e.key)?{k:'unoff',label:'刪除手機裡的那份（改從雲端讀）'}:{k:'off',label:'下載到手機（離線也能看）'}),
@@ -254,6 +257,8 @@ export async function bookMenu(e){
     // 只改書櫃裡顯示的名稱（rn 記號讓雲端同步、重新掃描時不會改回去）
     if(v&&v!==bare(e.name)){e.name=v+ex;e.rn=1;e.mt=now();saveShelf();renderShelf();toast('已改名')}
   }
+  else if(r.k==='google')pasteCover(e.key,bare(e.name));
+  else if(r.k==='uncover'){setCustomCov(e.key,false);dropCover(e.key);coverGone(e.key);renderShelf();queueCover(e,true)}
   else if(r.k==='rs')openSet('read',e);
   else if(r.k==='up')uploadBooks([e]);
   else if(r.k==='off')keepOffline(e);
@@ -264,12 +269,15 @@ export async function bookMenu(e){
   }
 }
 
+// 書自己選過封面的記號（才會出現「改回自動封面」）
+export const customCov=k=>LS.get('ccov',[]).includes(k);
+export function setCustomCov(k,v){const a=LS.get('ccov',[]).filter(x=>x!==k);if(v)a.push(k);LS.set('ccov',a)}
 /* 資料夾選單 */
 export function pickCover(key){
   const inp=$('cvIn');
   inp.onchange=async()=>{
     const f=inp.files[0];inp.value='';if(!f)return;
-    if(await makeCover(key,f,{force:true,raw:true})){toast('已更換封面');renderShelf()}else toast('這張圖片無法使用');
+    if(await makeCover(key,f,{force:true,raw:true})){if(!key.startsWith('f:'))setCustomCov(key,true);toast('已更換封面');renderShelf()}else toast('這張圖片無法使用');
   };
   inp.click();
 }
@@ -322,7 +330,7 @@ export async function pasteCover(key,name){
     if(r.k==='clip'){const c=await clipP;if(c?.blob)blob=c.blob;else text=c?.text||''}
     try{
       if(!blob){const u=imgUrlOf(text);if(!u){toast(r.k==='clip'?'讀不到剪貼簿，請長按輸入框選「貼上」':'請貼上圖片或圖片網址');continue}loadingShow('讀取圖片…');blob=await urlImage(u)}
-      if(await makeCover(key,blob,{force:true,raw:true})){loadingHide();toast('已更換封面');renderShelf();return}
+      if(await makeCover(key,blob,{force:true,raw:true})){if(!key.startsWith('f:'))setCustomCov(key,true);loadingHide();toast('已更換封面');renderShelf();return}
       throw new Error('這張圖片無法使用');
     }catch(e){loadingHide();toast((e.message||'讀取失敗')+'，換一張試試')}
   }}finally{inp.onpaste=null}
