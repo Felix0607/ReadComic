@@ -77,7 +77,8 @@ main{max-width:1240px;margin:0 auto;padding:0 16px 64px}
 .grid .tx .mt{font-size:11px}
 .grid .tx .bt svg{display:none}
 .grid .tx .bt svg.cok{display:block;width:16px;height:16px;margin:0}
-.grid .it .more{position:absolute;right:4px;top:4px;width:34px;height:34px;background:rgba(0,0,0,.5);color:#fff;z-index:2}
+/* 網格：不顯示三個點，長按封面叫出選單 */
+.grid .it .more{display:none}
 .it .ck{display:none}
 .selecting .it .ck{display:grid;place-items:center;position:absolute;left:4px;top:12px;width:26px;height:26px;border-radius:50%;border:2px solid #fff;background:rgba(0,0,0,.35);z-index:2;pointer-events:none;color:#fff;font-size:15px;font-weight:700}
 .grid.selecting .it .ck{top:6px;left:6px}
