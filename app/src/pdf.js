@@ -121,7 +121,8 @@ export async function pdfCrypt(enc,id0,pws){
    直接把那張 JPEG 從檔案裡切出來交給手機顯示（硬體解碼），不必用 pdf.js 慢慢重畫。
    看不懂或不是整頁圖片的頁面，再交給 pdf.js 畫。 */
 export async function pdfDirect(blob,pws){
-  const td=new TextDecoder('latin1');
+  // 真正的 latin1（一個位元組對一個字元）；瀏覽器的 TextDecoder('latin1') 其實是 Windows-1252，0x80–0x9F 會被換掉，加密用的字串就讀錯了
+  const td={decode:u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return s}};
   const rd=async(a,n)=>td.decode(new Uint8Array(await blob.slice(a,Math.min(blob.size,a+n)).arrayBuffer()));
   const rdb=async(a,n)=>new Uint8Array(await blob.slice(a,a+n).arrayBuffer());
   // ---- 解析 PDF 物件語法 ----
@@ -234,7 +235,7 @@ export async function pdfDirect(blob,pws){
   }
   for(let off=+sx[1];off;){const tr=await readXref(off);if(!tr)break;trailer=trailer||tr;off=tr.Prev||0}
   if(!trailer)throw new Error('讀不到目錄表（xref）');
-  if(trailer.Encrypt){const id=await res(trailer.ID);crypt=await pdfCrypt(await res(trailer.Encrypt),id?.[0]?.str!=null?bstr(id[0].str):new Uint8Array(0),pws)}
+  if(trailer.Encrypt){const id=await res(trailer.ID);const E=await res(trailer.Encrypt);for(const k of Object.keys(E||{}))E[k]=await res(E[k]);if(E?.CF)for(const k of Object.keys(E.CF)){E.CF[k]=await res(E.CF[k]);for(const j of Object.keys(E.CF[k]||{}))E.CF[k][j]=await res(E.CF[k][j])}trailer.Encrypt=E;crypt=await pdfCrypt(await res(trailer.Encrypt),id?.[0]?.str!=null?bstr(id[0].str):new Uint8Array(0),pws)}
   // ---- 頁面 ----
   const pages=[];
   async function walk(node,inh,depth){
