@@ -4,7 +4,7 @@ import {renderDrive} from './library.js';
 import {cancelBtn,cancelOpen,openSource,srcOf} from './open.js';
 import {one,pst} from './pdf.js';
 import {ITEM_KEYS,RS,openSet,rsChain,rsGet,rsName,rsSaveObj,rsSrc,setGlobal} from './settings.js';
-import {bare,closeAsk,enterFolder,renderShelf} from './shelf.js';
+import {bare,closeAsk,enterFolder,favView,openFav,renderShelf} from './shelf.js';
 import {addToShelf,curF,shelf} from './store.js';
 import {syncSoon} from './sync.js';
 import {moved} from './upload.js';
@@ -154,7 +154,7 @@ export function closeReader(anim){
   reader.classList.remove('in','fresh');reader.classList.add('out');
   setTimeout(()=>{if(reader.classList.contains('out')){reader.hidden=true;reader.classList.remove('out','ld')}},260);
 }
-addEventListener('popstate',e=>{if(!$('load').hidden&&loadCancel===cancelBtn)cancelOpen();if(!reader.hidden){const a=outAnim;outAnim=false;closeReader(a);return}if(!$('aDlg').hidden)closeAsk(null);const f=e.state&&'f' in e.state?e.state.f:null;if(f!==curF)enterFolder(f,true)});
+addEventListener('popstate',e=>{if(!$('load').hidden&&loadCancel===cancelBtn)cancelOpen();if(!reader.hidden){const a=outAnim;outAnim=false;closeReader(a);return}if(!$('aDlg').hidden)closeAsk(null);const f=e.state&&'f' in e.state?e.state.f:null,fv=!!e.state?.fav;if(fv){if(!favView)openFav(true)}else if(f!==curF||favView)enterFolder(f,true)});
 $('rBack').onclick=()=>{if(history.state?.r){outAnim=true;history.back()}else closeReader(true)};
 $('fsBtn').onclick=()=>{(document.fullscreenElement?document.exitFullscreen():reader.requestFullscreen()).catch(()=>{})};
 

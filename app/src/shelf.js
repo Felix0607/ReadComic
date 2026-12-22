@@ -10,9 +10,13 @@ import {dropOffline,isCached,keepOffline,uploadBooks} from './upload.js';
 import {$,KLABEL,LS,fmtSize,iOS,loadingHide,loadingShow,nsort,toast} from './util.js';
 
 /* ---------- 書櫃畫面 ---------- */
+// favView：正在看「我的最愛」（不是真的資料夾，curF 仍是 null）
+export let favView=LS.get('favView',false)&&!curF;
 export let filter='all',view=LS.get('view','list'),selecting=false;export const sel=new Map();
 export const hue=s=>{let h=0;for(const c of s)h=(h*31+c.codePointAt(0))%360;return h};
 export const SVG={
+  heart:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.7c0 5.6-7.5 10.2-7.5 10.2z"/></svg>',
+  heartOn:'<svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.7c0 5.6-7.5 10.2-7.5 10.2z"/></svg>',
   cloudOk:'<svg class="cok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="已在雲端"><title>已在雲端</title><path d="M7 18.5a4.5 4.5 0 0 1-.5-8.97A6 6 0 0 1 18 9a4.5 4.5 0 0 1-.5 9.5z"/><path d="M9.3 13.6l1.9 1.9 3.6-3.6"/></svg>',
   folder:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>',
   doc:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg>',
@@ -44,6 +48,7 @@ export function itemsHere(){
   const q=$('q').value.trim().toLowerCase();
   let fs,bs;
   if(q){fs=folders.filter(f=>f.name.toLowerCase().includes(q));bs=shelf.filter(e=>e.name.toLowerCase().includes(q))}
+  else if(favView){fs=folders.filter(f=>f.fav);bs=shelf.filter(e=>e.fav)}
   else{fs=folders.filter(f=>(f.parent||null)===curF);bs=folderBooks(curF)}
   const under=new Map(fs.map(f=>[f.id,booksUnder(f.id)]));
   if(filter!=='all'){bs=bs.filter(e=>stateOf(e.key)===filter);fs=fs.filter(f=>under.get(f.id).some(e=>stateOf(e.key)===filter))}
@@ -97,7 +102,22 @@ export function itemEl(o){
   const ck=document.createElement('span');ck.className='ck';ck.textContent='✓';
   const mo=document.createElement('button');mo.className='more';mo.innerHTML=SVG.more;mo.setAttribute('aria-label','更多：'+x.name);
   mo.onclick=ev=>{ev.stopPropagation();isF?folderMenu(x):bookMenu(x)};
-  it.append(ck,main,mo);return it;
+  // 右下角愛心：加入／移出我的最愛
+  const hv=document.createElement('button');hv.className='fav'+(x.fav?' on':'');hv.innerHTML=x.fav?SVG.heartOn:SVG.heart;
+  hv.setAttribute('aria-label',(x.fav?'移出我的最愛：':'加入我的最愛：')+(isF?x.name:bare(x.name)));hv.setAttribute('aria-pressed',!!x.fav);
+  hv.onclick=ev=>{ev.stopPropagation();toggleFav(o.t,x)};
+  it.append(ck,main,mo,hv);return it;
+}
+export function toggleFav(t,x){
+  if(x.fav)delete x.fav;else x.fav=1;
+  x.mt=now();t==='f'?saveFolders():saveShelf();
+  renderShelf();toast(x.fav?'已加入我的最愛':'已移出我的最愛');
+}
+export function openFav(noHist){
+  if(selecting){selecting=false;sel.clear()}
+  set_curF(null);LS.set('curF',null);favView=true;LS.set('favView',true);
+  if(!noHist)history.pushState({f:null,fav:1},'');
+  renderShelf();scrollTo({top:0});
 }
 export let rsT=0;
 export function renderShelfSoon(){clearTimeout(rsT);rsT=setTimeout(renderShelf,250)}
@@ -106,6 +126,7 @@ export function renderPath(n){
   const chain=[];for(let f=fById(curF);f&&chain.length<50;f=fById(f.parent))chain.unshift(f);
   const q=$('q').value.trim();
   const crumbs=[{id:null,name:'全部'},...chain.map(f=>({id:f.id,name:f.name}))];
+  if(favView&&!q)crumbs.push({id:'?',name:'我的最愛'});
   if(q)crumbs.push({id:'?',name:'搜尋結果'});
   crumbs.forEach((c,i)=>{
     if(i){const s=document.createElement('span');s.className='sep';s.textContent='›';p.append(s)}
@@ -129,15 +150,17 @@ export function renderShelf(){
   box.append(frag);
   for(const e of bs.slice(0,30).reverse())queueCover(e,true);
   const nm=$('noMatch');nm.hidden=empty||fs.length+bs.length>0;
-  nm.textContent=q?'沒有符合的書':'這個資料夾是空的。可以用上面的按鈕加入書、建立子資料夾，或把其他書搬進來。';
+  nm.textContent=q?'沒有符合的書':favView?'還沒有加入我的最愛。按書或資料夾右下角的愛心就能加入。':'這個資料夾是空的。可以用上面的按鈕加入書、建立子資料夾，或把其他書搬進來。';
   $('viewBtn').innerHTML=view==='list'?SVG.grid:SVG.list;$('viewBtn').setAttribute('aria-label',view==='list'?'切換成網格':'切換成清單');
+  // 頂部愛心：在我的最愛裡時是實心
+  $('favBtn').innerHTML=favView?SVG.heartOn:SVG.heart;$('favBtn').setAttribute('aria-pressed',favView);
   updSel();
 }
 export function renderHero(searching){
   const h=$('hero');h.textContent='';
   let best=null,bt=0;
   for(const e of shelf){const p=progOf(e.key);if(p&&!p.done&&(p.t||0)>bt){bt=p.t||0;best=e}}
-  h.hidden=!best||!!curF||searching;if(h.hidden)return;
+  h.hidden=!best||!!curF||favView||searching;if(h.hidden)return;
   const cvw=coverEl([best.key],bare(best.name),fById(best.folder)?.name||best.name);
   const d=document.createElement('div');
   const sm=document.createElement('small');sm.textContent='繼續閱讀'+(fById(best.folder)?'・'+fById(best.folder).name:'');
@@ -150,7 +173,7 @@ export function renderHero(searching){
 export function enterFolder(id,noHist){
   id=id&&fById(id)?id:null;
   if(selecting){selecting=false;sel.clear()}
-  set_curF(id);LS.set('curF',id);
+  set_curF(id);LS.set('curF',id);favView=false;LS.set('favView',false);
   if(!noHist)history.pushState({f:id},'');
   renderShelf();scrollTo({top:0});
 }
@@ -158,6 +181,7 @@ $('q').oninput=renderShelfSoon;
 $('sortSel').value=LS.get('sort2','name');
 $('sortSel').onchange=e=>{LS.set('sort2',e.target.value);renderShelf()};
 $('viewBtn').onclick=()=>{view=view==='list'?'grid':'list';LS.set('view',view);renderShelf()};
+$('favBtn').onclick=()=>{if(favView)enterFolder(null);else openFav()};
 $('fMore').onclick=()=>{const f=fById(curF);if(f)folderMenu(f)};
 export async function newFolderDlg(){
   const r=await ask({title:'新增資料夾',note:curF?'建立在「'+fById(curF).name+'」裡面':'建立在最外層',input:'',buttons:[{k:'ok',label:'建立',cls:'pri'}]});

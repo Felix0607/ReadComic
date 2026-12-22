@@ -6,7 +6,7 @@ import './settings.js';
 import './store.js';
 import {authed,cid,hosted,login,renderAuth} from './auth.js';
 import {autoScan} from './library.js';
-import {renderShelf} from './shelf.js';
+import {favView,renderShelf} from './shelf.js';
 import {curF,syncOK} from './store.js';
 import {autoSync,renderSync,syncNow} from './sync.js';
 import {autoUpAll,upPill,upPump} from './upload.js';
@@ -14,7 +14,7 @@ import {LS,toast} from './util.js';
 import {registerSW} from 'virtual:pwa-register';
 
 /* 啟動 */
-history.replaceState({f:curF},'');
+history.replaceState(favView?{f:null,fav:1}:{f:curF},'');
 renderShelf();renderAuth();renderSync();
 upPill();
 navigator.storage?.persist?.().catch(()=>{});
