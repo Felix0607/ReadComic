@@ -30,6 +30,8 @@ export function srcOf(e){
     let key=TMPKEY;
     if(fresh&&isCached(e.key))key=cacheKey(e.key);
     else if(cacheCap()&&!isCached(e.key)&&(e.size||0)<=cacheCap()){lruTouch(e.key,e.size||0);lruTrim(e.key);key=e.key}
+    // 手機裡沒有，要從雲端下載：提示文字改成「從雲端載入中」
+    if(!$('load').hidden)$('loadTxt').textContent='「'+bare(e.name)+'」從雲端載入中…';
     let b;
     try{b=await dl(e.id,onp,e.size,key)}
     catch(err){
