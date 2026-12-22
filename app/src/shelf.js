@@ -3,6 +3,7 @@ import {coverKeys,coverUrl,dropCover,makeCover,queueCover} from './covers.js';
 import {progOf,progRatio,progText,stateOf} from './db.js';
 import {openDrive,renderLibs,scanAll} from './library.js';
 import {openEntry} from './open.js';
+import {fromUrl} from './urldl.js';
 import {openSet} from './settings.js';
 import {booksUnder,curF,deleteFolders,dropBooks,fById,folderBooks,folders,mkFolder,moveTo,now,removeFromShelf,repair,saveFolders,saveLibs,saveShelf,set_curF,shelf,subFolders} from './store.js';
 import {coverGone,syncSoon} from './sync.js';
@@ -196,9 +197,10 @@ $('addBtn').onclick=async()=>{
   const r=await ask({title:'加入',note:'新加入的東西會'+where,buttons:[
     {k:'drive',label:'從雲端硬碟匯入資料夾'},
     {k:'file',label:'從手機加入檔案',now:()=>$('fileIn').click()},
+    {k:'url',label:'從網址下載',kb:true},
     canDir&&{k:'dir',label:'加入手機資料夾',now:()=>$('dirIn').click()},
     {k:'folder',label:'新增資料夾',kb:true}]});
-  if(r?.k==='drive')openDrive();else if(r?.k==='folder')newFolderDlg();
+  if(r?.k==='drive')openDrive();else if(r?.k==='url')fromUrl();else if(r?.k==='folder')newFolderDlg();
 };
 
 /* 多選 */
