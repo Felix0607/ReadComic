@@ -134,7 +134,7 @@ export function startReader(b,sibs,si){
   if(!coverKeys.has(b.key)){const g=b.coverGet?b.coverGet():R.pages[0]?.get();g?.then(x=>makeCover(b.key,one(x))).catch(()=>{})}
 }
 export function teardown(){
-  R.gen++;R.io?.disconnect();R.io=null;R.els=null;
+  R.gen++;R.io?.disconnect();R.io=null;R.ro?.disconnect();R.ro=null;R.els=null;
   stopPlay();closeToc();$('endNext').hidden=true;pst.clear();
   for(const u of R.thumbs.values())URL.revokeObjectURL(u);R.thumbs.clear();
   R.heavy=false;for(const u of R.urls.values())revoke(u);R.urls.clear();R.loading.clear();
@@ -162,7 +162,7 @@ export function setUi(v){if(v)set_uiShown(Date.now());R.ui=v;reader.classList.to
   requestAnimationFrame(()=>document.documentElement.style.setProperty('--rbh',$('rBot').offsetHeight+'px'));
   updPanel();}
 export function build(){
-  R.io?.disconnect();R.io=null;R.els=null;
+  R.io?.disconnect();R.io=null;R.ro?.disconnect();R.ro=null;R.els=null;
   if(R.epub)return buildEpub();
   R.i2=null;
   if(R.mode==='page'){stage.className='paged fit-'+R.fit;stage.innerHTML='<div id="pwrap"><img id="pimg" alt="" draggable="false"><img id="pimg2" alt="" draggable="false" hidden><div id="pstack"></div></div><div id="spin" class="spin" hidden></div><div id="ptxt"></div>';show(R.i)}
@@ -185,7 +185,8 @@ export function stripImg(x){const m=document.createElement('img');m.alt='';m.dra
 export function evict(){
   for(const[k,u]of R.urls)if(Math.abs(k-R.i)>(R.heavy?4:24)){
     const d=R.els?.[k];
-    if(d){d.style.height=d.offsetHeight+'px';d.querySelectorAll('img').forEach((m,j)=>j?m.remove():m.removeAttribute('src'));d.dataset.ok='';d.classList.remove('ok')}
+    // 釋放記憶體時保留原本的高度（min-height 也要拿掉，不然短的頁會被撐高，畫面就會往下跳）
+    if(d){d.style.height=d.offsetHeight+'px';d.style.minHeight='0';d.querySelectorAll('img').forEach((m,j)=>j?m.remove():m.removeAttribute('src'));d.dataset.ok='';d.classList.remove('ok')}
     revoke(u);R.urls.delete(k);
   }
 }
@@ -229,6 +230,12 @@ export function buildScroll(){
   stage.append(box);
   R.io=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting)loadV(+e.target.dataset.i)},{root:stage,rootMargin:'200% 0px'});
   R.els.forEach(e=>R.io.observe(e));
+  // iPhone 的 Safari 不會自動固定畫面：上方的頁高度一變，看到的內容就會跳。自己把差的距離補回來
+  const hs=new WeakMap();R.ro?.disconnect();
+  R.ro=new ResizeObserver(es=>{let dy=0;const top=stage.scrollTop;
+    for(const e of es){const d=e.target,h=d.offsetHeight,o=hs.get(d);hs.set(d,h);if(o!=null&&h!==o&&d.offsetTop+o<=top+1)dy+=h-o}
+    if(dy)stage.scrollTop=top+dy});
+  R.els.forEach(e=>R.ro.observe(e));
   const start=R.i;requestAnimationFrame(()=>R.els?.[start]?.scrollIntoView());
   upd();
 }
